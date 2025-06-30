@@ -15,6 +15,10 @@
     --besm-light-bg: #f8f9fa;
     --besm-card-bg: #ffffff;
     --besm-button-blue: #007bff;
+    /* Comic-style Elements */
+    --besm-yellow: #ffff00; /* highlights and borders */
+    --besm-red: #ff0000; /* focus states and accents */
+    --besm-black: #000000; /* borders and text */
 }
 
 * {
@@ -29,7 +33,7 @@ body {
     color: var(--besm-light-text);
     background-attachment: fixed;
     min-height: 100vh;
-    color: #fff;
+    color: var(--besm-light-text);
     overflow-x: hidden;
 }
 
@@ -65,10 +69,10 @@ body::before {
 .main-title {
     font-family: 'Comic Sans MS', 'Comic Sans', cursive;
     font-size: clamp(2rem, 8vw, 4rem);
-    color: #ffff00;
+    color: var(--besm-yellow);
     text-shadow: 
-        4px 4px 0px #ff0000,
-        8px 8px 0px #000000,
+        4px 4px 0px var(--besm-red),
+        8px 8px 0px var(--besm-black),
         12px 12px 20px rgba(0,0,0,0.8);
     transform: perspective(500px) rotateX(15deg);
     margin-bottom: 10px;
@@ -84,17 +88,17 @@ body::before {
 }
 
 .comic-panel {
-    background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
-    border: 6px solid #000000;
+    background: linear-gradient(135deg, var(--besm-card-bg) 0%, #f0f0f0 100%);
+    border: 6px solid var(--besm-black);
     border-radius: 15px;
     margin: 20px 0;
     padding: 25px;
     position: relative;
     box-shadow: 
-        inset 0 0 0 3px #ffffff,
+        inset 0 0 0 3px var(--besm-card-bg),
         0 10px 20px rgba(0,0,0,0.5),
-        0 0 0 8px #ffff00;
-    color: #000000;
+        0 0 0 8px var(--besm-yellow);
+    color: var(--besm-black);
 }
 
 .comic-panel:nth-child(even) {
@@ -103,10 +107,10 @@ body::before {
 .panel-title {
     font-family: 'Comic Sans MS', 'Comic Sans', cursive;
     font-size: 1.5rem;
-    color: #ff0000;
+    color: var(--besm-red);
     text-align: center;
     margin-bottom: 20px;
-    text-shadow: 2px 2px 0px #ffff00, 4px 4px 0px #000000;
+    text-shadow: 2px 2px 0px var(--besm-yellow), 4px 4px 0px var(--besm-black);
 }
 
 .form-group {
@@ -127,15 +131,15 @@ label {
 input, select, textarea {
     width: 100%;
     padding: 12px 15px;
-    border: 4px solid #000000;
+    border: 4px solid var(--besm-black);
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--besm-card-bg);
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     font-size: 10px;
-    color: #000000;
+    color: var(--besm-black);
     box-shadow: 
         inset 2px 2px 5px rgba(0,0,0,0.2),
-        0 0 0 2px #ffff00;
+        0 0 0 2px var(--besm-yellow);
     transition: all 0.3s ease;
 }
 
@@ -143,7 +147,7 @@ input:focus, select:focus, textarea:focus {
     outline: none;
     box-shadow: 
         inset 2px 2px 5px rgba(0,0,0,0.2),
-        0 0 0 4px #ff0000,
+        0 0 0 4px var(--besm-red),
         0 0 10px rgba(255,0,0,0.5);
     transform: scale(1.02);
 }
@@ -152,13 +156,13 @@ input:focus, select:focus, textarea:focus {
     font-family: 'Comic Sans MS', 'Comic Sans', cursive;
     font-size: 1.2rem;
     padding: 15px 30px;
-    background: linear-gradient(45deg, #ff6b35 0%, #f7931e 50%, #ff6b35 100%);
-    border: 4px solid #000000;
+    background: var(--besm-button-blue);
+    border: 4px solid var(--besm-black);
     border-radius: 12px;
-    color: #ffffff;
-    text-shadow: 2px 2px 0px #000000;
+    color: var(--besm-light-text);
+    text-shadow: 2px 2px 0px var(--besm-black);
     box-shadow: 
-        0 6px 0px #cc5500,
+        0 6px 0px #003366,
         0 10px 15px rgba(0,0,0,0.3);
     cursor: pointer;
     transition: all 0.1s ease;
@@ -182,7 +186,7 @@ input:focus, select:focus, textarea:focus {
 .comic-button:hover {
     transform: translateY(2px);
     box-shadow: 
-        0 4px 0px #cc5500,
+        0 4px 0px #003366,
         0 6px 10px rgba(0,0,0,0.3);
 }
 
@@ -193,18 +197,18 @@ input:focus, select:focus, textarea:focus {
 .comic-button:active {
     transform: translateY(6px);
     box-shadow: 
-        0 0px 0px #cc5500,
+        0 0px 0px #003366,
         0 2px 5px rgba(0,0,0,0.3);
 }
 
 .speech-bubble {
-    background: #ffffff;
-    border: 3px solid #000000;
+    background: var(--besm-card-bg);
+    border: 3px solid var(--besm-black);
     border-radius: 20px;
     padding: 15px;
     margin: 15px 0;
     position: relative;
-    color: #000000;
+    color: var(--besm-black);
     font-size: 10px;
     line-height: 1.6;
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
@@ -219,7 +223,7 @@ input:focus, select:focus, textarea:focus {
     height: 0;
     border-left: 15px solid transparent;
     border-right: 15px solid transparent;
-    border-top: 15px solid #000000;
+    border-top: 15px solid var(--besm-black);
 }
 
 .speech-bubble::after {
@@ -231,7 +235,7 @@ input:focus, select:focus, textarea:focus {
     height: 0;
     border-left: 13px solid transparent;
     border-right: 13px solid transparent;
-    border-top: 13px solid #ffffff;
+    border-top: 13px solid var(--besm-card-bg);
 }
 
 .stats-grid {
@@ -242,8 +246,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .stat-box {
-    background: radial-gradient(circle, #ffff00 0%, #ffa500 100%);
-    border: 3px solid #000000;
+    background: radial-gradient(circle, var(--besm-yellow) 0%, #ffa500 100%);
+    border: 3px solid var(--besm-black);
     border-radius: 10px;
     padding: 15px;
     text-align: center;
@@ -258,16 +262,8 @@ input:focus, select:focus, textarea:focus {
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
     line-height: 1.5;
     font-weight: 400;
-    --besm-purple: #2d1e62; /* Deep purple background */
-    --besm-pink: #e93a7d; /* Hot pink accent */
-    --besm-light-pink: #ff5b99; /* Lighter pink for headers */
-    --besm-dark-text: #333333;
-    --besm-light-text: #ffffff;
-    --besm-light-bg: #f8f9fa;
-    --besm-card-bg: #ffffff;
-    --besm-button-blue: #007bff;
     color-scheme: light dark;
-    color: var(--besm-dark-text);
+    color: var(--besm-red);
     background-color: var(--besm-purple);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -275,17 +271,16 @@ input:focus, select:focus, textarea:focus {
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
     font-size: 8px;
-    color: #ff0000;
     font-weight: bold;
-    text-shadow: 1px 1px 0px #ffffff;
+    text-shadow: 1px 1px 0px var(--besm-light-text);
     text-transform: uppercase;
 }
 
 .stat-value {
     font-size: 16px;
-    color: #ff0000;
+    color: var(--besm-red);
     font-weight: bold;
-    text-shadow: 1px 1px 0px #ffffff;
+    text-shadow: 1px 1px 0px var(--besm-light-text);
 }
 
 @keyframes burst {
@@ -319,10 +314,10 @@ input:focus, select:focus, textarea:focus {
     position: fixed;
     font-family: 'Comic Sans MS', 'Comic Sans', cursive;
     font-size: 3rem;
-    color: #ffff00;
+    color: var(--besm-yellow);
     text-shadow: 
-        3px 3px 0px #ff0000,
-        6px 6px 0px #000000;
+        3px 3px 0px var(--besm-red),
+        6px 6px 0px var(--besm-black);
     z-index: 1000;
     pointer-events: none;
     animation: powZap 1s ease-out forwards;

@@ -50,8 +50,8 @@ export const StepNavigation: React.FC<StepNavigationProps> = ({
           </div>
 
           {/* Step Indicators */}
-          <div className="hidden md:block">
-            <div className="grid grid-cols-7 gap-2 mb-4">
+          <div className="hidden md:grid grid-cols-7 gap-2 mb-4 w-full">
+            
               {STEP_NAMES.map((name, index) => {
                 const stepNumber = index + 1;
                 const isActive = stepNumber === currentStep;
@@ -61,26 +61,22 @@ export const StepNavigation: React.FC<StepNavigationProps> = ({
                   <button
                     key={stepNumber}
                     onClick={() => onGoToStep(stepNumber)}
-                    className={`flex flex-col items-center space-y-2 p-2 rounded-lg transition-colors ${
-                      isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-400'
-                    } hover:text-blue-700`}
+                    className={`step-pill w-full flex flex-col items-center ${isActive ? 'active' : isCompleted ? 'completed' : ''}`}
                   >
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
                       isActive 
-                        ? 'bg-blue-600 border-blue-600 text-white' 
+                        ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white' 
                         : isCompleted 
-                          ? 'bg-green-600 border-green-600 text-white'
+                          ? 'bg-gradient-to-r from-green-500 to-green-600 text-white'
                           : 'bg-white border-gray-300 text-gray-500'
                     }`}>
                       {stepNumber}
                     </div>
-                    <span className="text-xs font-medium text-center leading-tight">{name}</span>
+                    <span className="step-label truncate text-xs font-medium mt-1 text-center w-full">{name}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
-
           {/* Mobile Step Name */}
           <div className="md:hidden text-center mb-4">
             <h2 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>{STEP_NAMES[currentStep - 1]}</h2>

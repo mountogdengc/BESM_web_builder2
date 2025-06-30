@@ -38,12 +38,19 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   // Filter templates based on search term and filter type
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     if (filterType === 'all') {
       return matchesSearch;
     }
-    
-    // Add more filter types as needed
+    if (filterType === 'class') {
+      return matchesSearch && template.name.toLowerCase().includes('class');
+    }
+    if (filterType === 'race') {
+      return matchesSearch && template.name.toLowerCase().includes('race');
+    }
+    if (filterType === 'size') {
+      return matchesSearch && template.name.toLowerCase().includes('size');
+    }
     return matchesSearch;
   });
 
@@ -79,9 +86,9 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             className="filter-select"
           >
             <option value="all">All Templates</option>
-            <option value="combat">Combat</option>
-            <option value="social">Social</option>
-            <option value="technical">Technical</option>
+            <option value="class">Class</option>
+            <option value="race">Race</option>
+            <option value="size">Size</option>
           </select>
         </div>
       </div>
