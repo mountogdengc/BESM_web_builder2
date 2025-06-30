@@ -3,23 +3,32 @@ import { BesmCharacter } from '../../types/besm-character';
 import { DefectTemplate, DEFECTS_LIBRARY } from '../../data/defectsLibrary';
 
 // Define styles as React inline styles objects
+// Updated styles with anime-inspired theme
 const styles: Record<string, CSSProperties> = {
   defectsStep: {
-    maxWidth: '1000px',
+    width: '100%',
     margin: '0 auto'
   },
   defectsInfo: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '12px',
     padding: '16px',
-    marginBottom: '24px'
+    marginBottom: '24px',
+    border: '1px solid rgba(255,255,255,0.2)',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
   },
   cpSummary: {
     marginTop: '12px',
-    padding: '8px',
-    backgroundColor: '#e9f7fe',
-    borderRadius: '4px',
-    fontSize: '0.9rem'
+    padding: '12px',
+    background: 'linear-gradient(135deg, rgba(255,107,157,0.2) 0%, rgba(196,113,237,0.2) 100%)',
+    borderRadius: '8px',
+    fontSize: '0.95rem',
+    fontWeight: '500',
+    color: '#fff',
+    textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)'
   },
   defectsContainer: {
     display: 'grid',
@@ -37,36 +46,48 @@ const styles: Record<string, CSSProperties> = {
   },
   searchInput: {
     width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    padding: '10px 15px',
+    background: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    color: '#fff',
+    backdropFilter: 'blur(5px)',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
   },
   filterSelect: {
     width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    padding: '10px 15px',
+    background: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    color: '#fff',
+    backdropFilter: 'blur(5px)',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
   },
   defectsList: {
     height: '400px',
     overflowY: 'auto' as 'auto',
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    borderRadius: '12px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    backdropFilter: 'blur(10px)'
   },
   defectItem: {
-    padding: '12px',
-    borderBottom: '1px solid #e9ecef',
+    padding: '15px',
+    borderBottom: '1px solid rgba(255,255,255,0.1)',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    transition: 'all 0.3s ease'
   },
   defectItemHover: {
-    backgroundColor: '#f8f9fa'
+    background: 'linear-gradient(135deg, rgba(255,107,157,0.1) 0%, rgba(196,113,237,0.1) 100%)'
   },
   defectItemSelected: {
-    backgroundColor: '#fff3cd',
+    background: 'linear-gradient(135deg, rgba(255,193,7,0.2) 0%, rgba(255,152,0,0.2) 100%)',
     borderLeft: '4px solid #ffc107'
   },
   defectHeader: {
@@ -76,17 +97,21 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '4px'
   },
   defectName: {
-    fontSize: '1rem',
+    fontSize: '1.1rem',
     fontWeight: 'bold',
     margin: 0,
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
+    fontFamily: "'Bangers', 'Orbitron', sans-serif",
+    color: '#fff',
+    textShadow: '0 1px 2px rgba(0,0,0,0.3)'
   },
   defectType: {
     fontSize: '0.8rem',
-    backgroundColor: '#ffc107',
-    color: '#212529',
-    padding: '2px 6px',
-    borderRadius: '4px'
+    background: 'linear-gradient(135deg, #ffc107 0%, #ff9800 100%)',
+    color: '#fff',
+    padding: '4px 8px',
+    borderRadius: '20px',
+    fontWeight: '600',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
   },
   defectRefund: {
     fontSize: '0.85rem',
@@ -99,12 +124,14 @@ const styles: Record<string, CSSProperties> = {
     color: '#6c757d'
   },
   defectDetailsContainer: {
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-    padding: '16px',
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    borderRadius: '12px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+    padding: '20px',
     height: '400px',
-    overflowY: 'auto' as 'auto'
+    overflowY: 'auto' as 'auto',
+    border: '1px solid rgba(255,255,255,0.2)',
+    backdropFilter: 'blur(10px)'
   },
   noDefectSelected: {
     height: '100%',
@@ -116,10 +143,13 @@ const styles: Record<string, CSSProperties> = {
     padding: '0 24px'
   },
   defectTitle: {
-    fontSize: '1.25rem',
+    fontSize: '1.4rem',
     fontWeight: 'bold',
-    margin: '0 0 8px',
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
+    margin: '0 0 12px',
+    fontFamily: "'Bangers', 'Orbitron', sans-serif",
+    color: '#fff',
+    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+    letterSpacing: '1px'
   },
   defectTypeRefund: {
     display: 'flex',
@@ -127,20 +157,22 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '16px'
   },
   defectTypeLabel: {
-    backgroundColor: '#ffc107',
-    color: '#212529',
-    padding: '4px 8px',
-    borderRadius: '4px',
+    background: 'linear-gradient(135deg, #ffc107 0%, #ff9800 100%)',
+    color: '#fff',
+    padding: '6px 10px',
+    borderRadius: '20px',
     fontSize: '0.85rem',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
   },
   defectRefundLabel: {
-    backgroundColor: '#28a745',
+    background: 'linear-gradient(135deg, #28a745 0%, #20c997 100%)',
     color: 'white',
-    padding: '4px 8px',
-    borderRadius: '4px',
+    padding: '6px 10px',
+    borderRadius: '20px',
     fontSize: '0.85rem',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
   },
   defectFullDescription: {
     fontSize: '0.9rem',
@@ -170,27 +202,34 @@ const styles: Record<string, CSSProperties> = {
   },
   addDefectButton: {
     width: '100%',
-    padding: '8px',
-    backgroundColor: '#ffc107',
-    color: '#212529',
+    padding: '10px',
+    background: 'linear-gradient(135deg, #ffc107 0%, #ff9800 100%)',
+    color: '#fff',
     border: 'none',
-    borderRadius: '4px',
+    borderRadius: '30px',
     fontWeight: 'bold',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    textShadow: '0 1px 2px rgba(0,0,0,0.2)'
   },
   addDefectButtonHover: {
-    backgroundColor: '#e0a800'
+    transform: 'translateY(-2px)',
+    boxShadow: '0 6px 20px rgba(0,0,0,0.25)'
   },
   selectedDefects: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    padding: '16px'
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    borderRadius: '12px',
+    padding: '20px',
+    border: '1px solid rgba(255,255,255,0.2)',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
   },
   noDefects: {
-    padding: '16px',
+    padding: '20px',
     textAlign: 'center' as 'center',
-    color: '#6c757d'
+    color: 'rgba(255,255,255,0.7)'
   },
   selectedDefectsList: {
     display: 'grid',
@@ -364,18 +403,20 @@ export const Step5Defects: React.FC<Step5DefectsProps> = ({
   };
 
   return (
-    <div style={styles.defectsStep}>
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>Character Defects</h2>
+    <div className="manga-panel">
+      <h2 className="panel-title">Character Flaws</h2>
       
-      <div style={styles.defectsInfo}>
-        <p>
-          Defects are disadvantages, flaws, or limitations that your character has.
-          Each defect gives you back Character Points based on its rank and severity.
-        </p>
-        <p style={styles.cpSummary}>
-          Available CP: <strong>{character.availableCP}</strong> / 
-          Total CP: <strong>{character.totalCP}</strong>
-        </p>
+      <div className="thought-bubble">
+        Every hero has weaknesses! Choose your character's flaws and limitations to add depth to your story and gain extra Character Points.
+      </div>
+      
+      <div style={styles.cpSummary}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+          <span>💫 Available Power Points:</span> 
+          <span style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{character.availableCP}</span> 
+          <span>/</span> 
+          <span>{character.totalCP}</span>
+        </span>
       </div>
       
       <div style={styles.defectsContainer}>
@@ -590,11 +631,11 @@ export const Step5Defects: React.FC<Step5DefectsProps> = ({
       </div>
       
       <div style={styles.selectedDefects}>
-        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Selected Defects</h3>
+        <h3 className="anime-subtitle" style={{ fontSize: '1.5rem', margin: '20px 0', textAlign: 'center' }}>Your Hero's Weaknesses</h3>
         
         {character.defects.length === 0 ? (
-          <div style={styles.noDefects}>
-            <p>No defects selected yet. Choose defects from the list above.</p>
+          <div className="speech-bubble" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
+            <p>Your character has no flaws yet. Every great hero has weaknesses - choose some from above to add depth to your story!</p>
           </div>
         ) : (
           <div style={{

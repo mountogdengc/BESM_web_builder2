@@ -149,14 +149,14 @@ function App() {
   return (
     <div className="container">
       <header className="header">
-        <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>BESM 4th Edition Character Builder</h1>
-        <p className="subtitle">CHARACTER BUILDER</p>
+        <h1 className="main-title sparkle-effect">BESM</h1>
+        <p className="subtitle">Character Creation Studio</p>
       </header>
 
-      <div className="comic-panel">
-        <h2 className="panel-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>CHARACTER CREATION</h2>
-        <div className="speech-bubble">
-          Welcome to the BESM 4th Edition Character Builder! Create your anime-inspired character by allocating Character Points to Stats, Attributes, and more.
+      <div className="manga-panel">
+        <h2 className="panel-title">Character Origins</h2>
+        <div className="thought-bubble">
+          Welcome to the ultimate anime character creation experience! Design your perfect hero, villain, or anti-hero for Big Eyes Small Mouth adventures. Choose your archetype, distribute your stats, and craft your legendary backstory!
         </div>
         <StepNavigation
           currentStep={currentStep}
@@ -168,12 +168,12 @@ function App() {
         />
       </div>
 
-      <div className="comic-panel">
+      <div className="manga-panel">
         {renderCurrentStep()}
       </div>
 
-      <div className="comic-panel">
-        <h2 className="panel-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>CHARACTER SUMMARY & POINTS</h2>
+      <div className="manga-panel">
+        <h2 className="panel-title">Character Summary & Power Levels</h2>
         <div className="stats-grid">
           <CPDisplay 
             available={character.availableCP} 

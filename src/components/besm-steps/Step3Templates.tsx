@@ -48,56 +48,69 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   });
 
   return (
-    <div className="templates-step">
-      <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Character Templates</h2>
+    <div className="manga-panel">
+      <h2 className="panel-title">Character Archetypes</h2>
       
-      <div className="templates-info">
-        <p>
-          Templates provide pre-defined sets of stats, attributes, and defects for common character archetypes.
-          Selecting a template will automatically apply its stats, attributes, and defects to your character.
-        </p>
-        <p>
-          <strong>Note:</strong> Templates are optional. You can skip this step if you prefer to build your character from scratch.
-        </p>
+      <div className="thought-bubble">
+        Choose from legendary anime archetypes or forge your own path! Each template comes with pre-defined stats, attributes, and defects to jumpstart your character's journey.
       </div>
       
-      <div className="search-filter-container">
-        <div className="search-box">
+      <div style={{ display: 'flex', gap: '20px', margin: '25px 0', flexWrap: 'wrap' }}>
+        <div style={{ flex: '1', minWidth: '250px' }}>
           <input
             type="text"
-            placeholder="Search templates..."
+            placeholder="🔍 Search for your destiny..."
             value={searchTerm}
             onChange={handleSearchChange}
-            className="search-input"
+            className="anime-input"
+            style={{ width: '100%' }}
           />
         </div>
         
-        <div className="filter-box">
+        <div style={{ width: '200px' }}>
           <select
             value={filterType}
             onChange={handleFilterChange}
-            className="filter-select"
+            className="anime-select"
+            style={{ width: '100%' }}
           >
-            <option value="all">All Templates</option>
-            <option value="combat">Combat</option>
-            <option value="social">Social</option>
-            <option value="technical">Technical</option>
+            <option value="all">✨ All Archetypes</option>
+            <option value="combat">⚔️ Combat</option>
+            <option value="social">🗣️ Social</option>
+            <option value="technical">🔧 Technical</option>
           </select>
         </div>
       </div>
       
-      <div className="templates-grid">
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+        gap: '25px',
+        margin: '30px 0'
+      }}>
         {/* No Template Option */}
         <div 
-          className={`template-card ${selectedTemplate === null ? 'selected' : ''}`}
+          className={selectedTemplate === null ? 'manga-card selected-card' : 'manga-card'}
           onClick={() => handleTemplateSelect(null)}
+          style={{
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            transform: selectedTemplate === null ? 'translateY(-5px)' : 'none'
+          }}
         >
-          <div className="template-header">
-            <h3 className="template-name" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>No Template</h3>
-            <div className="template-points">0 CP</div>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '15px',
+            borderBottom: '2px solid rgba(255,255,255,0.3)',
+            paddingBottom: '10px'
+          }}>
+            <h3 className="anime-title" style={{ margin: 0, fontSize: '1.2rem' }}>Blank Slate</h3>
+            <div className="stat-badge">0 CP</div>
           </div>
-          <div className="template-description">
-            Build your character from scratch without using a template.
+          <div style={{ fontSize: '14px', lineHeight: '1.5' }}>
+            Begin with a clean canvas and craft your unique anime protagonist from the ground up.
           </div>
         </div>
         
@@ -105,15 +118,29 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         {filteredTemplates.map(template => (
           <div 
             key={template.name}
-            className={`template-card ${selectedTemplate?.name === template.name ? 'selected' : ''}`}
+            className={selectedTemplate?.name === template.name ? 'manga-card selected-card' : 'manga-card'}
             onClick={() => handleTemplateSelect(template)}
+            style={{
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              transform: selectedTemplate?.name === template.name ? 'translateY(-5px)' : 'none',
+              background: selectedTemplate?.name === template.name ? 
+                'linear-gradient(135deg, rgba(255,107,157,0.2) 0%, rgba(196,113,237,0.2) 100%)' : 
+                'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)'
+            }}
           >
-            <div className="template-header">
-              <h3 className="template-name" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>{template.name}</h3>
-              <div className="template-points">{template.totalPoints} CP</div>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '15px',
+              borderBottom: '2px solid rgba(255,255,255,0.3)',
+              paddingBottom: '10px'
+            }}>
+              <h3 className="anime-title" style={{ margin: 0, fontSize: '1.2rem' }}>{template.name}</h3>
+              <div className="stat-badge">{template.totalPoints} CP</div>
             </div>
-            
-            <div className="template-stats">
+            <div style={{ fontSize: '14px', lineHeight: '1.5', marginBottom: '15px' }}>
               {template.stats && template.stats.map((stat, index) => (
                 <div key={index} className="template-stat">
                   <span className="stat-name">{stat.stat}:</span>
@@ -150,224 +177,51 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       </div>
       
       {selectedTemplate && (
-        <div className="selected-template-details">
-          <h3>Selected Template: {selectedTemplate.name}</h3>
-          <p>Total CP Cost: {selectedTemplate.totalPoints}</p>
+        <div className="manga-panel" style={{ marginTop: '30px' }}>
+          <h3 className="panel-title">Selected Archetype: {selectedTemplate.name}</h3>
           
-          <div className="template-details-grid">
-            <div className="detail-section">
-              <h4>Stats:</h4>
-              <ul>
-                {selectedTemplate.stats?.map((stat, index) => (
-                  <li key={index}>
-                    {stat.stat}: +{stat.value} ({stat.points} CP)
-                  </li>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: '20px',
+            marginTop: '20px'
+          }}>
+            <div>
+              <h4 className="anime-subtitle">Base Stats</h4>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '10px' }}>
+                {selectedTemplate.stats && selectedTemplate.stats.map((stat, index) => (
+                  <div key={index} className="stat-hexagon">
+                    <span style={{ fontWeight: 'bold' }}>{stat.stat}</span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{stat.value}</div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
             
-            <div className="detail-section">
-              <h4>Attributes:</h4>
-              <ul>
+            <div>
+              <h4 className="anime-subtitle">Attributes</h4>
+              <ul className="anime-list">
                 {selectedTemplate.attributes.map((attr, index) => (
-                  <li key={index}>
-                    {attr.name} (Level {attr.level}, {attr.points} CP)
-                    {attr.details && <p className="detail-note">{attr.details}</p>}
-                  </li>
+                  <li key={index}>{attr.name} ({attr.level})</li>
                 ))}
               </ul>
             </div>
             
-            <div className="detail-section">
-              <h4>Defects:</h4>
-              <ul>
-                {selectedTemplate.defects.length > 0 ? (
-                  selectedTemplate.defects.map((defect, index) => (
-                    <li key={index}>
-                      {defect.name} (Rank {defect.rank}, -{defect.cp_refund} CP)
-                      {defect.details && <p className="detail-note">{defect.details}</p>}
-                    </li>
-                  ))
-                ) : (
-                  <li>None</li>
-                )}
+            <div>
+              <h4 className="anime-subtitle">Defects</h4>
+              <ul className="anime-list">
+                {selectedTemplate.defects.map((defect, index) => (
+                  <li key={index}>{defect.name} ({defect.rank})</li>
+                ))}
               </ul>
             </div>
           </div>
+          
+          <div className="speech-bubble" style={{ marginTop: '20px' }}>
+            <p>This template costs {selectedTemplate.totalPoints} CP. Your remaining CP will be adjusted accordingly.</p>
+          </div>
         </div>
       )}
-      
-      <style>{`
-        .templates-step {
-          max-width: 900px;
-          margin: 0 auto;
-        }
-        
-        .templates-info {
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .search-filter-container {
-          display: flex;
-          gap: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .search-box {
-          flex: 1;
-        }
-        
-        .search-input {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-        }
-        
-        .filter-select {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-        }
-        
-        .templates-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .template-card {
-          background-color: #fff;
-          border-radius: 8px;
-          padding: 16px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-          cursor: pointer;
-          transition: all 0.2s;
-          border: 2px solid transparent;
-        }
-        
-        .template-card:hover {
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-          transform: translateY(-2px);
-        }
-        
-        .template-card.selected {
-          border-color: #007bff;
-          background-color: #f0f7ff;
-        }
-        
-        .template-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 12px;
-          padding-bottom: 8px;
-          border-bottom: 1px solid #e9ecef;
-        }
-        
-        .template-name {
-          font-size: 1.1rem;
-          font-weight: bold;
-          margin: 0;
-        }
-        
-        .template-points {
-          background-color: #007bff;
-          color: white;
-          padding: 4px 8px;
-          border-radius: 12px;
-          font-size: 0.8rem;
-          font-weight: bold;
-        }
-        
-        .template-description {
-          color: #6c757d;
-          font-size: 0.9rem;
-          margin-bottom: 12px;
-        }
-        
-        .template-stats {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin-bottom: 12px;
-        }
-        
-        .template-stat {
-          background-color: #e9ecef;
-          padding: 4px 8px;
-          border-radius: 4px;
-          font-size: 0.8rem;
-        }
-        
-        .stat-name {
-          font-weight: bold;
-          margin-right: 4px;
-        }
-        
-        .template-attributes h4, .template-defects h4 {
-          font-size: 0.9rem;
-          font-weight: bold;
-          margin: 8px 0 4px;
-        }
-        
-        .template-attributes ul, .template-defects ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-          font-size: 0.85rem;
-        }
-        
-        .template-attributes li, .template-defects li {
-          margin-bottom: 2px;
-        }
-        
-        .selected-template-details {
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 24px;
-          border-left: 4px solid #007bff;
-        }
-        
-        .template-details-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-          gap: 16px;
-          margin-top: 16px;
-        }
-        
-        .detail-section h4 {
-          font-size: 1rem;
-          font-weight: bold;
-          margin: 0 0 8px;
-          padding-bottom: 4px;
-          border-bottom: 1px solid #dee2e6;
-        }
-        
-        .detail-section ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-        }
-        
-        .detail-section li {
-          margin-bottom: 4px;
-        }
-        
-        .detail-note {
-          font-size: 0.8rem;
-          color: #6c757d;
-          margin: 2px 0 0 12px;
-        }
-      `}</style>
     </div>
   );
 };

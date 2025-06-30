@@ -26,136 +26,125 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   };
 
   return (
-    <div className="character-concept">
-      <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Character Concept</h2>
+    <div className="manga-panel">
+      <h2 className="panel-title">Character Genesis</h2>
       
-      <div className="form-section">
+      <div className="thought-bubble">
+        Every legendary character begins with a spark of inspiration. Define the essence of your anime hero - their name, their hidden identity, and the story that drives them forward!
+      </div>
+      
+      <div style={{ 
+        display: 'grid', 
+        gap: '25px', 
+        maxWidth: '700px',
+        margin: '0 auto'
+      }}>
         <div className="form-group">
-          <label htmlFor="name" className="form-label">Character Name</label>
+          <label htmlFor="name">Character Name</label>
           <input
             type="text"
             id="name"
             name="name"
-            value={character.name}
+            value={character.name || ''}
             onChange={handleInputChange}
-            className="form-input"
-            placeholder="Enter character name"
+            placeholder="Enter your hero's legendary name..."
+            className="sparkle-effect"
           />
         </div>
-        
+
         <div className="form-group">
-          <label htmlFor="identity" className="form-label">Identity / Alias</label>
+          <label htmlFor="identity">Secret Identity</label>
           <input
             type="text"
             id="identity"
             name="identity"
-            value={character.identity}
+            value={character.identity || ''}
             onChange={handleInputChange}
-            className="form-input"
-            placeholder="Enter character identity or alias"
+            placeholder="Their hidden civilian persona..."
           />
         </div>
-      </div>
-      
-      <div className="form-section">
+
         <div className="form-group">
-          <label htmlFor="description" className="form-label">Character Description</label>
+          <label htmlFor="description">Character Chronicle</label>
           <textarea
             id="description"
             name="description"
-            value={character.description}
+            value={character.description || ''}
             onChange={handleInputChange}
-            className="form-textarea"
-            placeholder="Describe your character's concept, personality, and background"
+            placeholder="Weave the tale of your character's appearance, personality, dreams, and the events that shaped their destiny..."
             rows={5}
+            style={{ resize: 'vertical' }}
           />
         </div>
-      </div>
-      
-      <div className="form-section">
+
         <div className="form-group">
-          <label htmlFor="cp" className="form-label">Character Points (CP)</label>
+          <label htmlFor="characterPoints">Power Level Classification</label>
           <select
-            id="cp"
+            id="characterPoints"
             value={cpValue}
             onChange={handleCPChange}
-            className="form-select"
+            className="anime-button"
+            style={{
+              padding: '15px 20px',
+              fontSize: '16px',
+              fontWeight: '600'
+            }}
           >
-            <option value="40">40 CP - Weak (Mundane)</option>
-            <option value="60">60 CP - Below Average</option>
-            <option value="80">80 CP - Average (Standard)</option>
-            <option value="100">100 CP - Above Average</option>
-            <option value="150">150 CP - Powerful</option>
-            <option value="200">200 CP - Heroic</option>
-            <option value="300">300 CP - Superheroic</option>
+            <option value={125}>🌟 Heroic Tier (125 CP)</option>
+            <option value={150}>⚡ Legendary Tier (150 CP)</option>
+            <option value={175}>🔥 Epic Tier (175 CP)</option>
+            <option value={200}>💫 Mythic Tier (200 CP)</option>
+            <option value={250}>🌌 Godlike Tier (250 CP)</option>
           </select>
-          <p className="text-sm text-gray-600 mt-1">
-            Select the total Character Points for your character. This determines how powerful your character will be.
+          
+          <div className="manga-panel" style={{
+            marginTop: '15px',
+            background: 'linear-gradient(135deg, #f0f8ff 0%, #e8f4fd 100%)',
+            border: '2px solid #ff6b9d',
+            borderRadius: '15px',
+            padding: '20px'
+          }}>
+            <h4 style={{ 
+              fontSize: '1.1rem', 
+              fontWeight: '700',
+              marginBottom: '15px',
+              color: '#2c3e50',
+              fontFamily: 'Rajdhani, sans-serif'
+            }}>
+              ⚡ Power Classification Guide
+            </h4>
+            <div style={{ 
+              display: 'grid', 
+              gap: '8px',
+              fontSize: '14px',
+              lineHeight: '1.6'
+            }}>
+              <div><strong>🌟 Heroic:</strong> Street-level champions, skilled martial artists</div>
+              <div><strong>⚡ Legendary:</strong> Superhuman abilities, elemental powers</div>
+              <div><strong>🔥 Epic:</strong> Reality-bending powers, magical mastery</div>
+              <div><strong>💫 Mythic:</strong> Cosmic forces, dimensional guardians</div>
+              <div><strong>🌌 Godlike:</strong> Universe-shaping entities, omnipotent beings</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="stat-hexagon" style={{
+          background: 'linear-gradient(135deg, #12c2e9 0%, #c471ed 100%)',
+          textAlign: 'center',
+          padding: '25px'
+        }}>
+          <h3 className="stat-name">Character Points Allocation</h3>
+          <div className="stat-value">{cpValue}</div>
+          <p style={{ 
+            fontSize: '13px', 
+            opacity: '0.9',
+            marginTop: '10px',
+            lineHeight: '1.5'
+          }}>
+            These points will forge your character's Stats, Attributes, and legendary abilities across the creation journey!
           </p>
         </div>
       </div>
-      
-      <div className="form-section">
-        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>BESM Character Creation Guide</h3>
-        <div className="guide-box">
-          <p><strong>Character Points (CP)</strong> are the currency used to build your character in BESM 4th Edition.</p>
-          <ul className="list-disc pl-5 mt-2">
-            <li>Stats (Body, Mind, Soul) cost 3 CP per level</li>
-            <li>Attributes (positive traits) cost CP based on their level</li>
-            <li>Defects (negative traits) give you back CP</li>
-            <li>Skills cost 1 CP per level</li>
-          </ul>
-          <p className="mt-2">Start by defining your character concept, then allocate CP to stats, attributes, and skills in the following steps.</p>
-        </div>
-      </div>
-      
-      <style>
-        {`
-        .character-concept {
-          max-width: 800px;
-          margin: 0 auto;
-        }
-        
-        .form-section {
-          margin-bottom: 24px;
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-        }
-        
-        .form-group {
-          margin-bottom: 16px;
-        }
-        
-        .form-label {
-          display: block;
-          margin-bottom: 8px;
-          font-weight: 600;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        
-        .form-input, .form-textarea, .form-select {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        
-        .form-textarea {
-          resize: vertical;
-        }
-        
-        .guide-box {
-          background-color: #e9f7fe;
-          border-left: 4px solid #3498db;
-          padding: 12px;
-          border-radius: 4px;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        `}
-      </style>
     </div>
   );
 };

@@ -26,23 +26,32 @@ interface Step4AttributesProps {
 }
 
 // Define styles as React inline styles objects
+// Updated styles with anime-inspired theme
 const styles: Record<string, CSSProperties> = {
   attributesStep: {
-    maxWidth: '1000px',
+    width: '100%',
     margin: '0 auto'
   },
   attributesInfo: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '12px',
     padding: '16px',
-    marginBottom: '24px'
+    marginBottom: '24px',
+    border: '1px solid rgba(255,255,255,0.2)',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
   },
   cpSummary: {
     marginTop: '12px',
-    padding: '8px',
-    backgroundColor: '#e9f7fe',
-    borderRadius: '4px',
-    fontSize: '0.9rem'
+    padding: '12px',
+    background: 'linear-gradient(135deg, rgba(18,194,233,0.2) 0%, rgba(0,188,212,0.2) 100%)',
+    borderRadius: '8px',
+    fontSize: '0.95rem',
+    fontWeight: '500',
+    color: '#fff',
+    textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)'
   },
   attributesContainer: {
     display: 'grid',
@@ -60,37 +69,49 @@ const styles: Record<string, CSSProperties> = {
   },
   searchInput: {
     width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    padding: '10px 15px',
+    background: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    color: '#fff',
+    backdropFilter: 'blur(5px)',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
   },
   filterSelect: {
     width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    padding: '10px 15px',
+    background: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    color: '#fff',
+    backdropFilter: 'blur(5px)',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
   },
   attributesList: {
     height: '400px',
     overflowY: 'auto' as 'auto',
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    borderRadius: '12px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+    border: '1px solid rgba(255,255,255,0.2)',
+    backdropFilter: 'blur(10px)'
   },
   attributeItem: {
-    padding: '12px',
-    borderBottom: '1px solid #e9ecef',
+    padding: '15px',
+    borderBottom: '1px solid rgba(255,255,255,0.1)',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    transition: 'all 0.3s ease'
   },
   attributeItemHover: {
-    backgroundColor: '#f8f9fa'
+    background: 'linear-gradient(135deg, rgba(255,107,157,0.1) 0%, rgba(196,113,237,0.1) 100%)'
   },
   attributeItemSelected: {
-    backgroundColor: '#e9f7fe',
-    borderLeft: '4px solid #007bff'
+    background: 'linear-gradient(135deg, rgba(255,107,157,0.2) 0%, rgba(196,113,237,0.2) 100%)',
+    borderLeft: '4px solid #ff6b9d'
   },
   attributeHeader: {
     display: 'flex',
@@ -99,28 +120,35 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '4px'
   },
   attributeName: {
-    fontSize: '1rem',
+    fontSize: '1.1rem',
     fontWeight: 'bold',
     margin: 0,
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
+    fontFamily: "'Bangers', 'Orbitron', sans-serif",
+    color: '#fff',
+    textShadow: '0 1px 2px rgba(0,0,0,0.3)'
   },
   attributeCost: {
     fontSize: '0.8rem',
-    backgroundColor: '#e9ecef',
-    padding: '2px 6px',
-    borderRadius: '4px'
+    background: 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)',
+    padding: '4px 8px',
+    borderRadius: '20px',
+    color: '#fff',
+    fontWeight: '600',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
   },
   attributeDescription: {
     fontSize: '0.85rem',
     color: '#6c757d'
   },
   attributeDetailsContainer: {
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-    padding: '16px',
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+    borderRadius: '12px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+    padding: '20px',
     height: '400px',
-    overflowY: 'auto' as 'auto'
+    overflowY: 'auto' as 'auto',
+    border: '1px solid rgba(255,255,255,0.2)',
+    backdropFilter: 'blur(10px)'
   },
   noAttributeSelected: {
     height: '100%',
@@ -132,10 +160,13 @@ const styles: Record<string, CSSProperties> = {
     padding: '0 24px'
   },
   attributeTitle: {
-    fontSize: '1.25rem',
+    fontSize: '1.4rem',
     fontWeight: 'bold',
-    margin: '0 0 8px',
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
+    margin: '0 0 12px',
+    fontFamily: "'Bangers', 'Orbitron', sans-serif",
+    color: '#fff',
+    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+    letterSpacing: '1px'
   },
   attributeCostPerLevel: {
     fontSize: '0.9rem',
@@ -179,22 +210,29 @@ const styles: Record<string, CSSProperties> = {
     fontSize: '0.9rem'
   },
   addAttributeButton: {
-    width: '100%',
-    padding: '8px',
-    backgroundColor: '#007bff',
+    background: 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)',
     color: 'white',
     border: 'none',
-    borderRadius: '4px',
-    fontWeight: 'bold',
+    padding: '10px 20px',
+    borderRadius: '30px',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    fontSize: '1rem',
+    fontWeight: 'bold',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+    position: 'relative',
+    overflow: 'hidden',
+    textTransform: 'uppercase',
+    letterSpacing: '1px'
   },
   addAttributeButtonHover: {
-    backgroundColor: '#0069d9'
+    transform: 'translateY(-2px)',
+    boxShadow: '0 6px 20px rgba(0,0,0,0.25)'
   },
   addAttributeButtonDisabled: {
-    backgroundColor: '#6c757d',
-    cursor: 'not-allowed'
+    background: 'linear-gradient(135deg, #9e9e9e 0%, #757575 100%)',
+    cursor: 'not-allowed',
+    opacity: 0.7
   },
   selectedAttributes: {
     backgroundColor: '#f8f9fa',
@@ -467,18 +505,20 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   }, []);
 
   return (
-    <div style={styles.attributesStep}>
-      <h2 className="text-2xl font-bold mb-4">Character Attributes</h2>
+    <div className="manga-panel">
+      <h2 className="panel-title">Heroic Powers</h2>
       
-      <div style={styles.attributesInfo}>
-        <p>
-          Attributes are special abilities, powers, and positive traits that define what your character can do.
-          Each attribute costs Character Points based on its level.
-        </p>
-        <p style={styles.cpSummary}>
-          Available CP: <strong>{character.availableCP}</strong> / 
-          Total CP: <strong>{character.totalCP}</strong>
-        </p>
+      <div className="thought-bubble">
+        Unleash your character's extraordinary abilities! Choose from a vast array of powers that will define your hero's unique fighting style and special techniques.
+      </div>
+      
+      <div style={styles.cpSummary}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+          <span>✨ Available Power Points:</span> 
+          <span style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{character.availableCP}</span> 
+          <span>/</span> 
+          <span>{character.totalCP}</span>
+        </span>
       </div>
       
       <div style={{...styles.attributesContainer, gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr'}}>
@@ -574,34 +614,47 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       </div>
       
       <div style={styles.selectedAttributes}>
-        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Selected Attributes</h3>
+        <h3 className="anime-subtitle" style={{ fontSize: '1.5rem', margin: '20px 0', textAlign: 'center' }}>Your Hero's Powers</h3>
         
         {character.attributes.length === 0 ? (
-          <div style={styles.noAttributes}>
-            <p>No attributes selected yet. Choose attributes from the list above.</p>
+          <div className="speech-bubble" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
+            <p>Your character hasn't awakened any special abilities yet. Choose powers from the list above to begin your hero's journey!</p>
           </div>
         ) : (
           <div style={styles.selectedAttributesList}>
             {character.attributes.map((attr, index) => (
-              <div key={index} style={styles.selectedAttributeItem}>
-                <div style={styles.selectedAttributeHeader}>
-                  <h4 style={styles.selectedAttributeName}>{attr.template.name}</h4>
-                  <div style={styles.selectedAttributeActions}>
+              <div key={index} className="manga-card" style={{
+                position: 'relative',
+                transition: 'all 0.3s ease',
+                transform: 'translateY(0)'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '10px',
+                  borderBottom: '2px solid rgba(255,255,255,0.2)',
+                  paddingBottom: '8px'
+                }}>
+                  <h4 className="anime-title" style={{ margin: 0, fontSize: '1.1rem' }}>{attr.template.name}</h4>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <button 
+                      className="anime-button-small"
                       style={{
-                        ...styles.attributeLevelButton,
-                        ...(attr.level <= 1 ? styles.attributeLevelButtonDisabled : {})
+                        background: attr.level <= 1 ? 'rgba(255,255,255,0.1)' : 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)',
+                        opacity: attr.level <= 1 ? 0.5 : 1
                       }}
                       onClick={() => handleUpdateAttribute(index, Math.max(1, attr.level - 1), attr.customInputs)}
                       disabled={attr.level <= 1}
                     >
                       -
                     </button>
-                    <span style={styles.selectedAttributeLevel}>Level {attr.level}</span>
+                    <span className="stat-badge">{attr.level}</span>
                     <button 
+                      className="anime-button-small"
                       style={{
-                        ...styles.attributeLevelButton,
-                        ...(character.availableCP < (attr.template.cost_per_level || 0) ? styles.attributeLevelButtonDisabled : {})
+                        background: character.availableCP < (attr.template.cost_per_level || 0) ? 'rgba(255,255,255,0.1)' : 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)',
+                        opacity: character.availableCP < (attr.template.cost_per_level || 0) ? 0.5 : 1
                       }}
                       onClick={() => handleUpdateAttribute(index, attr.level + 1, attr.customInputs)}
                       disabled={character.availableCP < (attr.template.cost_per_level || 0)}
@@ -609,21 +662,37 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                       +
                     </button>
                     <button 
-                      style={styles.removeAttributeButton}
+                      className="anime-button-small danger"
                       onClick={() => handleRemoveAttribute(index)}
+                      style={{ marginLeft: '5px' }}
                     >
                       ×
                     </button>
                   </div>
                 </div>
-                <div style={styles.selectedAttributeCost}>
-                  Cost: {attr.cpCost} CP ({attr.template.cost_per_level} × {attr.level})
+                <div style={{ 
+                  fontSize: '0.9rem', 
+                  color: 'rgba(255,255,255,0.8)',
+                  marginBottom: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px'
+                }}>
+                  <span className="sparkle-effect">✨</span> 
+                  <span>{attr.cpCost} CP</span> 
+                  <span style={{ opacity: 0.7 }}>({attr.template.cost_per_level} × {attr.level})</span>
                 </div>
                 {attr.customInputs && Object.keys(attr.customInputs).length > 0 && (
-                  <div style={styles.selectedAttributeCustom}>
+                  <div style={{
+                    background: 'rgba(255,255,255,0.1)',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '0.85rem',
+                    marginTop: '8px'
+                  }}>
                     {Object.entries(attr.customInputs).map(([key, value]) => (
-                      <div key={key} style={styles.customValue}>
-                        <span style={styles.customKey}>{key}:</span> {value}
+                      <div key={key} style={{ marginBottom: '4px' }}>
+                        <span style={{ fontWeight: 'bold', color: '#ff6b9d' }}>{key}:</span> {value}
                       </div>
                     ))}
                   </div>

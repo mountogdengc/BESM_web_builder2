@@ -189,47 +189,118 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     description: string
   ) => {
     const currentValue = character.stats[stat];
+    const statCost = currentValue <= 12 ? currentValue * 2 : 24 + (currentValue - 12) * 4;
+    
+    // Get gradient colors based on stat type
+    const getStatGradient = () => {
+      switch (stat) {
+        case 'body': return 'linear-gradient(135deg, #ff6b9d 0%, #ff8a80 100%)';
+        case 'mind': return 'linear-gradient(135deg, #12c2e9 0%, #00bcd4 100%)';
+        case 'soul': return 'linear-gradient(135deg, #c471ed 0%, #9c27b0 100%)';
+        default: return 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)';
+      }
+    };
     
     return (
-      <div style={styles.statControl}>
-        <div style={styles.statHeader}>
-          <h3 style={styles.statName}>{label}</h3>
-          <div style={styles.statValue}>{currentValue}</div>
-        </div>
-        
-        <div style={styles.statDescription}>
-          <p style={{ margin: 0 }}>{description}</p>
+      <div className="stat-hexagon" style={{
+        background: getStatGradient(),
+        padding: '25px',
+        borderRadius: '20px',
+        color: 'white',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          marginBottom: '15px'
+        }}>
+          <h3 className="stat-name" style={{ 
+            fontSize: '1.4rem',
+            margin: 0,
+            textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+          }}>{label}</h3>
+          <div className="stat-value" style={{
+            background: 'rgba(255,255,255,0.2)',
+            borderRadius: '50%',
+            width: '50px',
+            height: '50px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '1.8rem',
+            fontWeight: '700',
+            border: '2px solid rgba(255,255,255,0.3)'
+          }}>{currentValue}</div>
         </div>
         
         <div style={{
-          ...styles.statSliderContainer,
-          justifyContent: 'center'
+          fontSize: '13px',
+          lineHeight: '1.5',
+          marginBottom: '20px',
+          opacity: '0.95'
+        }}>
+          {description}
+        </div>
+        
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '20px',
+          marginBottom: '15px'
         }}>
           <button 
+            className="anime-button"
             style={{
-              ...styles.statButton,
-              ...(currentValue <= 1 ? styles.statButtonDisabled : {})
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              fontSize: '1.5rem',
+              fontWeight: 'bold',
+              background: currentValue <= 1 ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.9)',
+              color: currentValue <= 1 ? 'rgba(255,255,255,0.5)' : '#2c3e50',
+              border: '2px solid rgba(255,255,255,0.5)',
+              cursor: currentValue <= 1 ? 'not-allowed' : 'pointer',
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
             onClick={() => onStatChange(stat, Math.max(1, currentValue - 1))}
             disabled={currentValue <= 1}
           >
-            -
+            −
           </button>
           
           <div style={{
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            margin: '0 20px',
-            minWidth: '30px',
+            fontSize: '2rem',
+            fontWeight: '700',
+            fontFamily: 'Orbitron, sans-serif',
+            textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+            minWidth: '60px',
             textAlign: 'center'
           }}>
             {currentValue}
           </div>
           
           <button 
+            className="anime-button"
             style={{
-              ...styles.statButton,
-              ...(currentValue >= 12 ? styles.statButtonDisabled : {})
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              fontSize: '1.5rem',
+              fontWeight: 'bold',
+              background: currentValue >= 12 ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.9)',
+              color: currentValue >= 12 ? 'rgba(255,255,255,0.5)' : '#2c3e50',
+              border: '2px solid rgba(255,255,255,0.5)',
+              cursor: currentValue >= 12 ? 'not-allowed' : 'pointer',
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
             onClick={() => onStatChange(stat, Math.min(12, currentValue + 1))}
             disabled={currentValue >= 12}
@@ -238,9 +309,19 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           </button>
         </div>
         
-        <div style={styles.statCost}>
-          Cost: {currentValue <= 12 ? currentValue * 2 : 24 + (currentValue - 12) * 4} CP
-          {currentValue <= 12 ? `(${currentValue} × 2 CP)` : `(12 × 2 CP + ${currentValue - 12} × 4 CP)`}
+        <div style={{
+          textAlign: 'center',
+          fontSize: '14px',
+          fontWeight: '600',
+          background: 'rgba(255,255,255,0.2)',
+          padding: '10px',
+          borderRadius: '10px',
+          border: '1px solid rgba(255,255,255,0.3)'
+        }}>
+          <div>⚡ Cost: {statCost} CP</div>
+          <div style={{ fontSize: '12px', opacity: '0.9', marginTop: '5px' }}>
+            {currentValue <= 12 ? `${currentValue} × 2 CP` : `12 × 2 CP + ${currentValue - 12} × 4 CP`}
+          </div>
         </div>
       </div>
     );
@@ -255,89 +336,119 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
                         calculateStatCost(character.stats.soul);
 
   return (
-    <div style={styles.statsStep}>
-      <h2 style={{ 
-        fontFamily: "'Permanent Marker', cursive", 
-        color: 'var(--besm-pink)', 
-        textShadow: '1px 1px 0px #ffffff',
-        letterSpacing: '1px',
-        textTransform: 'uppercase' as 'uppercase'
-      }}>CHARACTER STATS</h2>
+    <div className="manga-panel">
+      <h2 className="panel-title">Power Awakening</h2>
       
-      <div style={styles.statsInfo}>
-        <p>
-          Stats are the foundation of your character's abilities. Each stat costs 2 CP per level up to 12, and 4 CP per level above 12.
-          The default value for each stat is 5, representing an average human.
-        </p>
-        <p style={styles.cpSummary}>
-          Available CP: <strong>{character.availableCP}</strong> / 
-          Total CP: <strong>{character.totalCP}</strong> / 
-          Stats Cost: <strong>{totalStatCost}</strong> CP
-        </p>
+      <div className="thought-bubble">
+        Channel your inner strength! These three fundamental forces shape your character's destiny. Body governs physical prowess, Mind controls mental acuity, and Soul determines spiritual power. Each point invested unlocks greater potential!
       </div>
       
-      <div style={{
-        ...styles.statsGrid,
+      <div className="stat-hexagon" style={{
+        background: 'linear-gradient(135deg, #ff6b9d 0%, #c471ed 100%)',
+        textAlign: 'center',
+        padding: '20px',
+        marginBottom: '25px'
+      }}>
+        <div className="stat-name">Character Points Status</div>
+        <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '15px' }}>
+          <div>
+            <div className="stat-value">{character.availableCP}</div>
+            <div style={{ fontSize: '12px', opacity: '0.9' }}>Available</div>
+          </div>
+          <div>
+            <div className="stat-value">{character.totalCP}</div>
+            <div style={{ fontSize: '12px', opacity: '0.9' }}>Total</div>
+          </div>
+          <div>
+            <div className="stat-value">{totalStatCost}</div>
+            <div style={{ fontSize: '12px', opacity: '0.9' }}>Stats Cost</div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="stats-grid" style={{
         gridTemplateColumns: isDesktop ? 'repeat(3, minmax(0, 1fr))' : '1fr',
-        maxWidth: '95%'
+        gap: '25px',
+        margin: '25px 0'
       }}>
         {renderStatControl(
           'body',
-          'Body',
-          'Physical prowess, strength, agility, and overall physical fitness. Affects Health Points, Attack Combat Value, and Defense Combat Value.'
+          '💪 Body',
+          'Physical prowess, strength, agility, and overall physical fitness. The foundation of your warrior spirit!'
         )}
         
         {renderStatControl(
           'mind',
-          'Mind',
-          'Intelligence, perception, and mental acuity. Affects Attack Combat Value and certain mental abilities.'
+          '🧠 Mind',
+          'Intelligence, perception, and mental acuity. The source of your tactical genius and mystical knowledge!'
         )}
         
         {renderStatControl(
           'soul',
-          'Soul',
-          'Willpower, charisma, and spiritual strength. Affects Energy Points and Defense Combat Value.'
+          '✨ Soul',
+          'Willpower, charisma, and spiritual strength. The wellspring of your inner power and determination!'
         )}
       </div>
       
-      <div style={styles.derivedValues}>
-        <h3 style={{ 
-          fontFamily: "'Permanent Marker', cursive", 
-          marginBottom: '16px', 
-          color: 'var(--besm-pink)',
-          textShadow: '1px 1px 0px #ffffff',
-          letterSpacing: '1px',
-          textTransform: 'uppercase' as 'uppercase'
-        }}>DERIVED VALUES</h3>
-        <div style={styles.derivedGrid}>
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Health Points:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.healthPoints}</span>
-            <span style={styles.derivedFormula}>(Body × 10)</span>
+      <div className="manga-panel" style={{
+        background: 'linear-gradient(135deg, #f0f8ff 0%, #e8f4fd 100%)',
+        border: '2px solid #12c2e9',
+        borderRadius: '20px',
+        padding: '25px'
+      }}>
+        <h3 className="panel-title" style={{ color: '#12c2e9', marginBottom: '20px' }}>⚡ Derived Combat Values</h3>
+        <div className="stats-grid" style={{
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: '15px'
+        }}>
+          <div className="stat-hexagon" style={{
+            background: 'linear-gradient(135deg, #ff6b9d 0%, #ff8a80 100%)',
+            padding: '15px',
+            textAlign: 'center'
+          }}>
+            <div className="stat-name">Health Points</div>
+            <div className="stat-value">{character.derivedValues.healthPoints}</div>
+            <div style={{ fontSize: '11px', opacity: '0.9' }}>(Body × 10)</div>
           </div>
           
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Energy Points:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.energyPoints}</span>
-            <span style={styles.derivedFormula}>(Soul × 10)</span>
+          <div className="stat-hexagon" style={{
+            background: 'linear-gradient(135deg, #c471ed 0%, #9c27b0 100%)',
+            padding: '15px',
+            textAlign: 'center'
+          }}>
+            <div className="stat-name">Energy Points</div>
+            <div className="stat-value">{character.derivedValues.energyPoints}</div>
+            <div style={{ fontSize: '11px', opacity: '0.9' }}>(Soul × 10)</div>
           </div>
           
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Attack Combat Value:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.attackCombatValue}</span>
-            <span style={styles.derivedFormula}>((Body + Mind) ÷ 2)</span>
+          <div className="stat-hexagon" style={{
+            background: 'linear-gradient(135deg, #12c2e9 0%, #00bcd4 100%)',
+            padding: '15px',
+            textAlign: 'center'
+          }}>
+            <div className="stat-name">Attack Value</div>
+            <div className="stat-value">{character.derivedValues.attackCombatValue}</div>
+            <div style={{ fontSize: '11px', opacity: '0.9' }}>((Body + Mind) ÷ 2)</div>
           </div>
           
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Defense Combat Value:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.defenseCombatValue}</span>
-            <span style={styles.derivedFormula}>((Body + Soul) ÷ 2)</span>
+          <div className="stat-hexagon" style={{
+            background: 'linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)',
+            padding: '15px',
+            textAlign: 'center'
+          }}>
+            <div className="stat-name">Defense Value</div>
+            <div className="stat-value">{character.derivedValues.defenseCombatValue}</div>
+            <div style={{ fontSize: '11px', opacity: '0.9' }}>((Body + Soul) ÷ 2)</div>
           </div>
           
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Damage Multiplier:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.damage}</span>
-            <span style={styles.derivedFormula}>(Body)</span>
+          <div className="stat-hexagon" style={{
+            background: 'linear-gradient(135deg, #ff9800 0%, #ffc107 100%)',
+            padding: '15px',
+            textAlign: 'center'
+          }}>
+            <div className="stat-name">Damage Multiplier</div>
+            <div className="stat-value">{character.derivedValues.damage}</div>
+            <div style={{ fontSize: '11px', opacity: '0.9' }}>(Body)</div>
           </div>
         </div>
       </div>
