@@ -1,688 +1,734 @@
-export interface AttributeTemplate {
-  name: string;
-  cost_per_level: number | null;
-  relevant_stat: string | null;
-  is_human_attribute: boolean;
-  description: string;
-  source: string;
-  levels: Record<string, string | { [key: string]: any }>;
-  key: string;
-  stat_mods?: {
-    derived?: Record<string, number>;
-    dynamic?: boolean;
-    base?: Record<string, number>;
-  };
-  user_input_required?: Array<{
-    label: string;
-    key: string;
-    field_type: string;
-    description?: string;
-    options?: string[];
-    autocomplete_options?: string[];
-    autocomplete_by_category?: Record<string, string[]>;
-    required?: boolean;
-    placeholder?: string;
-  }>;
-  modifiers?: Array<{
-    target?: string;
-    target_key_from_field?: string;
-    modifier_type?: string;
-    value_per_level?: number;
-    type?: string;
-    value?: number;
-    condition?: string;
-  }>;
+import { BaseAttribute, AttributeLevel, AttributeInputField, AttributeModifier, InputFieldType, AttributeCategory } from '../types/besm-types';
+
+export interface AttributeTemplate extends BaseAttribute {
+  // Additional fields specific to the template
+  levels: Record<number, string | AttributeLevel>;
+  userInputRequired?: AttributeInputField[];
+  modifiers?: AttributeModifier[];
+  
+  // Legacy fields for backward compatibility
+  cost_per_level?: number | null;
+  relevant_stat?: string | null;
+  is_human_attribute?: boolean;
+  stat_mods?: any;
+  user_input_required?: any[];
+  modifiers_legacy?: any[];
   dynamic_cost?: Record<string, number>;
 }
 
+// Helper function to create a base attribute with required fields
+const createBaseAttribute = (legacy: any, category: AttributeCategory = 'special'): AttributeTemplate => {
+  const id = legacy.key || legacy.name.toLowerCase().replace(/\s+/g, '-');
+  const key = legacy.key || legacy.name.toLowerCase().replace(/\s+/g, '-');
+  const baseCost = typeof legacy.cost_per_level === 'number' ? legacy.cost_per_level : 0;
+  const hasLevels = legacy.cost_per_level !== null && legacy.levels && Object.keys(legacy.levels).length > 0;
+  
+  // Convert levels to proper AttributeLevel objects
+  const levels: Record<number, AttributeLevel> = {};
+  if (legacy.levels) {
+    Object.entries(legacy.levels).forEach(([level, value]) => {
+      const levelNum = parseInt(level, 10);
+      if (!isNaN(levelNum)) {
+        levels[levelNum] = typeof value === 'string' 
+          ? { level: levelNum, description: value }
+          : { level: levelNum, ...(value as object) };
+      }
+    });
+  }
+  
+  // Determine the best category if not specified
+  let finalCategory = category;
+  if (!finalCategory) {
+    finalCategory = legacy.is_human_attribute ? 'physical' : 'supernatural';
+  }
+  
+  // Create the base template
+  const template: AttributeTemplate = {
+    id,
+    name: legacy.name,
+    key,
+    category: finalCategory,
+    description: legacy.description || '',
+    source: legacy.source || 'BESM4e',
+    baseCost,
+    hasLevels,
+    levels,
+    isHumanAttribute: !!legacy.is_human_attribute,
+    relevantStat: legacy.relevant_stat || undefined,
+    statMods: legacy.stat_mods,
+    userInputRequired: legacy.user_input_required?.map((input: any) => ({
+      label: input.label,
+      key: input.key,
+      fieldType: input.field_type as InputFieldType,
+      description: input.description,
+      options: input.options,
+      required: input.required,
+      placeholder: input.placeholder
+    })),
+    modifiers: legacy.modifiers_legacy?.map((modifier: any) => ({
+      target: modifier.target,
+      targetKeyFromField: modifier.target_key_from_field,
+      modifierType: modifier.modifier_type,
+      valuePerLevel: modifier.value_per_level,
+      type: modifier.type,
+      value: modifier.value,
+      condition: modifier.condition
+    })),
+    dynamicCost: legacy.dynamic_cost,
+    
+    // Legacy fields for backward compatibility
+    cost_per_level: legacy.cost_per_level,
+    relevant_stat: legacy.relevant_stat,
+    is_human_attribute: legacy.is_human_attribute,
+    stat_mods: legacy.stat_mods,
+    user_input_required: legacy.user_input_required,
+    modifiers_legacy: legacy.modifiers_legacy,
+    dynamic_cost: legacy.dynamic_cost
+  };
+  
+  return template;
+};
+
+
 export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
-  {
-    "name": "Absorption",
-    "cost_per_level": 5,
-    "relevant_stat": "Body",
-    "is_human_attribute": false,
-    "description": "Absorbs physical damage and converts it into HP or EP, up to 5 per level. Cannot stack with Armor or Conversion. Not effective against non-physical attacks or certain enhancements.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Absorbs 5 damage",
-        "2": "Absorbs 10 damage",
-        "3": "Absorbs 15 damage",
-        "4": "Absorbs 20 damage",
-        "5": "Absorbs 25 damage",
-        "6": "Absorbs 30 damage"
+  createBaseAttribute({
+    name: "Absorption",
+    key: "absorption",
+    cost_per_level: 5,
+    relevant_stat: "Body",
+    is_human_attribute: false,
+    description: "Absorbs physical damage and converts it into HP or EP, up to 5 per level. Cannot stack with Armor or Conversion. Not effective against non-physical attacks or certain enhancements.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Absorbs 5 damage" },
+      2: { level: 2, description: "Absorbs 10 damage" },
+      3: { level: 3, description: "Absorbs 15 damage" },
+      4: { level: 4, description: "Absorbs 20 damage" },
+      5: { level: 5, description: "Absorbs 25 damage" },
+      6: { level: 6, description: "Absorbs 30 damage" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Alternate Form",
+    key: "alternate_form",
+    cost_per_level: 4,
+    relevant_stat: "Body",
+    is_human_attribute: false,
+    description: "Allows the character to transform into a different form with different Attributes and Defects. The form is built from 5 CP per level and stacks with existing Attributes. Reductions refund additional points.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "5 CP for alternate form" },
+      2: { level: 2, description: "6-10 CP for alternate form" },
+      3: { level: 3, description: "11-15 CP for alternate form" },
+      4: { level: 4, description: "16-20 CP for alternate form" },
+      5: { level: 5, description: "21-25 CP for alternate form" },
+      6: { level: 6, description: "26-30 CP for alternate form" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Alternate Identity",
+    key: "alternate_identity",
+    cost_per_level: 1,
+    relevant_stat: "Body",
+    is_human_attribute: true,
+    description: "Provides different identities without changing Attributes. Cosmetic only. Examples include different physical appearances, clothing, social identity, etc.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "One alternate identity" },
+      2: { level: 2, description: "Two alternate identities" },
+      3: { level: 3, description: "Three alternate identities" },
+      4: { level: 4, description: "Four alternate identities" },
+      5: { level: 5, description: "Five alternate identities" },
+      6: { level: 6, description: "Six alternate identities" }
+    }
+  }, 'social'),
+  createBaseAttribute({
+    name: "Armour",
+    key: "armour",
+    cost_per_level: 2,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Provides damage reduction of 5 per level against physical attacks. Can be enhanced/limited by damage type.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Armour Rating = 5" },
+      2: { level: 2, description: "Armour Rating = 10" },
+      3: { level: 3, description: "Armour Rating = 15" },
+      4: { level: 4, description: "Armour Rating = 20" },
+      5: { level: 5, description: "Armour Rating = 25" },
+      6: { level: 6, description: "Armour Rating = 30" }
     },
-    "key": "absorption"
-  },
-  {
-    "name": "Alternate Form",
-    "cost_per_level": 4,
-    "relevant_stat": "Body",
-    "is_human_attribute": false,
-    "description": "Allows the character to transform into a different form with different Attributes and Defects. The form is built from 5 CP per level and stacks with existing Attributes. Reductions refund additional points.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "5 CP for alternate form",
-        "2": "6\u00e2\u20ac\u201c10 CP for alternate form",
-        "3": "11\u00e2\u20ac\u201c15 CP for alternate form",
-        "4": "16\u00e2\u20ac\u201c20 CP for alternate form",
-        "5": "21\u00e2\u20ac\u201c25 CP for alternate form",
-        "6": "26\u00e2\u20ac\u201c30 CP for alternate form"
+    stat_mods: {
+      derived: {
+        "Armour Rating": 5
+      }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Attack Mastery",
+    key: "attack_mastery",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Increases Attack Combat Value (ACV) by +1 per level regardless of weapon or unarmed status.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+1 ACV" },
+      2: { level: 2, description: "+2 ACV" },
+      3: { level: 3, description: "+3 ACV" },
+      4: { level: 4, description: "+4 ACV" },
+      5: { level: 5, description: "+5 ACV" },
+      6: { level: 6, description: "+6 ACV" }
     },
-    "key": "alternate_form"
-  },
-  {
-    "name": "Alternate Identity",
-    "cost_per_level": 1,
-    "relevant_stat": "Body",
-    "is_human_attribute": true,
-    "description": "Provides different identities without changing Attributes. Cosmetic only. Examples include different physical appearances, clothing, social identity, etc.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "One alternate identity",
-        "2": "Two alternate identities",
-        "3": "Three alternate identities",
-        "4": "Four alternate identities",
-        "5": "Five alternate identities",
-        "6": "Six alternate identities"
+    stat_mods: {
+      derived: {
+        "Attack Combat Value": 1
+      }
+    }
+  }, 'physical'),
+  createBaseAttribute({
+    name: "Augmented",
+    key: "augmented",
+    cost_per_level: 2,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Boosts a chosen Stat (Body, Mind, or Soul) by +1 per level. Used to show the stat is derived from an external source.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+1 to selected stat" },
+      2: { level: 2, description: "+2 to selected stat" },
+      3: { level: 3, description: "+3 to selected stat" },
+      4: { level: 4, description: "+4 to selected stat" },
+      5: { level: 5, description: "+5 to selected stat" },
+      6: { level: 6, description: "+6 to selected stat" }
     },
-    "key": "alternate_identity"
-  },
-  {
-    "name": "Armour",
-    "cost_per_level": 2,
-    "relevant_stat": null,
-    "is_human_attribute": false,
-    "description": "Provides damage reduction of 5 per level against physical attacks. Can be enhanced/limited by damage type.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Armour Rating = 5",
-        "2": "Armour Rating = 10",
-        "3": "Armour Rating = 15",
-        "4": "Armour Rating = 20",
-        "5": "Armour Rating = 25",
-        "6": "Armour Rating = 30"
-    },
-    "stat_mods": {
-        "derived": {
-            "Armour Rating": 5
-        }
-    },
-    "key": "armour"
-  },
-  {
-    "name": "Attack Mastery",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "is_human_attribute": true,
-    "description": "Increases Attack Combat Value (ACV) by +1 per level regardless of weapon or unarmed status.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+1 ACV",
-        "2": "+2 ACV",
-        "3": "+3 ACV",
-        "4": "+4 ACV",
-        "5": "+5 ACV",
-        "6": "+6 ACV"
-    },
-    "stat_mods": {
-        "derived": {
-            "ACV": 1
-        }
-    },
-    "key": "attack_mastery"
-  },
-  {
-    "name": "Augmented",
-    "cost_per_level": 2,
-    "relevant_stat": null,
-    "is_human_attribute": false,
-    "description": "Boosts a chosen Stat (Body, Mind, or Soul) by +1 per level. Used to show the stat is derived from an external source.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+1 to selected stat",
-        "2": "+2 to selected stat",
-        "3": "+3 to selected stat",
-        "4": "+4 to selected stat",
-        "5": "+5 to selected stat",
-        "6": "+6 to selected stat"
-    },
-    "user_input_required": [
-        {
-            "label": "Stat Affected",
-            "key": "stat_target",
-            "field_type": "dropdown",
-            "options": [
-                "Body",
-                "Mind",
-                "Soul"
-            ],
-            "required": true
-        }
+    user_input_required: [
+      {
+        label: "Stat Affected",
+        key: "stat_target",
+        field_type: "dropdown",
+        options: ["Body", "Mind", "Soul"],
+        required: true
+      }
     ],
-    "modifiers": [
-        {
-            "target": "stat",
-            "target_key_from_field": "stat_target",
-            "modifier_type": "add_per_level",
-            "value_per_level": 1
-        }
+    modifiers: [
+      {
+        target: "stat",
+        target_key_from_field: "stat_target",
+        modifier_type: "add_per_level",
+        value_per_level: 1
+      }
     ],
-    "stat_mods": {
-        "dynamic": true,
-        "base": {
-            "stat_target": 1
+    stat_mods: {
+      dynamic: true,
+      base: {
+        stat_target: 1
+      }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Capacity",
+    key: "capacity",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Allows a character or item to carry more passengers or cargo internally. Common for vehicles or large characters.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "1 person / 200 kg" },
+      2: { level: 2, description: "2 people / 500 kg" },
+      3: { level: 3, description: "5 people / 1 tonne" },
+      4: { level: 4, description: "10 people / 2 tonnes" },
+      5: { level: 5, description: "25 people / 5 tonnes" },
+      6: { level: 6, description: "50 people / 10 tonnes" },
+      7: { level: 7, description: "100 people / 25 tonnes" },
+      8: { level: 8, description: "250 people / 50 tonnes" },
+      9: { level: 9, description: "500 people / 100 tonnes" },
+      10: { level: 10, description: "1,000 people / 200 tonnes" },
+      11: { level: 11, description: "Double capacity of previous level" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Change State",
+    key: "change_state",
+    cost_per_level: 3,
+    relevant_stat: "Body",
+    is_human_attribute: false,
+    description: "Allows transformation into a different state of matter (liquid, gaseous, incorporeal, or energy) for varying durations. Useful for characters like spirits, elementals, or wizards.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Liquid state, short duration" },
+      2: { level: 2, description: "Liquid state, long duration" },
+      3: { level: 3, description: "Gaseous state, short duration" },
+      4: { level: 4, description: "Gaseous state, long duration" },
+      5: { level: 5, description: "Incorporeal state, short duration" },
+      6: { level: 6, description: "Incorporeal state, long duration" },
+      7: { level: 7, description: "Energy state, short duration" },
+      8: { level: 8, description: "Energy state, long duration" }
+    },
+    user_input_required: [
+      {
+        label: "State Type",
+        key: "state_type",
+        field_type: "dropdown",
+        options: ["Liquid", "Gaseous", "Incorporeal", "Energy"],
+        required: true
+      }
+    ]
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Cognition",
+    key: "cognition",
+    cost_per_level: 2,
+    relevant_stat: "Mind",
+    is_human_attribute: false,
+    description: "Grants either Precognition (future visions) or Postcognition (visions of the past). Chosen at creation. Scope is limited by the GM.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "See a few seconds ahead / 1 minute past" },
+      2: { level: 2, description: "See 1 minute ahead / 1 hour past" },
+      3: { level: 3, description: "See 10 minutes ahead / 1 day past" },
+      4: { level: 4, description: "See 1 hour ahead / 1 week past" },
+      5: { level: 5, description: "See 1 day ahead / 1 month past" },
+      6: { level: 6, description: "See 1 week ahead / 1 year past" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Combat Technique",
+    key: "combat_technique",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Each level grants the character a special combat technique (e.g. Blind Fighting, Brutal, Reflection). Can be taken multiple times.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "One combat technique" },
+      2: { level: 2, description: "Two combat techniques" },
+      3: { level: 3, description: "Three combat techniques" },
+      4: { level: 4, description: "Four combat techniques" },
+      5: { level: 5, description: "Five combat techniques" },
+      6: { level: 6, description: "Six combat techniques" }
+    },
+    user_input_required: [
+      {
+        label: "Technique Description",
+        key: "technique_description",
+        field_type: "list",
+        description: "Enter one combat technique per line.",
+        autocomplete_options: [
+          "Blind Fighting",
+          "Blind Shooting",
+          "Brutal",
+          "Concealment",
+          "Death Dodge",
+          "Deflection",
+          "Extended Range",
+          "Judge Opponent",
+          "Lethal Blow",
+          "Lightning Reflexes",
+          "Portable Armoury",
+          "Reflection",
+          "Rush Attack",
+          "Tournament Encyclopaedia",
+          "Weapons Encyclopaedia"
+        ]
+      }
+    ]
+  }, 'physical'),
+  createBaseAttribute({
+    name: "Companion",
+    key: "companion",
+    cost_per_level: 4,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Grants a loyal NPC Companion built with 10 CP per level. Examples: familiars, pets, bodyguards, sentient items, etc.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "10 CP Companion" },
+      2: { level: 2, description: "11 - 20 CP Companion" },
+      3: { level: 3, description: "21 - 30 CP Companion" },
+      4: { level: 4, description: "31 - 40 CP Companion" },
+      5: { level: 5, description: "41 - 50 CP Companion" },
+      6: { level: 6, description: "51 - 60 CP Companion" }
+    }
+  }, 'special'),
+  createBaseAttribute({
+    name: "Connected",
+    key: "connected",
+    cost_per_level: 1,
+    relevant_stat: "Soul",
+    is_human_attribute: true,
+    description: "Character has ties to a powerful organization (corporation, government, crime syndicate, etc.) and can access resources and privileges.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Associated (e.g. student rep, police officer)" },
+      2: { level: 2, description: "Respected (e.g. sergeant, small biz owner)" },
+      3: { level: 3, description: "Modest Authority (e.g. lieutenant, mayor)" },
+      4: { level: 4, description: "Local Authority (e.g. captain, knight with land)" },
+      5: { level: 5, description: "Regional Authority (e.g. colonel, baron)" },
+      6: { level: 6, description: "Provincial Authority (e.g. senator, VP)" },
+      7: { level: 7, description: "National Authority (e.g. king, cabinet official)" },
+      8: { level: 8, description: "International Authority (e.g. president, pope)" },
+      9: { level: 9, description: "Planetary Authority (e.g. world ruler)" },
+      10: { level: 10, description: "Extraplanetary Authority (e.g. galactic emperor)" }
+    },
+    user_input_required: [
+      {
+        label: "Organization or Individual Connected To",
+        key: "connection_target",
+        field_type: "text",
+        description: "Name the organization, faction, or individual the character is connected to."
+      }
+    ]
+  }, 'social'),
+  createBaseAttribute({
+    name: "Control Environment",
+    key: "control_environment",
+    cost_per_level: 1,
+    relevant_stat: "Soul",
+    is_human_attribute: true,
+    description: "Allows minor influence over environmental conditions (e.g., light, sound, temperature) in a 10-metre radius for 1 minute or dramatic scene.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Influence over one environment" },
+      2: { level: 2, description: "Influence over two environments" },
+      3: { level: 3, description: "Influence over three environments" },
+      4: { level: 4, description: "Influence over four environments" },
+      5: { level: 5, description: "Influence over five environments" },
+      6: { level: 6, description: "Influence over six environments" }
+    },
+    user_input_required: [
+      {
+        label: "Controlled Environments",
+        key: "controlled_environments",
+        field_type: "combo_editable",
+        description: "List the types of environments the character can influence.",
+        options: [
+          "Air Pressure",
+          "Barometric Pressure",
+          "Cold",
+          "Color Saturation",
+          "Darkness",
+          "Dust",
+          "Fog",
+          "Gravity",
+          "Heat",
+          "Humidity",
+          "Light",
+          "Lightning",
+          "Magnetism",
+          "Mist",
+          "Pollen",
+          "Pollution",
+          "Radiation",
+          "Rain",
+          "Shadow",
+          "Silence",
+          "Smell",
+          "Snow",
+          "Sound",
+          "Static Electricity",
+          "Thunder",
+          "Vibration",
+          "Visibility",
+          "Wind"
+        ]
+      }
+    ]
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Conversion",
+    key: "conversion",
+    cost_per_level: 3,
+    relevant_stat: "Body",
+    is_human_attribute: false,
+    description: "Grants temporary Character Points when damaged. CP can temporarily enhance existing Attributes. Cannot convert damage already blocked or absorbed.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "1 temporary CP per 10 damage" },
+      2: { level: 2, description: "2 temporary CP per 10 damage" },
+      3: { level: 3, description: "3 temporary CP per 10 damage" },
+      4: { level: 4, description: "4 temporary CP per 10 damage" },
+      5: { level: 5, description: "5 temporary CP per 10 damage" },
+      6: { level: 6, description: "6 temporary CP per 10 damage" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Data Access",
+    key: "data_access",
+    cost_per_level: 2,
+    relevant_stat: "Mind",
+    is_human_attribute: false,
+    description: "Enables access and understanding of nearby computer systems. Radius increases with level. Can be repurposed for organic data in alternate settings.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Access tech in 10 cm radius" },
+      2: { level: 2, description: "Access tech in 1 m radius" },
+      3: { level: 3, description: "Access tech in 10 m radius" },
+      4: { level: 4, description: "Access tech in 100 m radius" },
+      5: { level: 5, description: "Access tech in 1 km radius" },
+      6: { level: 6, description: "Access tech in 10 km radius" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Defence Mastery",
+    key: "defence_mastery",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Increases Defence Combat Value across all combat styles and weapons. Represents general defensive skill or instinct.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+1 to Defence CV" },
+      2: { level: 2, description: "+2 to Defence CV" },
+      3: { level: 3, description: "+3 to Defence CV" },
+      4: { level: 4, description: "+4 to Defence CV" },
+      5: { level: 5, description: "+5 to Defence CV" },
+      6: { level: 6, description: "+6 to Defence CV" }
+    }
+  }, 'physical'),
+  createBaseAttribute({
+    name: "Dimension Walk",
+    key: "dimension_walk",
+    cost_per_level: 5,
+    relevant_stat: "Soul",
+    is_human_attribute: false,
+    description: "Allows travel to adjacent dimensions with varying degrees of difference from current reality, based on Attribute level.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Insignificant changes" },
+      2: { level: 2, description: "Specific changes" },
+      3: { level: 3, description: "Minor changes" },
+      4: { level: 4, description: "Moderate changes" },
+      5: { level: 5, description: "Significant changes" },
+      6: { level: 6, description: "Major changes" }
+    }
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Dynamic Powers",
+    key: "dynamic_powers",
+    cost_per_level: 10,
+    relevant_stat: "Variable",
+    is_human_attribute: false,
+    description: "Gives story-driven power over a specific concept, natural force, or influence. Choose a category type and define what your character controls. Must be discussed with the GM.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "Minimal control over area" },
+      2: { level: 2, description: "Minor control over area" },
+      3: { level: 3, description: "Moderate control over area" },
+      4: { level: 4, description: "Good control over area" },
+      5: { level: 5, description: "Significant control over area" },
+      6: { level: 6, description: "Major control over area" }
+    },
+    user_input_required: [
+      {
+        label: "Category Type",
+        key: "category_type",
+        field_type: "select",
+        description: "Select the scope of influence your character has.",
+        options: [
+          "Minor",
+          "Major",
+          "Primal"
+        ]
+      },
+      {
+        label: "Controlled Category",
+        key: "controlled_category",
+        field_type: "combo_editable",
+        description: "Enter the specific category your character controls.",
+        autocomplete_by_category: {
+          "Minor": [
+            "Always Being On Time",
+            "Always Dressed for the Occasion",
+            "Cats",
+            "Charm",
+            "Earth",
+            "Fashion",
+            "Fire",
+            "Friction",
+            "Having the Right Amount of Money",
+            "Insects",
+            "Keys",
+            "Lust",
+            "Making People Laugh",
+            "Nutrition",
+            "Pride",
+            "Protection",
+            "Shadow",
+            "Silence",
+            "Sunlight",
+            "Temperature",
+            "Water",
+            "Wind",
+            "Writing"
+          ],
+          "Major": [
+            "Animals",
+            "Cities",
+            "Communication",
+            "Computer Data",
+            "Drugs",
+            "Electricity",
+            "Fertility",
+            "Gravity",
+            "Health",
+            "Love",
+            "Magnetism",
+            "Manufacturing",
+            "Necromancy",
+            "Shapeshifting",
+            "Strength",
+            "Travel",
+            "Truth",
+            "Weapons",
+            "Weather"
+          ],
+          "Primal": [
+            "Chaos",
+            "Death",
+            "Dimensions",
+            "Dreams",
+            "Earth (as a cosmic force)",
+            "Force",
+            "Heaven",
+            "Hell",
+            "Law",
+            "Life",
+            "Magic",
+            "Math",
+            "Self",
+            "Stars",
+            "Thought",
+            "Time",
+            "War"
+          ]
         }
+      }
+    ]
+  }, 'supernatural'),
+  createBaseAttribute({
+    name: "Enemy Attack",
+    key: "enemy_attack",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Grants +2 ACV per level against specific opponent types. Bonus applies when attacking these enemies and stacks with other ACV bonuses.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+2 ACV vs. chosen enemy" },
+      2: { level: 2, description: "+4 ACV vs. chosen enemy" },
+      3: { level: 3, description: "+6 ACV vs. chosen enemy" },
+      4: { level: 4, description: "+8 ACV vs. chosen enemy" },
+      5: { level: 5, description: "+10 ACV vs. chosen enemy" },
+      6: { level: 6, description: "+12 ACV vs. chosen enemy" }
     },
-    "key": "augmented"
-  },
-  {
-    "name": "Capacity",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "is_human_attribute": false,
-    "description": "Allows a character or item to carry more passengers or cargo internally. Common for vehicles or large characters.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "1 person / 200 kg",
-        "2": "2 people / 500 kg",
-        "3": "5 people / 1 tonne",
-        "4": "10 people / 2 tonnes",
-        "5": "25 people / 5 tonnes",
-        "6": "50 people / 10 tonnes",
-        "7": "100 people / 25 tonnes",
-        "8": "250 people / 50 tonnes",
-        "9": "500 people / 100 tonnes",
-        "10": "1,000 people / 200 tonnes",
-        "11": "Double capacity of previous level"
+    user_input_required: [
+      {
+        label: "Enemy Type",
+        key: "enemy_type",
+        field_type: "combo_editable",
+        description: "Enter or select the type of enemy this bonus applies to.",
+        options: [
+          "A Specific Nemesis",
+          "A Specific Organization",
+          "Aliens",
+          "Animals",
+          "Angels",
+          "Bandits",
+          "Blood Relatives",
+          "Cultists",
+          "Demons",
+          "Dragons",
+          "Extra-Dimensional Beings",
+          "Ghosts",
+          "Giants",
+          "Goblins",
+          "Insects",
+          "Nobility",
+          "Orcs",
+          "Robots",
+          "Trolls",
+          "Undead",
+          "Vampires",
+          "Werewolves",
+          "Zombies"
+        ]
+      }
+    ]
+  }, 'physical'),
+  createBaseAttribute({
+    name: "Enemy Defence",
+    key: "enemy_defence",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Grants +2 DCV per level against specific opponent types. Bonus applies when defending against these enemies and stacks with other DCV bonuses.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+2 DCV vs. chosen enemy" },
+      2: { level: 2, description: "+4 DCV vs. chosen enemy" },
+      3: { level: 3, description: "+6 DCV vs. chosen enemy" },
+      4: { level: 4, description: "+8 DCV vs. chosen enemy" },
+      5: { level: 5, description: "+10 DCV vs. chosen enemy" },
+      6: { level: 6, description: "+12 DCV vs. chosen enemy" }
     },
-    "key": "capacity"
-  },
-  {
-    "name": "Change State",
-    "cost_per_level": 3,
-    "relevant_stat": "Body",
-    "is_human_attribute": false,
-    "description": "Allows transformation into a different state of matter (liquid, gaseous, incorporeal, or energy) for varying durations. Useful for characters like spirits, elementals, or wizards.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Liquid state, short duration",
-        "2": "Liquid state, long duration",
-        "3": "Gaseous state, short duration",
-        "4": "Gaseous state, long duration",
-        "5": "Incorporeal state, short duration",
-        "6": "Incorporeal state, long duration",
-        "7": "Energy state, short duration",
-        "8": "Energy state, long duration"
+    user_input_required: [
+      {
+        label: "Enemy Type",
+        key: "enemy_type",
+        field_type: "combo_editable",
+        description: "Enter or select the type of enemy this bonus applies to.",
+        options: [
+          "A Specific Nemesis",
+          "A Specific Organization",
+          "Aliens",
+          "Animals",
+          "Angels",
+          "Bandits",
+          "Blood Relatives",
+          "Cultists",
+          "Demons",
+          "Dragons",
+          "Extra-Dimensional Beings",
+          "Ghosts",
+          "Giants",
+          "Goblins",
+          "Insects",
+          "Nobility",
+          "Orcs",
+          "Robots",
+          "Trolls",
+          "Undead",
+          "Vampires",
+          "Werewolves",
+          "Zombies"
+        ]
+      }
+    ]
+  }, 'combat'),
+  createBaseAttribute({
+    name: "Energised",
+    key: "energised",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Increases total Energy Points (EP) by 10 per level. Can be modified with Limiters to create a secondary conditional EP pool.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+10 EP" },
+      2: { level: 2, description: "+20 EP" },
+      3: { level: 3, description: "+30 EP" },
+      4: { level: 4, description: "+40 EP" },
+      5: { level: 5, description: "+50 EP" },
+      6: { level: 6, description: "+60 EP" }
     },
-    "user_input_required": [
-        {
-            "label": "State Type",
-            "key": "state_type",
-            "field_type": "dropdown",
-            "options": [
-                "Liquid",
-                "Gaseous",
-                "Incorporeal",
-                "Energy"
-            ],
-            "required": true
-        }
-    ],
-    "key": "change_state"
-  },
-  {
-    "name": "Cognition",
-    "cost_per_level": 2,
-    "relevant_stat": "Mind",
-    "is_human_attribute": false,
-    "description": "Grants either Precognition (future visions) or Postcognition (visions of the past). Chosen at creation. Scope is limited by the GM.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "See a few seconds ahead / 1 minute past",
-        "2": "See 1 minute ahead / 1 hour past",
-        "3": "See 10 minutes ahead / 1 day past",
-        "4": "See 1 hour ahead / 1 week past",
-        "5": "See 1 day ahead / 1 month past",
-        "6": "See 1 week ahead / 1 year past"
-    },
-    "key": "cognition"
-  },
-  {
-    "name": "Combat Technique",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "is_human_attribute": true,
-    "description": "Each level grants the character a special combat technique (e.g. Blind Fighting, Brutal, Reflection). Can be taken multiple times.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "One combat technique",
-        "2": "Two combat techniques",
-        "3": "Three combat techniques",
-        "4": "Four combat techniques",
-        "5": "Five combat techniques",
-        "6": "Six combat techniques"
-    },
-    "user_input_required": [
-        {
-            "label": "Technique Description",
-            "key": "technique_description",
-            "field_type": "list",
-            "description": "Enter one combat technique per line.",
-            "autocomplete_options": [
-                "Blind Fighting",
-                "Blind Shooting",
-                "Brutal",
-                "Concealment",
-                "Death Dodge",
-                "Deflection",
-                "Extended Range",
-                "Judge Opponent",
-                "Lethal Blow",
-                "Lightning Reflexes",
-                "Portable Armoury",
-                "Reflection",
-                "Rush Attack",
-                "Tournament Encyclopaedia",
-                "Weapons Encyclopaedia"
-            ]
-        }
-    ],
-    "key": "combat_technique"
-  },
-  {
-    "name": "Companion",
-    "cost_per_level": 4,
-    "relevant_stat": null,
-    "is_human_attribute": false,
-    "description": "Grants a loyal NPC Companion built with 10 CP per level. Examples: familiars, pets, bodyguards, sentient items, etc.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "10 CP Companion",
-        "2": "11 - 20 CP Companion",
-        "3": "21 - 30 CP Companion",
-        "4": "31 - 40 CP Companion",
-        "5": "41 - 50 CP Companion",
-        "6": "51 - 60 CP Companion"
-    },
-    "key": "companion"
-  },
-  {
-    "name": "Connected",
-    "cost_per_level": 1,
-    "relevant_stat": "Soul",
-    "is_human_attribute": true,
-    "description": "Character has ties to a powerful organization (corporation, government, crime syndicate, etc.) and can access resources and privileges.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Associated (e.g. student rep, police officer)",
-        "2": "Respected (e.g. sergeant, small biz owner)",
-        "3": "Modest Authority (e.g. lieutenant, mayor)",
-        "4": "Local Authority (e.g. captain, knight with land)",
-        "5": "Regional Authority (e.g. colonel, baron)",
-        "6": "Provincial Authority (e.g. senator, VP)",
-        "7": "National Authority (e.g. king, cabinet official)",
-        "8": "International Authority (e.g. president, pope)",
-        "9": "Planetary Authority (e.g. world ruler)",
-        "10": "Extraplanetary Authority (e.g. galactic emperor)"
-    },
-    "user_input_required": [
-        {
-            "label": "Organization or Individual Connected To",
-            "key": "connection_target",
-            "field_type": "text",
-            "description": "Name the organization, faction, or individual the character is connected to."
-        }
-    ],
-    "key": "connected"
-  },
-  {
-    "name": "Control Environment",
-    "cost_per_level": 1,
-    "relevant_stat": "Soul",
-    "is_human_attribute": true,
-    "description": "Allows minor influence over environmental conditions (e.g., light, sound, temperature) in a 10-metre radius for 1 minute or dramatic scene.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Influence over one environment",
-        "2": "Influence over two environments",
-        "3": "Influence over three environments",
-        "4": "Influence over four environments",
-        "5": "Influence over five environments",
-        "6": "Influence over six environments"
-    },
-    "user_input_required": [
-        {
-            "label": "Controlled Environments",
-            "key": "controlled_environments",
-            "field_type": "combo_editable",
-            "description": "List the types of environments the character can influence.",
-            "options": [
-                "Air Pressure",
-                "Barometric Pressure",
-                "Cold",
-                "Color Saturation",
-                "Darkness",
-                "Dust",
-                "Fog",
-                "Gravity",
-                "Heat",
-                "Humidity",
-                "Light",
-                "Lightning",
-                "Magnetism",
-                "Mist",
-                "Pollen",
-                "Pollution",
-                "Radiation",
-                "Rain",
-                "Shadow",
-                "Silence",
-                "Smell",
-                "Snow",
-                "Sound",
-                "Static Electricity",
-                "Thunder",
-                "Vibration",
-                "Visibility",
-                "Wind"
-            ]
-        }
-    ],
-    "key": "control_environment"
-  },
-  {
-    "name": "Conversion",
-    "cost_per_level": 3,
-    "relevant_stat": "Body",
-    "is_human_attribute": false,
-    "description": "Grants temporary Character Points when damaged. CP can temporarily enhance existing Attributes. Cannot convert damage already blocked or absorbed.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "1 temporary CP per 10 damage",
-        "2": "2 temporary CP per 10 damage",
-        "3": "3 temporary CP per 10 damage",
-        "4": "4 temporary CP per 10 damage",
-        "5": "5 temporary CP per 10 damage",
-        "6": "6 temporary CP per 10 damage"
-    },
-    "key": "conversion"
-  },
-  {
-    "name": "Data Access",
-    "cost_per_level": 2,
-    "relevant_stat": "Mind",
-    "is_human_attribute": false,
-    "description": "Enables access and understanding of nearby computer systems. Radius increases with level. Can be repurposed for organic data in alternate settings.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Access tech in 10 cm radius",
-        "2": "Access tech in 1 m radius",
-        "3": "Access tech in 10 m radius",
-        "4": "Access tech in 100 m radius",
-        "5": "Access tech in 1 km radius",
-        "6": "Access tech in 10 km radius"
-    },
-    "key": "data_access"
-  },
-  {
-    "name": "Defence Mastery",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "is_human_attribute": true,
-    "description": "Increases Defence Combat Value across all combat styles and weapons. Represents general defensive skill or instinct.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+1 to Defence CV",
-        "2": "+2 to Defence CV",
-        "3": "+3 to Defence CV",
-        "4": "+4 to Defence CV",
-        "5": "+5 to Defence CV",
-        "6": "+6 to Defence CV"
-    },
-    "key": "defence_mastery"
-  },
-  {
-    "name": "Dimension Walk",
-    "cost_per_level": 5,
-    "relevant_stat": "Soul",
-    "is_human_attribute": false,
-    "description": "Allows travel to adjacent dimensions with varying degrees of difference from current reality, based on Attribute level.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Insignificant changes",
-        "2": "Specific changes",
-        "3": "Minor changes",
-        "4": "Moderate changes",
-        "5": "Significant changes",
-        "6": "Major changes"
-    },
-    "key": "dimension_walk"
-  },
-  {
-    "name": "Dynamic Powers",
-    "cost_per_level": 10,
-    "relevant_stat": "Variable",
-    "is_human_attribute": false,
-    "description": "Gives story-driven power over a specific concept, natural force, or influence. Choose a category type and define what your character controls. Must be discussed with the GM.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "Minimal control over area",
-        "2": "Minor control over area",
-        "3": "Moderate control over area",
-        "4": "Good control over area",
-        "5": "Significant control over area",
-        "6": "Major control over area"
-    },
-    "user_input_required": [
-        {
-            "label": "Category Type",
-            "key": "category_type",
-            "field_type": "select",
-            "description": "Select the scope of influence your character has.",
-            "options": [
-                "Minor",
-                "Major",
-                "Primal"
-            ]
-        },
-        {
-            "label": "Controlled Category",
-            "key": "controlled_category",
-            "field_type": "combo_editable",
-            "description": "Enter the specific category your character controls.",
-            "autocomplete_by_category": {
-                "Minor": [
-                    "Always Being On Time",
-                    "Always Dressed for the Occasion",
-                    "Cats",
-                    "Charm",
-                    "Earth",
-                    "Fashion",
-                    "Fire",
-                    "Friction",
-                    "Having the Right Amount of Money",
-                    "Insects",
-                    "Keys",
-                    "Lust",
-                    "Making People Laugh",
-                    "Nutrition",
-                    "Pride",
-                    "Protection",
-                    "Shadow",
-                    "Silence",
-                    "Sunlight",
-                    "Temperature",
-                    "Water",
-                    "Wind",
-                    "Writing"
-                ],
-                "Major": [
-                    "Animals",
-                    "Cities",
-                    "Communication",
-                    "Computer Data",
-                    "Drugs",
-                    "Electricity",
-                    "Fertility",
-                    "Gravity",
-                    "Health",
-                    "Love",
-                    "Magnetism",
-                    "Manufacturing",
-                    "Necromancy",
-                    "Shapeshifting",
-                    "Strength",
-                    "Travel",
-                    "Truth",
-                    "Weapons",
-                    "Weather"
-                ],
-                "Primal": [
-                    "Chaos",
-                    "Death",
-                    "Dimensions",
-                    "Dreams",
-                    "Earth (as a cosmic force)",
-                    "Force",
-                    "Heaven",
-                    "Hell",
-                    "Law",
-                    "Life",
-                    "Magic",
-                    "Math",
-                    "Self",
-                    "Stars",
-                    "Thought",
-                    "Time",
-                    "War"
-                ]
-            }
-        }
-    ],
-    "key": "dynamic_powers"
-  },
-  {
-    "name": "Enemy Attack",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "description": "Grants +2 ACV per level against specific opponent types. Bonus applies when attacking these enemies and stacks with other ACV bonuses.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+2 ACV vs. chosen enemy",
-        "2": "+4 ACV vs. chosen enemy",
-        "3": "+6 ACV vs. chosen enemy",
-        "4": "+8 ACV vs. chosen enemy",
-        "5": "+10 ACV vs. chosen enemy",
-        "6": "+12 ACV vs. chosen enemy"
-    },
-    "user_input_required": [
-        {
-            "label": "Enemy Type",
-            "key": "enemy_type",
-            "field_type": "combo_editable",
-            "description": "Enter or select the type of enemy this bonus applies to.",
-            "options": [
-                "A Specific Nemesis",
-                "A Specific Organization",
-                "Aliens",
-                "Animals",
-                "Angels",
-                "Bandits",
-                "Blood Relatives",
-                "Cultists",
-                "Demons",
-                "Dragons",
-                "Extra-Dimensional Beings",
-                "Ghosts",
-                "Giants",
-                "Goblins",
-                "Insects",
-                "Nobility",
-                "Orcs",
-                "Robots",
-                "Trolls",
-                "Undead",
-                "Vampires",
-                "Werewolves",
-                "Zombies"
-            ]
-        }
-    ],
-    "key": "enemy_attack",
-    "is_human_attribute": false
-  },
-  {
-    "name": "Enemy Defence",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "description": "Grants +2 DCV per level against specific opponent types. Bonus applies when defending against these enemies and stacks with other DCV bonuses.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+2 DCV vs. chosen enemy",
-        "2": "+4 DCV vs. chosen enemy",
-        "3": "+6 DCV vs. chosen enemy",
-        "4": "+8 DCV vs. chosen enemy",
-        "5": "+10 DCV vs. chosen enemy",
-        "6": "+12 DCV vs. chosen enemy"
-    },
-    "user_input_required": [
-        {
-            "label": "Enemy Type",
-            "key": "enemy_type",
-            "field_type": "combo_editable",
-            "description": "Enter or select the type of enemy this bonus applies to.",
-            "options": [
-                "A Specific Nemesis",
-                "A Specific Organization",
-                "Aliens",
-                "Animals",
-                "Angels",
-                "Bandits",
-                "Blood Relatives",
-                "Cultists",
-                "Demons",
-                "Dragons",
-                "Extra-Dimensional Beings",
-                "Ghosts",
-                "Giants",
-                "Goblins",
-                "Insects",
-                "Nobility",
-                "Orcs",
-                "Robots",
-                "Trolls",
-                "Undead",
-                "Vampires",
-                "Werewolves",
-                "Zombies"
-            ]
-        }
-    ],
-    "key": "enemy_defence",
-    "is_human_attribute": false
-  },
-  {
-    "name": "Energised",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "description": "Increases total Energy Points (EP) by 10 per level. Can be modified with Limiters to create a secondary conditional EP pool.",
-    "source": "BESM4e",
-    "levels": {
-        "1": "+10 EP",
-        "2": "+20 EP",
-        "3": "+30 EP",
-        "4": "+40 EP",
-        "5": "+50 EP",
-        "6": "+60 EP"
-    },
-    "stat_mods": {
-        "derived": {
-            "EP": 10
-        }
-    },
-    "key": "energised",
-    "is_human_attribute": false
-  },
+    stat_mods: {
+      derived: {
+        EP: 10
+      }
+    }
+  }, 'special'),
   {
     "name": "Exorcism",
     "cost_per_level": 1,
@@ -2222,137 +2268,151 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "7": "Opponent suffers a minor obstacle with: all Stat rolls; all combat rolls",
         "8": "As Level 7, but opponent suffers a major obstacle instead",
         "9": "Opponent suffers a minor obstacle with: all rolls",
-        "10": "As Level 9, but opponent suffers a major obstacle instead"
     },
     "key": "taunt",
     "is_human_attribute": false
-},
-{
-    "name": "God of Cookery",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "description": "The new God of Cookery Attribute allows a character to perform over-the-top feats involving food and cooking equipment.",
-    "source": "Uresia",
-    "levels": {
-        "1": "One chef technique",
-        "2": "Two chef techniques",
-        "3": "Three chef techniques",
-        "4": "Four chef techniques",
-        "5": "Five chef techniques",
-        "6": "Six chef techniques"
+  },
+  // God of Cookery - Special culinary abilities
+  createBaseAttribute({
+    name: "God of Cookery",
+    key: "god_of_cookery",
+    cost_per_level: 2,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "The new God of Cookery Attribute allows a character to perform over-the-top feats involving food and cooking equipment.",
+    source: "Uresia",
+    levels: {
+      1: { level: 1, description: "One chef technique" },
+      2: { level: 2, description: "Two chef techniques" },
+      3: { level: 3, description: "Three chef techniques" },
+      4: { level: 4, description: "Four chef techniques" },
+      5: { level: 5, description: "Five chef techniques" },
+      6: { level: 6, description: "Six chef techniques" }
     },
-    "user_input_required": [
-        {
-            "label": "Technique Description",
-            "key": "chef_technique_description",
-            "field_type": "list",
-            "description": "Enter one chef technique per line.",
-            "autocomplete_options": [
-                "Buffet Demon",
-                "Connoisseur",
-                "Culinary Encyclopedia",
-                "Food Fighter",
-                "Gustatory Focus",
-                "Judge Cook",
-                "Lightning Chef",
-                "Portable Kitchen"
-            ]
-        }
-    ],
-    "key": "god_of_cookery",
-    "is_human_attribute": false
-},
-{
-    "name": "Mana Flux",
-    "cost_per_level": 10,
-    "relevant_stat": "Variable",
-    "source": "Ikaris",
-    "description": "Grants the user a pool of Flux Points to dynamically assign to thematic Attributes once per minute or dramatic scene. Attributes must be aligned to a user-defined concept.",
-    "levels": {
-        "1": "Reassign up to 5 Flux Points each minute",
-        "2": "Reassign up to 10 Flux Points each minute",
-        "3": "Reassign up to 15 Flux Points each minute",
-        "4": "Reassign up to 20 Flux Points each minute",
-        "5": "Reassign up to 25 Flux Points each minute",
-        "6": "Reassign up to 30 Flux Points each minute"
+    user_input_required: [
+      {
+        label: "Technique Description",
+        key: "chef_technique_description",
+        field_type: "list",
+        description: "Enter one chef technique per line.",
+        autocomplete_options: [
+          "Buffet Demon",
+          "Connoisseur",
+          "Culinary Encyclopedia",
+          "Food Fighter",
+          "Gustatory Focus",
+          "Judge Cook",
+          "Lightning Chef",
+          "Portable Kitchen"
+        ]
+      }
+    ]
+  }, 'special'),
+  
+  // Mana Flux - Dynamic power assignment
+  createBaseAttribute({
+    name: "Mana Flux",
+    key: "mana_flux",
+    cost_per_level: 10,
+    relevant_stat: "Mind",
+    is_human_attribute: false,
+    description: "Grants the user a pool of Flux Points to dynamically assign to thematic Attributes once per minute or dramatic scene. Attributes must be aligned to a user-defined concept.",
+    source: "Ikaris",
+    levels: {
+      1: { level: 1, description: "Reassign up to 5 Flux Points each minute" },
+      2: { level: 2, description: "Reassign up to 10 Flux Points each minute" },
+      3: { level: 3, description: "Reassign up to 15 Flux Points each minute" },
+      4: { level: 4, description: "Reassign up to 20 Flux Points each minute" },
+      5: { level: 5, description: "Reassign up to 25 Flux Points each minute" },
+      6: { level: 6, description: "Reassign up to 30 Flux Points each minute" }
     },
-    "user_input_required": [
-        {
-            "label": "Primary Category",
-            "key": "primary_category",
-            "field_type": "dropdown",
-            "description": "Select the primary category that flux powers must align with.",
-            "options": [
-                "Animal",
-                "Classical Elementals",
-                "Darkness",
-                "Electricity",
-                "Health",
-                "Light",
-                "Manufacturing",
-                "Nature",
-                "Necromancy",
-                "Shapeshifting",
-                "Travel",
-                "Weather"
-            ]
-        },
-        {
-            "label": "Secondary Category",
-            "key": "secondary_category",
-            "field_type": "dropdown",
-            "description": "Select the secondary category that flux powers must align with.",
-            "options": [
-                "Animal",
-                "Classical Elementals",
-                "Darkness",
-                "Electricity",
-                "Health",
-                "Light",
-                "Manufacturing",
-                "Nature",
-                "Necromancy",
-                "Shapeshifting",
-                "Travel",
-                "Weather"
-            ]
-        },
-        {
-            "label": "Tertiary Category",
-            "key": "tertiary_category",
-            "field_type": "dropdown",
-            "description": "Select the tertiary category that flux powers must align with.",
-            "options": [
-                "Animal",
-                "Classical Elementals",
-                "Darkness",
-                "Electricity",
-                "Health",
-                "Light",
-                "Manufacturing",
-                "Nature",
-                "Necromancy",
-                "Shapeshifting",
-                "Travel",
-                "Weather"
-            ]
-        }
-    ],
-    "key": "mana_flux",
-    "is_human_attribute": false
-},
-{
-    "name": "Unique Attribute: Small, Light, and Unobtrusive",
-    "cost_per_level": 2,
-    "relevant_stat": null,
-    "description": "The character is small, light, and unobtrusive. They are easy to miss and can be easily hidden.",
-    "source": "BESM4e",
-    "levels": {
-
+    user_input_required: [
+      {
+        label: "Primary Category",
+        key: "primary_category",
+        field_type: "dropdown",
+        description: "Select the primary category that flux powers must align with.",
+        options: [
+          "Animal",
+          "Classical Elementals",
+          "Darkness",
+          "Electricity",
+          "Health",
+          "Light",
+          "Manufacturing",
+          "Nature",
+          "Necromancy",
+          "Shapeshifting",
+          "Travel",
+          "Weather"
+        ]
+      },
+      {
+        label: "Secondary Category",
+        key: "secondary_category",
+        field_type: "dropdown",
+        description: "Select the secondary category that flux powers must align with.",
+        options: [
+          "Animal",
+          "Classical Elementals",
+          "Darkness",
+          "Electricity",
+          "Health",
+          "Light",
+          "Manufacturing",
+          "Nature",
+          "Necromancy",
+          "Shapeshifting",
+          "Travel",
+          "Weather"
+        ]
+      },
+      {
+        label: "Tertiary Category",
+        key: "tertiary_category",
+        field_type: "dropdown",
+        description: "Select the tertiary category that flux powers must align with.",
+        options: [
+          "Animal",
+          "Classical Elementals",
+          "Darkness",
+          "Electricity",
+          "Health",
+          "Light",
+          "Manufacturing",
+          "Nature",
+          "Necromancy",
+          "Shapeshifting",
+          "Travel",
+          "Weather"
+        ]
+      }
+    ]
+  }, 'supernatural'),
+  
+  // Small, Light, and Unobtrusive - Stealth and concealment
+  createBaseAttribute({
+    name: "Small, Light, and Unobtrusive",
+    key: "small_light_unobtrusive",
+    cost_per_level: 2,
+    relevant_stat: "Soul",
+    is_human_attribute: true,
+    description: "The character is small, light, and unobtrusive. They are easy to miss and can be easily hidden.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+1 to Stealth and related rolls" },
+      2: { level: 2, description: "+2 to Stealth and related rolls" },
+      3: { level: 3, description: "+3 to Stealth and related rolls" },
+      4: { level: 4, description: "+4 to Stealth and related rolls" },
+      5: { level: 5, description: "+5 to Stealth and related rolls" },
+      6: { level: 6, description: "+6 to Stealth and related rolls" }
     },
-    "key": "small_light_unobtrusive",
-    "is_human_attribute": false
-}
+    stat_mods: {
+      derived: {
+        "Stealth Bonus": 1
+      }
+    }
+  }, 'physical')
 ];
 
 // Helper functions for working with attributes

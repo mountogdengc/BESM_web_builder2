@@ -6,8 +6,12 @@ interface CPDisplayProps {
 }
 
 export const CPDisplay: React.FC<CPDisplayProps> = ({ available, total }) => {
-  const spent = total - available;
-  const percentSpent = Math.round((spent / total) * 100);
+  // Ensure we have valid numbers
+  const safeAvailable = Number(available) || 0;
+  const safeTotal = Number(total) || 0;
+  
+  const spent = Math.max(0, safeTotal - safeAvailable);
+  const percentSpent = safeTotal > 0 ? Math.round((spent / safeTotal) * 100) : 0;
 
   const styles = {
     cpDisplay: {
@@ -70,7 +74,7 @@ export const CPDisplay: React.FC<CPDisplayProps> = ({ available, total }) => {
       <div style={styles.cpStats}>
         <div style={styles.cpStat}>
           <span style={styles.cpLabel}>Total CP:</span>
-          <span style={styles.cpValue}>{total}</span>
+          <span style={styles.cpValue}>{safeTotal}</span>
         </div>
         <div style={styles.cpStat}>
           <span style={styles.cpLabel}>Spent CP:</span>
@@ -78,7 +82,7 @@ export const CPDisplay: React.FC<CPDisplayProps> = ({ available, total }) => {
         </div>
         <div style={styles.cpStat}>
           <span style={styles.cpLabel}>Available CP:</span>
-          <span style={styles.cpValue}>{available}</span>
+          <span style={styles.cpValue}>{safeAvailable}</span>
         </div>
       </div>
       

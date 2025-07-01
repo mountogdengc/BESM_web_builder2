@@ -39,22 +39,22 @@ export const BesmCharacterSummary: React.FC<BesmCharacterSummaryProps> = ({ char
           <span className="text-sm font-medium text-gray-600">Derived Values:</span>
           <div className="grid grid-cols-2 gap-2 mt-1">
             <div className="text-sm">
-              <span className="font-medium">Health Points:</span> {character.derivedValues.healthPoints}
+              <span className="font-medium">Health Points:</span> {character.derivedValues?.healthPoints ?? 0}
             </div>
             <div className="text-sm">
-              <span className="font-medium">Energy Points:</span> {character.derivedValues.energyPoints}
+              <span className="font-medium">Energy Points:</span> {character.derivedValues?.energyPoints ?? 0}
             </div>
             <div className="text-sm">
-              <span className="font-medium">Attack CV:</span> {character.derivedValues.attackCombatValue}
+              <span className="font-medium">Attack CV:</span> {character.derivedValues?.attackCombatValue ?? 0}
             </div>
             <div className="text-sm">
-              <span className="font-medium">Defense CV:</span> {character.derivedValues.defenseCombatValue}
+              <span className="font-medium">Defense CV:</span> {character.derivedValues?.defenseCombatValue ?? 0}
             </div>
             <div className="text-sm">
-              <span className="font-medium">Damage:</span> {character.derivedValues.damage}
+              <span className="font-medium">Damage:</span> {character.derivedValues?.damage ?? 0}
             </div>
             <div className="text-sm">
-              <span className="font-medium">Armor Rating:</span> {character.derivedValues.armorRating}
+              <span className="font-medium">Armor Rating:</span> {character.derivedValues?.armorRating ?? 0}
             </div>
           </div>
         </div>

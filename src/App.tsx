@@ -1,6 +1,6 @@
-import { useBesmCharacterBuilder } from './hooks/useBesmCharacterBuilder';
+import { useBesmCharacterBuilder, ExtendedBesmCharacter, type CharacterStats } from './hooks/useBesmCharacterBuilder';
+import type { BesmCharacter } from './types/besm-character';
 import { StepNavigation } from './components/StepNavigation';
-import { BesmCharacterSummary } from './components/BesmCharacterSummary';
 import { Footer } from './components/Footer';
 import { Step1CharacterConcept } from './components/besm-steps/Step1CharacterConcept';
 import { Step2Stats } from './components/besm-steps/Step2Stats';
@@ -9,15 +9,55 @@ import { Step4Attributes } from './components/besm-steps/Step4Attributes';
 import { Step5Defects } from './components/besm-steps/Step5Defects';
 import { Step6Skills } from './components/besm-steps/Step6Skills';
 import { Step7FinalTouches } from './components/besm-steps/Step7FinalTouches';
-import { CPDisplay } from './components/CPDisplay';
 
 function App() {
+  // Initialize the character builder
+  // Define default character values that match ExtendedBesmCharacter
+  const defaultCharacter: Partial<ExtendedBesmCharacter> = {
+    name: '',
+    description: '',
+    level: 1,
+    currentStep: 1,
+    availableCP: 20,
+    totalCP: 20,
+    stats: {
+      body: 5,
+      mind: 5,
+      soul: 5,
+      health: 0,
+      energyPoints: 0,
+      attack: 0,
+      defense: 0,
+      damage: 0,
+      armor: 0,
+      experience: 0,
+      movement: 0,
+    },
+    templates: {
+      class: null,
+      race: null,
+      size: null,
+    },
+    characterClass: null,
+    race: null,
+    size: null,
+    attributes: [],
+    skills: [],
+    defects: [],
+    personality: '',
+    appearance: '',
+    background: '',
+    notes: '',
+  };
+
   const {
     character,
     currentStep,
+    nextStep,
+    prevStep,
+    goToStep,
     updateCharacter,
-    setCharacterPoints,
-    updateStat,
+    resetCharacter,
     addAttribute,
     updateAttribute,
     removeAttribute,
@@ -26,14 +66,107 @@ function App() {
     removeDefect,
     applyClassTemplate,
     removeClassTemplate,
-    nextStep,
-    prevStep,
-    goToStep,
-    resetCharacter
-  } = useBesmCharacterBuilder();
+    setCharacterPoints,
+  } = useBesmCharacterBuilder(defaultCharacter);
+
+  // Type guard to check if an object is a valid BesmCharacter update
+  const isBesmCharacterUpdate = (updates: any): updates is Partial<BesmCharacter> => {
+    // If stats are included, they must match the expected shape
+    if (updates.stats) {
+      const { stats } = updates;
+      return (
+        (stats.body === undefined || typeof stats.body === 'number') &&
+        (stats.mind === undefined || typeof stats.mind === 'number') &&
+        (stats.soul === undefined || typeof stats.soul === 'number')
+      );
+    }
+    return true;
+  };
+
+  // Create a type-safe update function
+  const safeUpdateCharacter = (updates: Partial<BesmCharacter>) => {
+    if (!isBesmCharacterUpdate(updates)) {
+      console.warn('Invalid character update:', updates);
+      return;
+    }
+    
+    // Create a new update object without the stats property
+    const { stats, ...restUpdates } = updates;
+    const extendedUpdates: Partial<ExtendedBesmCharacter> = { ...restUpdates };
+    
+    // If stats are being updated, handle them separately
+    if (stats) {
+      const currentStats = character.stats;
+      
+      // Create a new stats object with all required properties
+      const updatedStats: CharacterStats = {
+        // Preserve existing stats
+        ...currentStats,
+        // Update with new values if provided
+        body: stats.body ?? currentStats.body,
+        mind: stats.mind ?? currentStats.mind,
+        soul: stats.soul ?? currentStats.soul,
+        // Ensure all required stats have default values if missing
+        health: currentStats.health ?? 0,
+        energyPoints: currentStats.energyPoints ?? 0,
+        attack: currentStats.attack ?? 0,
+        defense: currentStats.defense ?? 0,
+        damage: currentStats.damage ?? 0,
+        armor: currentStats.armor ?? 0,
+        experience: currentStats.experience ?? 0,
+        movement: currentStats.movement ?? 0
+      };
+      
+      // Add the stats to the updates
+      extendedUpdates.stats = updatedStats;
+    }
+    
+    // Apply the updates
+    updateCharacter(extendedUpdates);
+  };
+
+  // Create a base character object with all required properties from BesmCharacter
+  const baseCharacter: BesmCharacter = {
+    name: character.name || '',
+    identity: character.identity || '',
+    description: character.description || '',
+    totalCP: character.totalCP || 0,
+    availableCP: character.availableCP || 0,
+    stats: {
+      body: character.stats.body,
+      mind: character.stats.mind,
+      soul: character.stats.soul
+    },
+    attributes: [],
+    skills: [], // Initialize with empty array, will be populated by the hook
+    defects: [],
+    notes: character.notes || '',
+    templates: {
+      race: null,
+      class: null,
+      size: null
+    },
+    totalPointsSpent: 0,
+    characterClass: null,
+    derivedValues: {
+      healthPoints: 0,
+      energyPoints: 0,
+      attackCombatValue: 0,
+      defenseCombatValue: 0,
+      damage: 0,
+      armorRating: 0
+    }
+  };
+
 
   const handleStatChange = (stat: 'body' | 'mind' | 'soul', value: number) => {
-    updateStat(stat, value);
+    // Update the stat using the safe update function
+    safeUpdateCharacter({
+      stats: {
+        ...character.stats,
+        [stat]: value
+      }
+    });
   };
 
   const handleClassTemplateChange = (template: any) => {
@@ -44,8 +177,13 @@ function App() {
     }
   };
 
-  const handleAttributeAdd = (attribute: any, level: number, customInputs?: any) => {
-    addAttribute(attribute, level, customInputs);
+  // Type guard to check if an object has stats property - keeping for future use
+  // const hasStats = (obj: any): obj is { stats: any } => {
+  //   return obj && typeof obj === 'object' && 'stats' in obj;
+  // };
+
+  const handleAttributeAdd = (attribute: any, level: number) => {
+    addAttribute(attribute, level);
   };
   
   // Export character as JSON file
@@ -61,24 +199,27 @@ function App() {
     linkElement.click();
   };
 
-  const handleAttributeUpdate = (index: number, level: number, customInputs?: any) => {
-    updateAttribute(index, level, customInputs);
+  const handleAttributeUpdate = (id: string, updates: { level: number; customInputs?: Record<string, any> }) => {
+    updateAttribute(id, updates);
   };
 
-  const handleAttributeRemove = (index: number) => {
-    removeAttribute(index);
+  const handleAttributeRemove = (id: string) => {
+    removeAttribute(id);
   };
 
-  const handleDefectAdd = (defect: any, rank: number) => {
-    addDefect(defect, rank);
+  const handleDefectAdd = (defect: any, level: number) => {
+    // Type assertion to match expected type
+    addDefect(defect as any, level);
   };
 
   const handleDefectUpdate = (index: number, rank: number) => {
-    updateDefect(index, rank);
+    // Convert index to string if needed by the hook
+    updateDefect(index.toString(), { level: rank });
   };
 
   const handleDefectRemove = (index: number) => {
-    removeDefect(index);
+    // Convert index to string if needed by the hook
+    removeDefect(index.toString());
   };
 
   // Reset character with confirmation handled in Step7FinalTouches
@@ -88,29 +229,35 @@ function App() {
       case 1:
         return (
           <Step1CharacterConcept
-            character={character}
-            onCharacterChange={updateCharacter}
+            character={baseCharacter}
+            onCharacterChange={safeUpdateCharacter}
             onCharacterPointsChange={setCharacterPoints}
           />
         );
       case 2:
         return (
-          <Step2Stats
-            character={character}
-            onStatChange={handleStatChange}
+          <Step2Stats 
+            character={{
+              stats: character.stats,
+              availableCP: character.availableCP || 0,
+              totalCP: character.totalCP || 0
+            }}
+            onStatChange={handleStatChange} 
           />
         );
       case 3:
         return (
           <Step3Templates
-            character={character}
-            onTemplateChange={handleClassTemplateChange}
+            character={baseCharacter}
+            onClassTemplateChange={handleClassTemplateChange}
+            onRaceTemplateChange={() => {}}
+            onSizeTemplateChange={() => {}}
           />
         );
       case 4:
         return (
           <Step4Attributes
-            character={character}
+            character={baseCharacter}
             onAttributeAdd={handleAttributeAdd}
             onAttributeUpdate={handleAttributeUpdate}
             onAttributeRemove={handleAttributeRemove}
@@ -119,7 +266,7 @@ function App() {
       case 5:
         return (
           <Step5Defects
-            character={character}
+            character={baseCharacter}
             onDefectAdd={handleDefectAdd}
             onDefectUpdate={handleDefectUpdate}
             onDefectRemove={handleDefectRemove}
@@ -128,21 +275,21 @@ function App() {
       case 6:
         return (
           <Step6Skills
-            character={character}
-            onCharacterChange={updateCharacter}
+            character={baseCharacter}
+            onCharacterChange={safeUpdateCharacter}
           />
         );
       case 7:
         return (
           <Step7FinalTouches
-            character={character}
-            onCharacterChange={updateCharacter}
+            character={baseCharacter}
+            onCharacterChange={safeUpdateCharacter}
             onExport={exportCharacter}
             onReset={resetCharacter}
           />
         );
       default:
-        return null;
+        return <div>Invalid step</div>;
     }
   };
 
@@ -164,22 +311,24 @@ function App() {
           onNext={nextStep}
           onPrev={prevStep}
           onGoToStep={goToStep}
+          onStepChange={goToStep}
           canProceed={true}
         />
       </div>
 
-      <div className="comic-panel">
+      <div className="step-content">
         {renderCurrentStep()}
       </div>
 
       <div className="comic-panel">
         <h2 className="panel-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>CHARACTER SUMMARY & POINTS</h2>
-        <div className="stats-grid">
-          <CPDisplay 
-            available={character.availableCP} 
-            total={character.totalCP}
-          />
-          <BesmCharacterSummary character={character} />
+        <div className="app">
+          <header className="app-header">
+            <h1>BESM Character Builder</h1>
+            <div className="cp-display">
+              CP: {character.availableCP} / {character.totalCP}
+            </div>
+          </header>
         </div>
       </div>
 

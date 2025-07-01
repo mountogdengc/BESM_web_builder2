@@ -1,8 +1,12 @@
 import React from 'react';
-import { BesmCharacter } from '../../types/besm-character';
+import { CharacterStats } from '../../hooks/useBesmCharacterBuilder';
 
 interface Step2StatsProps {
-  character: BesmCharacter;
+  character: {
+    stats: CharacterStats;
+    availableCP: number;
+    totalCP: number;
+  };
   onStatChange: (stat: 'body' | 'mind' | 'soul', value: number) => void;
 }
 
@@ -254,6 +258,16 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
                         calculateStatCost(character.stats.mind) + 
                         calculateStatCost(character.stats.soul);
 
+  // Calculate derived values from stats
+  const { body, mind, soul } = character.stats;
+  const derivedValues = {
+    healthPoints: body * 10,
+    energyPoints: soul * 10,
+    attackCombatValue: Math.floor((body + mind) / 2),
+    defenseCombatValue: Math.floor((body + soul) / 2),
+    damage: body
+  };
+
   return (
     <div style={styles.statsStep}>
       <h2 style={{ 
@@ -265,15 +279,11 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       }}>CHARACTER STATS</h2>
       
       <div style={styles.statsInfo}>
-        <p>
-          Stats are the foundation of your character's abilities. Each stat costs 2 CP per level up to 12, and 4 CP per level above 12.
-          The default value for each stat is 5, representing an average human.
-        </p>
-        <p style={styles.cpSummary}>
-          Available CP: <strong>{character.availableCP}</strong> / 
-          Total CP: <strong>{character.totalCP}</strong> / 
-          Stats Cost: <strong>{totalStatCost}</strong> CP
-        </p>
+        <p>Distribute points among your character's core stats. Each stat starts at 2.</p>
+        <p>Cost: Current Stat Level × 1 CP (e.g., raising from 2 to 3 costs 3 CP).</p>
+        <div style={styles.cpSummary}>
+          <strong>Available CP:</strong> {character.availableCP} / {character.totalCP}
+        </div>
       </div>
       
       <div style={{
@@ -284,13 +294,13 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
         {renderStatControl(
           'body',
           'Body',
-          'Physical prowess, strength, agility, and overall physical fitness. Affects Health Points, Attack Combat Value, and Defense Combat Value.'
+          'Physical strength, endurance, and toughness. Affects Health Points and Attack Combat Value.'
         )}
         
         {renderStatControl(
           'mind',
           'Mind',
-          'Intelligence, perception, and mental acuity. Affects Attack Combat Value and certain mental abilities.'
+          'Intelligence, awareness, and mental discipline. Affects Attack Combat Value and skill checks.'
         )}
         
         {renderStatControl(
@@ -309,40 +319,41 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           letterSpacing: '1px',
           textTransform: 'uppercase' as 'uppercase'
         }}>DERIVED VALUES</h3>
+        
         <div style={styles.derivedGrid}>
           <div style={styles.derivedValueBox}>
             <span style={styles.derivedLabel}>Health Points:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.healthPoints}</span>
+            <span style={styles.derivedValue}>{derivedValues.healthPoints}</span>
             <span style={styles.derivedFormula}>(Body × 10)</span>
           </div>
           
           <div style={styles.derivedValueBox}>
             <span style={styles.derivedLabel}>Energy Points:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.energyPoints}</span>
+            <span style={styles.derivedValue}>{derivedValues.energyPoints}</span>
             <span style={styles.derivedFormula}>(Soul × 10)</span>
           </div>
           
           <div style={styles.derivedValueBox}>
             <span style={styles.derivedLabel}>Attack Combat Value:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.attackCombatValue}</span>
+            <span style={styles.derivedValue}>{derivedValues.attackCombatValue}</span>
             <span style={styles.derivedFormula}>((Body + Mind) ÷ 2)</span>
           </div>
           
           <div style={styles.derivedValueBox}>
             <span style={styles.derivedLabel}>Defense Combat Value:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.defenseCombatValue}</span>
+            <span style={styles.derivedValue}>{derivedValues.defenseCombatValue}</span>
             <span style={styles.derivedFormula}>((Body + Soul) ÷ 2)</span>
           </div>
           
           <div style={styles.derivedValueBox}>
             <span style={styles.derivedLabel}>Damage Multiplier:</span>
-            <span style={styles.derivedValue}>{character.derivedValues.damage}</span>
+            <span style={styles.derivedValue}>{derivedValues.damage}</span>
             <span style={styles.derivedFormula}>(Body)</span>
           </div>
         </div>
       </div>
-      
-
     </div>
   );
 };
+
+export default Step2Stats;

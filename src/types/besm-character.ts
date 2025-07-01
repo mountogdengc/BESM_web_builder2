@@ -1,6 +1,12 @@
-import { AttributeTemplate } from '../data/attributesLibrary';
-import { DefectTemplate } from '../data/defectsLibrary';
-import { ClassTemplate } from '../data/classTemplatesLibrary';
+// Re-export all types from the data libraries
+export * from '../data/attributesLibrary';
+export * from '../data/defectsLibrary';
+export * from '../data/classTemplatesLibrary';
+export * from '../data/raceTemplatesLibrary';
+export * from '../data/sizeTemplatesLibrary';
+
+// Define the TemplateSource type
+export type TemplateSource = 'base' | 'class' | 'race' | 'size' | string;
 
 export interface BesmCharacter {
   // Basic Info
@@ -20,13 +26,22 @@ export interface BesmCharacter {
   };
   
   // Templates
+  templates: {
+    race: RaceTemplate | null;
+    class: ClassTemplate | null;
+    size: SizeTemplate | null;
+  };
+  sizeModifiers?: SizeModifiers;
+  totalPointsSpent: number;
+  // Keeping these for backward compatibility
+  race?: RaceTemplate;
+  class?: ClassTemplate;
+  size?: SizeTemplate;
   characterClass: ClassTemplate | null;
   
   // Attributes & Defects
   attributes: CharacterAttribute[];
   defects: CharacterDefect[];
-  
-  // Skills
   skills: CharacterSkill[];
   
   // Derived Values
@@ -55,55 +70,76 @@ export interface BesmCharacter {
 }
 
 export interface CharacterAttribute {
+  id: string;
   template: AttributeTemplate;
   level: number;
-  customInputs?: Record<string, any>;
   cpCost: number;
-  notes?: string;
+  notes: string;
+  source: TemplateSource;
+  isCustom: boolean;
+  customInputs: Record<string, any>;
 }
 
 export interface CharacterDefect {
+  id: string;
   template: DefectTemplate;
   rank: number;
   cpRefund: number;
-  notes?: string;
+  notes: string;
+  source: TemplateSource;
+  customInputs?: Record<string, any>;
 }
 
 export interface CharacterSkill {
+  id: string;
   name: string;
+  description: string;
   level: number;
-  specialization?: string;
   cpCost: number;
+  attribute: string;
+  notes: string;
+  source: TemplateSource;
+  customInputs?: Record<string, any>;
+  category?: string;
 }
 
 // Helper function to create an empty BESM character
-export const createEmptyBesmCharacter = (totalCP: number = 80): BesmCharacter => {
+export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
   return {
     name: '',
     identity: '',
     description: '',
-    totalCP,
+    totalCP: totalCP,
     availableCP: totalCP,
     stats: {
-      body: 1,
-      mind: 1,
-      soul: 1
+      body: 5,
+      mind: 5,
+      soul: 5,
+    },
+    templates: {
+      class: null,
+      race: null,
+      size: null,
     },
     characterClass: null,
+    race: undefined,
+    class: undefined,
+    size: undefined,
+    sizeModifiers: undefined,
+    totalPointsSpent: 0,
     attributes: [],
     defects: [],
     skills: [],
     derivedValues: {
-      healthPoints: 40,
-      energyPoints: 40,
-      attackCombatValue: 0,
-      defenseCombatValue: 0,
-      damage: 0,
-      armorRating: 0
+      healthPoints: 25,
+      energyPoints: 25,
+      attackCombatValue: 5,
+      defenseCombatValue: 5,
+      damage: 5,
+      armorRating: 0,
     },
-    appearance: '',
+    baseOfOperations: '',
     background: '',
-    personality: '',
-    notes: ''
+    notes: '',
   };
-};
+}

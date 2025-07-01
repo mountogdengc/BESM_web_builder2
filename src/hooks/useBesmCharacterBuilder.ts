@@ -1,480 +1,484 @@
-import { useState, useCallback, useEffect } from 'react';
-import { BesmCharacter, CharacterAttribute, CharacterDefect, createEmptyBesmCharacter } from '../types/besm-character';
-import { AttributeTemplate, calculateAttributeCost } from '../data/attributesLibrary';
-import { DefectTemplate, calculateDefectBonus } from '../data/defectsLibrary';
-import { ClassTemplate } from '../data/classTemplatesLibrary';
+import { useState, useCallback } from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import { 
+  AttributeTemplate, 
+  CharacterAttribute as BaseCharacterAttribute,
+  CharacterSkill as BaseCharacterSkill,
+  ClassTemplate, 
+  RaceTemplate, 
+  SizeTemplate, 
+  TemplateSource, 
+  BesmCharacter as BaseBesmCharacter,
+  createEmptyBesmCharacter,
+  CharacterDefect as BaseCharacterDefect
+} from '../types/besm-character';
 
-export const useBesmCharacterBuilder = () => {
-  const [character, setCharacter] = useState<BesmCharacter>(createEmptyBesmCharacter());
-  const [currentStep, setCurrentStep] = useState(1);
+// Local CharacterStats interface since it's not exported from besm-character
+export interface CharacterStats {
+  body: number;
+  mind: number;
+  soul: number;
+  health: number;
+  energyPoints: number;
+  attack: number;
+  defense: number;
+  damage: number;
+  armor: number;
+  experience: number;
+  movement: number;
+  [key: string]: number; // Allow dynamic numeric stats
+}
 
-  // Update character with partial data
-  const updateCharacter = useCallback((updates: Partial<BesmCharacter>) => {
-    setCharacter(prev => ({ ...prev, ...updates }));
+// Extended character attribute interface
+export interface CharacterAttribute extends Omit<BaseCharacterAttribute, 'template'> {
+  id: string;
+  template: AttributeTemplate;
+  level: number;
+  cpCost: number;
+  notes: string;
+  source: TemplateSource;
+  isCustom: boolean;
+  customInputs: Record<string, any>;
+}
+
+// Extended character skill interface
+export interface CharacterSkill extends Omit<BaseCharacterSkill, 'template'> {
+  id: string;
+  template: AttributeTemplate;
+  level: number;
+  cpCost: number;
+  notes: string;
+  source: TemplateSource;
+  isCustom: boolean;
+  customInputs: Record<string, any>;
+}
+
+// Character templates interface
+interface CharacterTemplates {
+  class: ClassTemplate | null;
+  race: RaceTemplate | null;
+  size: SizeTemplate | null;
+}
+
+// Extended character interface
+export interface ExtendedBesmCharacter extends Omit<BaseBesmCharacter, 'stats'> {
+  currentStep: number;
+  availableCP: number;
+  totalCP: number;
+  stats: CharacterStats;
+  templates: CharacterTemplates;
+  characterClass: ClassTemplate | null;
+  race: RaceTemplate | null;
+  size: SizeTemplate | null;
+  class: ClassTemplate | null;
+  attributes: CharacterAttribute[];
+  skills: CharacterSkill[];
+  defects: CharacterDefect[];
+  personality: string;
+  appearance: string;
+  background: string;
+  notes: string;
+  eyeColor?: string;
+  hairColor?: string;
+  skinColor?: string;
+  height?: string;
+  weight?: string;
+  age?: number;
+  gender?: string;
+  alignment?: string;
+  deity?: string;
+  level?: number;
+  experience?: number;
+  hitPoints?: number;
+  energyPoints?: number;
+  attackBonus?: number;
+  defenseBonus?: number;
+  damageBonus?: number;
+  armorBonus?: number;
+  movementBonus?: number;
+  initiativeBonus?: number;
+  meleeBonus?: number;
+  rangedBonus?: number;
+  throwBonus?: number;
+  fortitudeSave?: number;
+  reflexSave?: number;
+  willSave?: number;
+}
+
+// Character defect interface
+interface CharacterDefect {
+  id: string;
+  template: BaseCharacterDefect;
+  level: number;
+  rank: number;
+  cpRefund: number;
+  notes: string;
+  source: TemplateSource;
+  customInputs: Record<string, any>;
+  name: string;
+  description: string;
+  maxRank?: number;
+  category?: string;
+}
+
+// Extended character type with methods
+interface CharacterWithMethods {
+  // The character data
+  character: ExtendedBesmCharacter;
+  
+  // Navigation methods
+  nextStep: () => void;
+  prevStep: () => void;
+  goToStep: (step: number) => void;
+  resetCharacter: () => void;
+  
+  // Character update methods
+  updateCharacter: (updates: Partial<ExtendedBesmCharacter>) => void;
+  
+  // Attribute methods
+  addAttribute: (template: AttributeTemplate, level?: number, notes?: string) => void;
+  updateAttribute: (id: string, updates: Partial<CharacterAttribute>) => void;
+  removeAttribute: (id: string) => void;
+  clearTemplates: () => void;
+  getAttribute: (id: string) => CharacterAttribute | undefined;
+  getAttributesByCategory: (category: string) => CharacterAttribute[];
+  
+  // CP and points methods
+  getTotalPointsSpent: () => number;
+  getAvailableCP: () => number;
+  getTotalCP: () => number;
+  setTotalCP: (points: number) => void;
+  setCharacterPoints: (points: number) => void;
+  
+  // Stat methods
+  updateStat: (stat: keyof CharacterStats, value: number) => void;
+  
+  // Defect methods
+  addDefect: (defect: BaseCharacterDefect, level?: number, customInputs?: Record<string, any>) => void;
+  updateDefect: (id: string, updates: Partial<CharacterDefect>) => void;
+  removeDefect: (id: string) => void;
+  
+  // Template methods
+  applyClassTemplate: (template: ClassTemplate) => void;
+  removeClassTemplate: () => void;
+  
+  // Current step
+  currentStep: number;
+}
+
+// Helper function to create an empty character
+const createEmptyCharacter = (): ExtendedBesmCharacter => {
+  const baseChar = createEmptyBesmCharacter();
+  return {
+    ...baseChar,
+    attributes: [],
+    skills: [],
+    defects: [],
+    templates: {
+      class: null,
+      race: null,
+      size: null,
+    },
+    characterClass: null,
+    race: null,
+    class: null,
+    size: null,
+    currentStep: 0,
+    availableCP: 80,
+    totalCP: 80,
+    stats: {
+      body: 0,
+      mind: 0,
+      soul: 0,
+      health: 0,
+      energyPoints: 0,
+      attack: 0,
+      defense: 0,
+      damage: 0,
+      armor: 0,
+      experience: 0,
+      movement: 0,
+    },
+    personality: '',
+    appearance: '',
+    background: '',
+    notes: '',
+  };
+};
+
+export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCharacter> = {}): CharacterWithMethods => {
+  const [character, setCharacter] = useState<ExtendedBesmCharacter>(() => {
+    const emptyChar = createEmptyCharacter();
+    const initialStats = initialCharacter?.stats || {};
+    
+    return {
+      ...emptyChar,
+      ...initialCharacter,
+      templates: {
+        class: initialCharacter?.templates?.class || null,
+        race: initialCharacter?.templates?.race || null,
+        size: initialCharacter?.templates?.size || null,
+      },
+      characterClass: initialCharacter?.characterClass || null,
+      race: initialCharacter?.race || null,
+      class: initialCharacter?.class || null,
+      size: initialCharacter?.size || null,
+      currentStep: initialCharacter?.currentStep || 1,
+      availableCP: initialCharacter?.availableCP !== undefined 
+        ? initialCharacter.availableCP 
+        : (initialCharacter?.totalCP || 20),
+      totalCP: initialCharacter?.totalCP || 20,
+      stats: {
+        ...emptyChar.stats,
+        ...initialStats,
+      },
+      personality: initialCharacter?.personality || '',
+      appearance: initialCharacter?.appearance || '',
+      background: initialCharacter?.background || '',
+      notes: initialCharacter?.notes || '',
+    };
+  });
+
+  const [, setCurrentStep] = useState<number>(character.currentStep);
+
+  const updateCharacter = useCallback((updates: Partial<ExtendedBesmCharacter>) => {
+    setCharacter(prev => ({
+      ...prev,
+      ...updates
+    }));
   }, []);
 
-  // Set character points
-  const setCharacterPoints = useCallback((totalCP: number) => {
-    updateCharacter({
-      totalCP,
-      availableCP: totalCP
-    });
-  }, [updateCharacter]);
+  const goToStep = useCallback((step: number) => {
+    setCharacter(prev => ({
+      ...prev,
+      currentStep: Math.max(1, Math.min(step, 7)) // Ensure step is between 1 and 7
+    }));
+  }, []);
 
-  // Add or update a stat
-  const updateStat = useCallback((stat: 'body' | 'mind' | 'soul', value: number) => {
-    const currentValue = character.stats[stat];
-    const cpDifference = (value - currentValue) * 3; // Each stat point costs 3 CP
-    
-    if (character.availableCP < cpDifference) {
-      return false; // Not enough CP
-    }
-    
+  const nextStep = useCallback(() => {
+    setCharacter(prev => ({
+      ...prev,
+      currentStep: Math.min(prev.currentStep + 1, 7) // Don't go past step 7
+    }));
+  }, []);
+
+  const prevStep = useCallback(() => {
+    setCharacter(prev => ({
+      ...prev,
+      currentStep: Math.max(prev.currentStep - 1, 1) // Don't go below step 1
+    }));
+  }, []);
+
+  const addAttribute = useCallback((template: AttributeTemplate, level = 1, notes = '') => {
+    const newAttribute: CharacterAttribute = {
+      id: uuidv4(),
+      template,
+      level,
+      cpCost: (template as any).baseCost * level || level * 2,
+      notes,
+      source: 'custom',
+      isCustom: true,
+      customInputs: {},
+    };
+
+    setCharacter(prev => ({
+      ...prev,
+      attributes: [...prev.attributes, newAttribute],
+    }));
+  }, []);
+
+  const updateAttribute = useCallback((id: string, updates: Partial<CharacterAttribute>) => {
+    setCharacter(prev => {
+      const attributeIndex = prev.attributes.findIndex(attr => attr.id === id);
+      if (attributeIndex === -1) return prev;
+      
+      const attributes = [...prev.attributes];
+      attributes[attributeIndex] = {
+        ...attributes[attributeIndex],
+        ...updates
+      };
+      
+      return {
+        ...prev,
+        attributes,
+      };
+    });
+  }, []);
+
+  const removeAttribute = useCallback((id: string) => {
+    setCharacter(prev => ({
+      ...prev,
+      attributes: prev.attributes.filter(attr => attr.id !== id)
+    }));
+  }, []);
+
+  const clearTemplates = useCallback(() => {
+    setCharacter(prev => ({
+      ...prev,
+      templates: {
+        class: null,
+        race: null,
+        size: null,
+      },
+      characterClass: null,
+      race: null,
+      class: null,
+      size: null,
+    }));
+  }, []);
+
+  const getAttribute = useCallback((id: string) => {
+    return character.attributes.find(attr => attr.id === id);
+  }, [character.attributes]);
+
+  const getAttributesByCategory = useCallback((category: string) => {
+    return character.attributes.filter(attr => 
+      (attr.template as any).category === category
+    );
+  }, [character.attributes]);
+
+  const getTotalPointsSpent = useCallback(() => {
+    return character.attributes.reduce((total, attr) => total + attr.cpCost, 0);
+  }, [character.attributes]);
+
+  const getAvailableCP = useCallback(() => character.availableCP, [character.availableCP]);
+
+  const getTotalCP = useCallback(() => character.totalCP, [character.totalCP]);
+
+  const setTotalCP = useCallback((points: number) => {
+    setCharacter(prev => ({
+      ...prev,
+      totalCP: points,
+      availableCP: points - character.attributes.reduce((total, attr) => total + attr.cpCost, 0)
+    }));
+  }, [character.attributes]);
+
+  const setCharacterPoints = useCallback((points: number) => {
+    setCharacter(prev => ({
+      ...prev,
+      totalCP: points,
+      availableCP: points - character.attributes.reduce((total, attr) => total + attr.cpCost, 0)
+    }));
+  }, [character.attributes]);
+
+  const updateStat = useCallback((stat: keyof CharacterStats, value: number) => {
     setCharacter(prev => ({
       ...prev,
       stats: {
         ...prev.stats,
         [stat]: value
-      },
-      availableCP: prev.availableCP - cpDifference
+      }
     }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.stats, character.availableCP]);
+  }, []);
 
-  // Add an attribute to the character
-  const addAttribute = useCallback((template: AttributeTemplate, level: number, customInputs?: Record<string, any>) => {
-    const cpCost = calculateAttributeCost(template, level, customInputs);
-    
-    if (character.availableCP < cpCost) {
-      return false; // Not enough CP
-    }
-    
-    const newAttribute: CharacterAttribute = {
-      template,
-      level,
-      customInputs,
-      cpCost
-    };
-    
-    setCharacter(prev => ({
-      ...prev,
-      attributes: [...prev.attributes, newAttribute],
-      availableCP: prev.availableCP - cpCost
-    }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.availableCP]);
-
-  // Update an existing attribute
-  const updateAttribute = useCallback((index: number, level: number, customInputs?: Record<string, any>) => {
-    const attribute = character.attributes[index];
-    if (!attribute) return false;
-    
-    const oldCost = attribute.cpCost;
-    const newCost = calculateAttributeCost(attribute.template, level, customInputs);
-    const cpDifference = newCost - oldCost;
-    
-    if (character.availableCP < cpDifference) {
-      return false; // Not enough CP
-    }
-    
-    const updatedAttributes = [...character.attributes];
-    updatedAttributes[index] = {
-      ...attribute,
-      level,
-      customInputs,
-      cpCost: newCost
-    };
-    
-    setCharacter(prev => ({
-      ...prev,
-      attributes: updatedAttributes,
-      availableCP: prev.availableCP - cpDifference
-    }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.attributes, character.availableCP]);
-
-  // Remove an attribute
-  const removeAttribute = useCallback((index: number) => {
-    const attribute = character.attributes[index];
-    if (!attribute) return false;
-    
-    const updatedAttributes = character.attributes.filter((_, i) => i !== index);
-    
-    setCharacter(prev => ({
-      ...prev,
-      attributes: updatedAttributes,
-      availableCP: prev.availableCP + attribute.cpCost
-    }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.attributes]);
-
-  // Add a defect to the character
-  const addDefect = useCallback((template: DefectTemplate, rank: number) => {
-    const cpRefund = calculateDefectBonus(template, rank);
-    
+  const addDefect = useCallback((defect: BaseCharacterDefect, level = 1, customInputs = {}) => {
     const newDefect: CharacterDefect = {
-      template,
-      rank,
-      cpRefund
+      id: uuidv4(),
+      template: defect,
+      level,
+      rank: level,
+      cpRefund: (defect as any).cpRefund * level || level,
+      notes: '',
+      source: 'custom',
+      customInputs: customInputs || {},
+      name: (defect as any).name || 'Unnamed Defect',
+      description: (defect as any).description || '',
+      maxRank: (defect as any).maxRank,
+      category: (defect as any).category
     };
     
     setCharacter(prev => ({
       ...prev,
       defects: [...prev.defects, newDefect],
-      availableCP: prev.availableCP + cpRefund
+      availableCP: prev.availableCP + newDefect.cpRefund
     }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
   }, []);
 
-  // Update an existing defect
-  const updateDefect = useCallback((index: number, rank: number) => {
-    const defect = character.defects[index];
-    if (!defect) return false;
-    
-    const oldRefund = defect.cpRefund;
-    const newRefund = calculateDefectBonus(defect.template, rank);
-    const cpDifference = newRefund - oldRefund;
-    
-    const updatedDefects = [...character.defects];
-    updatedDefects[index] = {
-      ...defect,
-      rank,
-      cpRefund: newRefund
-    };
-    
+  const updateDefect = useCallback((id: string, updates: Partial<CharacterDefect>) => {
+    setCharacter(prev => {
+      const defectIndex = prev.defects.findIndex(d => d.id === id);
+      if (defectIndex === -1) return prev;
+      
+      const updatedDefects = [...prev.defects];
+      updatedDefects[defectIndex] = {
+        ...updatedDefects[defectIndex],
+        ...updates
+      };
+      
+      return {
+        ...prev,
+        defects: updatedDefects
+      };
+    });
+  }, []);
+
+  const removeDefect = useCallback((id: string) => {
     setCharacter(prev => ({
       ...prev,
-      defects: updatedDefects,
-      availableCP: prev.availableCP + cpDifference
+      defects: prev.defects.filter(d => d.id !== id)
     }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.defects]);
+  }, []);
 
-  // Remove a defect
-  const removeDefect = useCallback((index: number) => {
-    const defect = character.defects[index];
-    if (!defect) return false;
-    
-    const updatedDefects = character.defects.filter((_, i) => i !== index);
-    
-    setCharacter(prev => ({
-      ...prev,
-      defects: updatedDefects,
-      availableCP: prev.availableCP - defect.cpRefund
-    }));
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character.defects]);
-
-  // Apply a character class template
   const applyClassTemplate = useCallback((template: ClassTemplate) => {
-    // Calculate how many CP we need to refund from current attributes/defects
-    let cpToRefund = 0;
-    
-    // Create new character with template applied
-    const newCharacter: BesmCharacter = {
-      ...character,
-      characterClass: template,
-      availableCP: character.totalCP // Reset available CP
-    };
-    
-    // Apply template stats
-    if (template.stats) {
-      template.stats.forEach(stat => {
-        switch(stat.stat.toLowerCase()) {
-          case 'body':
-            newCharacter.stats.body += stat.value;
-            cpToRefund += stat.points;
-            break;
-          case 'mind':
-            newCharacter.stats.mind += stat.value;
-            cpToRefund += stat.points;
-            break;
-          case 'soul':
-            newCharacter.stats.soul += stat.value;
-            cpToRefund += stat.points;
-            break;
-        }
-      });
-    }
-    
-    // Apply template attributes
-    const templateAttributes: CharacterAttribute[] = template.attributes.map(attr => {
-      const attributeTemplate = {
-        name: attr.name,
-        key: attr.key,
-        cost_per_level: attr.points / attr.level,
-        relevant_stat: null,
-        is_human_attribute: true,
-        description: attr.details || '',
-        source: 'Template',
-        levels: {},
-      } as AttributeTemplate;
-      
-      cpToRefund += attr.points;
-      
-      return {
-        template: attributeTemplate,
-        level: attr.level,
-        customInputs: attr.details ? { details: attr.details } : undefined,
-        cpCost: attr.points
-      };
-    });
-    
-    // Apply template defects
-    const templateDefects: CharacterDefect[] = template.defects.map(defect => {
-      const defectTemplate = {
-        name: defect.name,
-        key: defect.key,
-        rank_type: 'Lesser' as const,
-        cp_refund: defect.cp_refund,
-        max_rank: 3,
-        description: defect.details,
-        source: 'Template',
-        ranks: []
-      } as DefectTemplate;
-      
-      cpToRefund -= defect.cp_refund;
-      
-      return {
-        template: defectTemplate,
-        rank: defect.rank,
-        cpRefund: defect.cp_refund,
-        notes: defect.details
-      };
-    });
-    
-    // Update character with template data
-    newCharacter.attributes = [...character.attributes, ...templateAttributes];
-    newCharacter.defects = [...character.defects, ...templateDefects];
-    newCharacter.availableCP -= (template.totalPoints - cpToRefund);
-    
-    setCharacter(newCharacter);
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character]);
-
-  // Remove the applied class template
-  const removeClassTemplate = useCallback(() => {
-    if (!character.characterClass) return false;
-    
-    // Remove template attributes and defects
-    const templateAttributeKeys = character.characterClass.attributes.map(a => a.key);
-    const templateDefectKeys = character.characterClass.defects.map(d => d.key);
-    
-    const filteredAttributes = character.attributes.filter(
-      attr => !templateAttributeKeys.includes(attr.template.key)
-    );
-    
-    const filteredDefects = character.defects.filter(
-      defect => !templateDefectKeys.includes(defect.template.key)
-    );
-    
-    // Reset stats to default
-    const newCharacter: BesmCharacter = {
-      ...character,
-      characterClass: null,
-      stats: {
-        body: 5,
-        mind: 5,
-        soul: 5
-      },
-      attributes: filteredAttributes,
-      defects: filteredDefects,
-      availableCP: character.totalCP
-    };
-    
-    // Recalculate available CP
-    let usedCP = 0;
-    
-    // CP for stats
-    usedCP += (newCharacter.stats.body - 5) * 3;
-    usedCP += (newCharacter.stats.mind - 5) * 3;
-    usedCP += (newCharacter.stats.soul - 5) * 3;
-    
-    // CP for attributes
-    newCharacter.attributes.forEach(attr => {
-      usedCP += attr.cpCost;
-    });
-    
-    // CP refunded from defects
-    newCharacter.defects.forEach(defect => {
-      usedCP -= defect.cpRefund;
-    });
-    
-    newCharacter.availableCP = newCharacter.totalCP - usedCP;
-    
-    setCharacter(newCharacter);
-    
-    // Recalculate derived values
-    recalculateDerivedValues();
-    
-    return true;
-  }, [character]);
-
-  // Recalculate derived values based on stats, attributes, and defects
-  const recalculateDerivedValues = useCallback(() => {
-    // Base values from stats
-    const healthPoints = character.stats.body * 10;
-    const energyPoints = character.stats.soul * 10;
-    let attackCombatValue = Math.floor((character.stats.body + character.stats.mind) / 2);
-    let defenseCombatValue = Math.floor((character.stats.body + character.stats.soul) / 2);
-    let damage = character.stats.body;
-    let armorRating = 0;
-    
-    // Modify based on attributes
-    character.attributes.forEach(attr => {
-      const template = attr.template;
-      const level = attr.level;
-      
-      // Apply stat modifiers from attributes
-      if (template.stat_mods) {
-        // Handle derived stat modifiers
-        if (template.stat_mods.derived) {
-          if (template.stat_mods.derived['Attack Combat Value']) {
-            attackCombatValue += template.stat_mods.derived['Attack Combat Value'] * level;
-          }
-          if (template.stat_mods.derived['Defense Combat Value']) {
-            defenseCombatValue += template.stat_mods.derived['Defense Combat Value'] * level;
-          }
-          if (template.stat_mods.derived['Damage']) {
-            damage += template.stat_mods.derived['Damage'] * level;
-          }
-          if (template.stat_mods.derived['Armour Rating']) {
-            armorRating += template.stat_mods.derived['Armour Rating'] * level;
-          }
-          if (template.stat_mods.derived['Health Points']) {
-            // Additional HP from attributes
-          }
-          if (template.stat_mods.derived['Energy Points']) {
-            // Additional EP from attributes
-          }
-        }
-      }
-      
-      // Special handling for specific attributes
-      switch (template.key) {
-        case 'attack_mastery':
-          attackCombatValue += level;
-          break;
-        case 'defence_mastery':
-          defenseCombatValue += level;
-          break;
-        case 'armour':
-          armorRating += level * 5;
-          break;
-        case 'tough':
-          // Increases HP
-          break;
-      }
-    });
-    
-    // Modify based on defects
-    character.defects.forEach(defect => {
-      const template = defect.template;
-      const rank = defect.rank;
-      
-      // Apply stat modifiers from defects
-      if (template.stat_mods) {
-        // Handle derived stat modifiers
-        // Similar to attributes but with negative effects
-      }
-      
-      // Special handling for specific defects
-      switch (template.key) {
-        case 'weak_point':
-          // Reduces effective armor
-          break;
-        case 'vulnerability':
-          // Special handling for vulnerabilities
-          break;
-      }
-    });
-    
     setCharacter(prev => ({
       ...prev,
-      derivedValues: {
-        healthPoints,
-        energyPoints,
-        attackCombatValue,
-        defenseCombatValue,
-        damage,
-        armorRating
-      }
+      templates: {
+        ...prev.templates,
+        class: template
+      },
+      characterClass: template,
+      class: template
     }));
-  }, [character.stats, character.attributes, character.defects]);
-
-  // Navigation functions
-  const nextStep = useCallback(() => {
-    setCurrentStep(prev => Math.min(prev + 1, 7));
   }, []);
 
-  const prevStep = useCallback(() => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
-  }, []);
-
-  const goToStep = useCallback((step: number) => {
-    setCurrentStep(Math.max(1, Math.min(step, 7)));
+  const removeClassTemplate = useCallback(() => {
+    setCharacter(prev => ({
+      ...prev,
+      templates: {
+        ...prev.templates,
+        class: null
+      },
+      characterClass: null,
+      class: null
+    }));
   }, []);
 
   const resetCharacter = useCallback(() => {
-    setCharacter(createEmptyBesmCharacter());
-    setCurrentStep(1);
+    const empty = createEmptyCharacter();
+    setCharacter({
+      ...empty,
+      availableCP: empty.totalCP,
+      totalCP: empty.totalCP
+    });
+    setCurrentStep(0);
   }, []);
-
-  // Recalculate derived values whenever stats, attributes, or defects change
-  useEffect(() => {
-    recalculateDerivedValues();
-  }, [character.stats, character.attributes, character.defects, recalculateDerivedValues]);
 
   return {
     character,
-    currentStep,
+    nextStep,
+    prevStep,
+    goToStep,
+    resetCharacter,
     updateCharacter,
-    setCharacterPoints,
-    updateStat,
     addAttribute,
     updateAttribute,
     removeAttribute,
+    clearTemplates,
+    getAttribute,
+    getAttributesByCategory,
+    getTotalPointsSpent,
+    getAvailableCP,
+    getTotalCP,
+    setTotalCP,
+    setCharacterPoints,
+    updateStat,
     addDefect,
     updateDefect,
     removeDefect,
     applyClassTemplate,
     removeClassTemplate,
-    recalculateDerivedValues,
-    nextStep,
-    prevStep,
-    goToStep,
-    resetCharacter
+    currentStep: character.currentStep,
   };
 };
+
+export default useBesmCharacterBuilder;

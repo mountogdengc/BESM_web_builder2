@@ -1,5 +1,5 @@
 import React, { useState, useEffect, CSSProperties } from 'react';
-import { BesmCharacter } from '../../types/besm-character';
+import { BesmCharacter, CharacterAttribute } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 
 // Extended AttributeTemplate interface to include custom_inputs
@@ -21,8 +21,8 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 interface Step4AttributesProps {
   character: BesmCharacter;
   onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>) => void;
-  onAttributeUpdate: (index: number, level: number, customInputs?: Record<string, any>) => void;
-  onAttributeRemove: (index: number) => void;
+  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any> }) => void;
+  onAttributeRemove: (id: string) => void;
 }
 
 // Define styles as React inline styles objects
@@ -306,6 +306,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [selectedAttribute, setSelectedAttribute] = useState<ExtendedAttributeTemplate | null>(null);
+  const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
 
@@ -322,10 +323,17 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     setFilterType(e.target.value);
   };
 
-  const handleAttributeSelect = (attribute: ExtendedAttributeTemplate) => {
+  const handleAttributeSelect = (attribute: ExtendedAttributeTemplate, existingAttribute?: CharacterAttribute) => {
     setSelectedAttribute(attribute);
-    setAttributeLevel(1);
-    setCustomInputs({});
+    if (existingAttribute) {
+      setEditingAttribute(existingAttribute);
+      setAttributeLevel(existingAttribute.level);
+      setCustomInputs(existingAttribute.customInputs || {});
+    } else {
+      setEditingAttribute(null);
+      setAttributeLevel(1);
+      setCustomInputs({});
+    }
   };
 
   const handleLevelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -342,19 +350,39 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   const handleAddAttribute = () => {
     if (selectedAttribute) {
-      onAttributeAdd(selectedAttribute, attributeLevel, Object.keys(customInputs).length > 0 ? customInputs : undefined);
+      if (editingAttribute) {
+        // Update existing attribute
+        onAttributeUpdate(editingAttribute.id, { 
+          level: attributeLevel, 
+          customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined 
+        });
+      } else {
+        // Add new attribute
+        onAttributeAdd(selectedAttribute, attributeLevel, Object.keys(customInputs).length > 0 ? customInputs : undefined);
+      }
       setSelectedAttribute(null);
+      setEditingAttribute(null);
       setAttributeLevel(1);
       setCustomInputs({});
     }
   };
 
-  const handleUpdateAttribute = (index: number, level: number, customInputs?: Record<string, any>) => {
-    onAttributeUpdate(index, level, customInputs);
+  const handleUpdateAttribute = (attributeId: string, level: number, customInputs?: Record<string, any>) => {
+    onAttributeUpdate(attributeId, { 
+      level, 
+      customInputs: customInputs || undefined 
+    });  
+    if (editingAttribute && editingAttribute.id === attributeId) {
+      setEditingAttribute({
+        ...editingAttribute,
+        level,
+        customInputs: customInputs || {}
+      });
+    }
   };
 
-  const handleRemoveAttribute = (index: number) => {
-    onAttributeRemove(index);
+  const handleRemoveAttribute = (attributeId: string) => {
+    onAttributeRemove(attributeId);
   };
 
   // Filter attributes based on search term and filter type
@@ -392,7 +420,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   // Calculate the cost of the selected attribute at the current level
   const calculateAttributeCost = () => {
-    if (!selectedAttribute || selectedAttribute.cost_per_level === null) return 0;
+    if (!selectedAttribute || selectedAttribute.cost_per_level === null || selectedAttribute.cost_per_level === undefined) return 0;
     
     return selectedAttribute.cost_per_level * attributeLevel;
   };
@@ -562,7 +590,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 onClick={handleAddAttribute}
                 disabled={character.availableCP < calculateAttributeCost()}
               >
-                Add Attribute
+                {editingAttribute ? 'Update Attribute' : 'Add Attribute'}
               </button>
             </div>
           ) : (
@@ -583,7 +611,19 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         ) : (
           <div style={styles.selectedAttributesList}>
             {character.attributes.map((attr, index) => (
-              <div key={index} style={styles.selectedAttributeItem}>
+              <div 
+                key={attr.id} 
+                style={{
+                  ...styles.selectedAttributeItem,
+                  ...(editingAttribute?.id === attr.id ? { border: '2px solid #007bff' } : {})
+                }}
+                onClick={() => {
+                  const template = attributes.find(a => a.key === attr.template.id);
+                  if (template) {
+                    handleAttributeSelect(template, attr);
+                  }
+                }}
+              >
                 <div style={styles.selectedAttributeHeader}>
                   <h4 style={styles.selectedAttributeName}>{attr.template.name}</h4>
                   <div style={styles.selectedAttributeActions}>
@@ -592,7 +632,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                         ...styles.attributeLevelButton,
                         ...(attr.level <= 1 ? styles.attributeLevelButtonDisabled : {})
                       }}
-                      onClick={() => handleUpdateAttribute(index, Math.max(1, attr.level - 1), attr.customInputs)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUpdateAttribute(attr.id, Math.max(1, attr.level - 1), attr.customInputs);
+                      }}
                       disabled={attr.level <= 1}
                     >
                       -
@@ -603,14 +646,20 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                         ...styles.attributeLevelButton,
                         ...(character.availableCP < (attr.template.cost_per_level || 0) ? styles.attributeLevelButtonDisabled : {})
                       }}
-                      onClick={() => handleUpdateAttribute(index, attr.level + 1, attr.customInputs)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUpdateAttribute(attr.id, attr.level + 1, attr.customInputs);
+                      }}
                       disabled={character.availableCP < (attr.template.cost_per_level || 0)}
                     >
                       +
                     </button>
                     <button 
                       style={styles.removeAttributeButton}
-                      onClick={() => handleRemoveAttribute(index)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveAttribute(attr.id);
+                      }}
                     >
                       ×
                     </button>
