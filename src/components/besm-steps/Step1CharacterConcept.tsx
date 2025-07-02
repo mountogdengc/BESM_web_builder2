@@ -13,6 +13,9 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   onCharacterPointsChange
 }) => {
   const [cpValue, setCpValue] = useState(character.totalCP || 80);
+  const [earnedCP, setEarnedCP] = useState(0);
+  const [cpInput, setCpInput] = useState('');
+  const [showBenchmarks, setShowBenchmarks] = useState(false);
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -22,8 +25,31 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   const handleCPChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newCP = parseInt(e.target.value);
     setCpValue(newCP);
-    onCharacterPointsChange(newCP);
+    onCharacterPointsChange(newCP + earnedCP);
   };
+
+  const handleAddCP = () => {
+    const cpToAdd = parseInt(cpInput, 10);
+    if (!isNaN(cpToAdd) && cpToAdd > 0) {
+      const newEarnedCP = earnedCP + cpToAdd;
+      setEarnedCP(newEarnedCP);
+      onCharacterPointsChange(cpValue + newEarnedCP);
+      setCpInput('');
+    }
+  };
+
+  const benchmarks = [
+    { powerLevel: 'Sub-Human', minCP: 0, maxCP: 24, maxStat: 2, attributeLevels: '1 / 6', combatValues: '10 / 40', hpEp: '2 / 4', damageMultiplier: '2 / 4' },
+    { powerLevel: 'Human', minCP: 25, maxCP: 49, maxStat: 3, attributeLevels: '2 / 7', combatValues: '30 / 60', hpEp: '3 / 6', damageMultiplier: '3 / 6' },
+    { powerLevel: 'Adventurer', minCP: 50, maxCP: 74, maxStat: 4, attributeLevels: '3 / 8', combatValues: '40 / 80', hpEp: '4 / 8', damageMultiplier: '4 / 8' },
+    { powerLevel: 'Heroic', minCP: 75, maxCP: 99, maxStat: 5, attributeLevels: '4 / 9', combatValues: '50 / 100', hpEp: '4 / 9', damageMultiplier: '5 / 10' },
+    { powerLevel: 'Mythical', minCP: 100, maxCP: 149, maxStat: 6, attributeLevels: '5 / 10', combatValues: '60 / 120', hpEp: '5 / 10', damageMultiplier: '5 / 11' },
+    { powerLevel: 'Superhuman', minCP: 150, maxCP: 199, maxStat: 7, attributeLevels: '6 / 12', combatValues: '70 / 140', hpEp: '5 / 11', damageMultiplier: '6 / 12' },
+    { powerLevel: 'Superpowered', minCP: 200, maxCP: 249, maxStat: 8, attributeLevels: '7 / 12+', combatValues: '80 / 160', hpEp: '6 / 12', damageMultiplier: '6 / 14+' },
+    { powerLevel: 'Godlike', minCP: 250, maxCP: Infinity, maxStat: 10, attributeLevels: '8 / 12+', combatValues: '100 / 200+', hpEp: '6 / 14+', damageMultiplier: '8 / 14+' },
+  ];
+
+  const currentBenchmark = benchmarks.find(b => cpValue >= b.minCP && cpValue <= b.maxCP) || benchmarks[benchmarks.length - 1];
 
   return (
     <div className="character-concept">
@@ -81,17 +107,89 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             onChange={handleCPChange}
             className="form-select"
           >
-            <option value="40">40 CP - Weak (Mundane)</option>
-            <option value="60">60 CP - Below Average</option>
-            <option value="80">80 CP - Average (Standard)</option>
-            <option value="100">100 CP - Above Average</option>
-            <option value="150">150 CP - Powerful</option>
-            <option value="200">200 CP - Heroic</option>
-            <option value="300">300 CP - Superheroic</option>
+            <option value="0">0 CP - Sub-Human (0-24 CP)</option>
+            <option value="25">25 CP - Human (25-49 CP)</option>
+            <option value="50">50 CP - Adventurer (50-74 CP)</option>
+            <option value="75">75 CP - Heroic (75-99 CP)</option>
+            <option value="100">100 CP - Mythical (100-149 CP)</option>
+            <option value="150">150 CP - Superhuman (150-199 CP)</option>
+            <option value="200">200 CP - Superpowered (200-249 CP)</option>
+            <option value="250">250+ CP - Godlike (250+ CP)</option>
           </select>
           <p className="text-sm text-gray-600 mt-1">
             Select the total Character Points for your character. This determines how powerful your character will be.
           </p>
+          
+          <div className="mt-4 p-4 bg-blue-50 rounded-md">
+            <h4 className="font-bold mb-2">Power Level: {currentBenchmark.powerLevel}</h4>
+            <p className="text-sm">Suggested Max Stat: {currentBenchmark.maxStat}</p>
+            
+            <div className="mt-3">
+              <button 
+                onClick={() => setShowBenchmarks(!showBenchmarks)}
+                className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+              >
+                {showBenchmarks ? '▼ Hide' : '▶ Show'} All Benchmarks
+              </button>
+              
+              {showBenchmarks && (
+                <div className="mt-2 overflow-x-auto">
+                  <table className="min-w-full bg-white text-sm">
+                    <thead>
+                      <tr className="bg-gray-100">
+                        <th className="p-2 text-left">Power Level</th>
+                        <th className="p-2">CP</th>
+                        <th className="p-2">Max Stat</th>
+                        <th className="p-2">Attribute Levels</th>
+                        <th className="p-2">Combat Values</th>
+                        <th className="p-2">HP/EP</th>
+                        <th className="p-2">Damage Multiplier</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {benchmarks.map((b, i) => (
+                        <tr key={i} className={`border-t ${b.powerLevel === currentBenchmark.powerLevel ? 'bg-blue-50' : ''}`}>
+                          <td className="p-2">{b.powerLevel}</td>
+                          <td className="p-2 text-center">{b.maxCP === Infinity ? `${b.minCP}+` : `${b.minCP}-${b.maxCP}`}</td>
+                          <td className="p-2 text-center">{b.maxStat}</td>
+                          <td className="p-2 text-center">{b.attributeLevels}</td>
+                          <td className="p-2 text-center">{b.combatValues}</td>
+                          <td className="p-2 text-center">{b.hpEp}</td>
+                          <td className="p-2 text-center">{b.damageMultiplier}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+            
+            <div className="mt-4 pt-3 border-t">
+              <h4 className="font-bold mb-2">Earned CP</h4>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  className="flex-1 p-2 border rounded"
+                  value={cpInput}
+                  onChange={(e) => setCpInput(e.target.value)}
+                  placeholder="Add earned CP"
+                  min="1"
+                />
+                <button
+                  onClick={handleAddCP}
+                  className="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-300"
+                  disabled={!cpInput || isNaN(parseInt(cpInput, 10))}
+                >
+                  Add CP
+                </button>
+              </div>
+              <div className="mt-2 text-sm">
+                <p>Starting CP: {cpValue}</p>
+                <p>Earned CP: {earnedCP}</p>
+                <p className="font-bold">Total CP: {cpValue + earnedCP}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       

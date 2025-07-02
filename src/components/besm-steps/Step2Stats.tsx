@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CharacterStats } from '../../hooks/useBesmCharacterBuilder';
 
 interface Step2StatsProps {
@@ -31,7 +31,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     cpSummary: {
       marginTop: '12px',
       padding: '8px',
-      backgroundColor: '#e9f7fe',
+      backgroundColor: '#007bff',
+      color: 'white',
       borderRadius: '4px',
       fontSize: '0.9rem'
     },
@@ -193,6 +194,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     description: string
   ) => {
     const currentValue = character.stats[stat];
+    const cost = currentValue < 12 ? currentValue * 2 : 24 + (currentValue - 12) * 4;
     
     return (
       <div style={styles.statControl}>
@@ -212,10 +214,10 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           <button 
             style={{
               ...styles.statButton,
-              ...(currentValue <= 1 ? styles.statButtonDisabled : {})
+              ...(currentValue <= 0 ? styles.statButtonDisabled : {})
             }}
-            onClick={() => onStatChange(stat, Math.max(1, currentValue - 1))}
-            disabled={currentValue <= 1}
+            onClick={() => onStatChange(stat, currentValue - 1)}
+            disabled={currentValue <= 0}
           >
             -
           </button>
@@ -231,32 +233,42 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           </div>
           
           <button 
-            style={{
-              ...styles.statButton,
-              ...(currentValue >= 12 ? styles.statButtonDisabled : {})
-            }}
-            onClick={() => onStatChange(stat, Math.min(12, currentValue + 1))}
-            disabled={currentValue >= 12}
+            style={styles.statButton}
+            onClick={() => onStatChange(stat, currentValue + 1)}
           >
             +
           </button>
         </div>
         
         <div style={styles.statCost}>
-          Cost: {currentValue <= 12 ? currentValue * 2 : 24 + (currentValue - 12) * 4} CP
-          {currentValue <= 12 ? `(${currentValue} × 2 CP)` : `(12 × 2 CP + ${currentValue - 12} × 4 CP)`}
+          Cost: {cost} CP
+          {currentValue < 12 
+            ? ` (${currentValue} × 2 CP)` 
+            : `(12 × 2 CP + ${currentValue - 12} × 4 CP)`
+          }
         </div>
       </div>
     );
   };
 
   const calculateStatCost = (statValue: number) => {
-    return statValue <= 12 ? statValue * 2 : 24 + (statValue - 12) * 4;
+    if (statValue <= 0) return 0;
+    return statValue < 12 ? statValue * 2 : 24 + (statValue - 12) * 4;
   };
 
   const totalStatCost = calculateStatCost(character.stats.body) + 
                         calculateStatCost(character.stats.mind) + 
                         calculateStatCost(character.stats.soul);
+
+  const availableCP = character.totalCP - totalStatCost;
+
+  // Update character's CP when it changes
+  useEffect(() => {
+    if (character.availableCP !== availableCP) {
+      // You might want to update the character's CP in your state management here
+      console.log('CP updated:', { availableCP, totalCP: character.totalCP });
+    }
+  }, [availableCP, character]);
 
   // Calculate derived values from stats
   const { body, mind, soul } = character.stats;
@@ -279,10 +291,14 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       }}>CHARACTER STATS</h2>
       
       <div style={styles.statsInfo}>
-        <p>Distribute points among your character's core stats. Each stat starts at 2.</p>
-        <p>Cost: Current Stat Level × 1 CP (e.g., raising from 2 to 3 costs 3 CP).</p>
+        <p><strong>Allocate points to your character's core stats.</strong></p>
+        <p>Each stat level costs <strong>2 points</strong>.</p>
+        <p>Once a stat reaches <strong>12 or higher</strong>, the cost for each subsequent level increases to <strong>4 points</strong>.</p>
+        <p><strong>Example:</strong> Raising a stat from 10 to 11 costs 2 points. Raising it from 12 to 13 costs 4 points.</p>
         <div style={styles.cpSummary}>
-          <strong>Available CP:</strong> {character.availableCP} / {character.totalCP}
+          <div>Total CP: {character.totalCP}</div>
+          <div>Available CP: {availableCP} / {character.totalCP}</div>
+          <div>Stat Cost: {totalStatCost} CP</div>
         </div>
       </div>
       
@@ -352,6 +368,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           </div>
         </div>
       </div>
+      
+
     </div>
   );
 };

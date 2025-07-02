@@ -40,7 +40,8 @@ const styles: Record<string, CSSProperties> = {
   cpSummary: {
     marginTop: '12px',
     padding: '8px',
-    backgroundColor: '#e9f7fe',
+    backgroundColor: '#007bff',
+    color: 'white',
     borderRadius: '4px',
     fontSize: '0.9rem'
   },

@@ -90,7 +90,7 @@ body::before {
 /* Comic Panel Styles */
 .comic-panel {
     background: linear-gradient(135deg, var(--besm-card-bg) 0%, #f0f0f0 100%);
-    border: 6px solid var(--besm-black);
+    border: 4px solid #ff5b99;
     border-radius: 15px;
     margin: 20px 0;
     padding: 25px;
@@ -105,7 +105,7 @@ body::before {
     left: 5px;
     right: 5px;
     bottom: 5px;
-    border: 2px dashed var(--besm-pink);
+    border: 2px dashed #e93a7d;
     border-radius: 5px;
     pointer-events: none;
 }
@@ -266,7 +266,19 @@ body::before {
     margin: 1rem 0 2rem;
     position: relative;
     z-index: 1;
-    border: 2px solid var(--besm-black);
+    border: 4px solid #ff5b99;
+}
+
+.step-content::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    border: 2px dashed #e93a7d;
+    border-radius: 5px;
+    pointer-events: none;
 }
 
 .step-content h1,

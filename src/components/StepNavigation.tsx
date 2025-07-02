@@ -34,7 +34,7 @@ export const StepNavigation: React.FC<StepNavigationProps> = ({
     <div className="step-navigation">
       <div className="step-progress">
         <div className="flex items-center justify-between mb-2">
-          <h1 className="text-2xl font-bold" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>BESM 4th Edition Character Builder</h1>
+          <h1 className="text-2xl font-bold" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive", color: 'black' }}>BESM 4th Edition Character Builder</h1>
           <div className="text-sm font-medium">
             Step {currentStep} of {totalSteps}
           </div>
