@@ -31,7 +31,11 @@ const createBaseAttribute = (legacy: any, category: AttributeCategory = 'special
       if (!isNaN(levelNum)) {
         levels[levelNum] = typeof value === 'string' 
           ? { level: levelNum, description: value }
-          : { level: levelNum, ...(value as object) };
+          : { 
+              level: levelNum, 
+              description: (value as AttributeLevel).description || `Level ${levelNum}`, 
+              ...(value as object) 
+            };
       }
     });
   }
@@ -706,7 +710,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         ]
       }
     ]
-  }, 'combat'),
+  }, 'physical'),
   createBaseAttribute({
     name: "Energised",
     key: "energised",
@@ -729,25 +733,34 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       }
     }
   }, 'special'),
-  {
+  createBaseAttribute({
+    "id": "exorcism",  // Unique identifier
     "name": "Exorcism",
+    "key": "exorcism",
+    "category": "special",  // Must be one of: 'physical' | 'mental' | 'social' | 'supernatural' | 'special'
+    "baseCost": 1,  // Base cost of the attribute
+    "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 1,
     "relevant_stat": "Soul",
     "description": "Allows a character to attempt freeing others from supernatural control through a Soul + Exorcism roll. Can counter Mind Control and Soul-based Metamorphosis.",
     "source": "BESM4e",
     "levels": {
-        "1": "+2 to Exorcism checks",
-        "2": "+4 to Exorcism checks",
-        "3": "+6 to Exorcism checks",
-        "4": "+8 to Exorcism checks",
-        "5": "+10 to Exorcism checks",
-        "6": "+12 to Exorcism checks"
+      "1": "+2 to Exorcism checks",
+      "2": "+4 to Exorcism checks",
+      "3": "+6 to Exorcism checks",
+      "4": "+8 to Exorcism checks",
+      "5": "+10 to Exorcism checks",
+      "6": "+12 to Exorcism checks"
     },
-    "key": "exorcism",
     "is_human_attribute": false
-  },
-  {
+  }, 'special' ),
+  createBaseAttribute({
+    "id": "extra_actions",
     "name": "Extra Actions",
+    "key": "extra_actions",
+    "category": "special",  // Must be one of: 'physical' | 'mental' | 'social' | 'supernatural' | 'special'
+    "baseCost": 4,  // Base cost of the attribute
+    "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 4,
     "relevant_stat": null,
     "description": "Grants additional actions per round equal to level. Useful for fast characters or tech-enhanced initiative.",
@@ -760,10 +773,9 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "5": "+5 actions per round",
         "6": "+6 actions per round"
     },
-    "key": "extra_actions",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Extra Arms",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -779,8 +791,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "extra_arms",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Features",
     "cost_per_level": 1,
     "relevant_stat": "Variable",
@@ -878,8 +890,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         }
     ],
     "key": "features"
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Flight",
     "cost_per_level": 3,
     "relevant_stat": "Body",
@@ -895,8 +907,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "flight",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Force Field",
     "cost_per_level": 4,
     "relevant_stat": "Body",
@@ -912,8 +924,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "force_field",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Gear",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -929,8 +941,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "gear",
     "is_human_attribute": true
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Ground Speed",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -946,8 +958,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "ground_speed",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Healing",
     "cost_per_level": 1,
     "relevant_stat": "Soul",
@@ -963,8 +975,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "healing",
     "is_human_attribute": false
-  },
-  {
+  }, 'special'),
+  createBaseAttribute({
     "name": "Heightened Awareness",
     "cost_per_level": 1,
     "relevant_stat": "Body or Mind",
@@ -980,8 +992,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "heightened_awareness",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Heightened Senses",
     "cost_per_level": 1,
     "relevant_stat": "Body or Mind",
@@ -1011,8 +1023,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "heightened_senses",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Illusion",
     "cost_per_level": 1,
     "relevant_stat": "Body or Mind",
@@ -1028,8 +1040,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "illusion",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Immunity",
     "cost_per_level": 3,
     "relevant_stat": "Body",
@@ -1053,8 +1065,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "immunity",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Immutable",
     "cost_per_level": 1,
     "relevant_stat": "Body or Soul",
@@ -1070,8 +1082,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "immutable",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Inspire",
     "cost_per_level": 1,
     "relevant_stat": "Soul",
@@ -1087,8 +1099,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "inspire",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Item",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1104,8 +1116,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "items",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Jumping",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -1121,8 +1133,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "jumping",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Massive Damage",
     "cost_per_level": 3,
     "relevant_stat": null,
@@ -1138,8 +1150,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "massive_damage",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Melee Attack",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1163,8 +1175,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "melee_attack",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Melee Defence",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1188,8 +1200,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "melee_defence",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Merge",
     "cost_per_level": 4,
     "relevant_stat": null,
@@ -1205,8 +1217,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "merge",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Metamorphosis",
     "cost_per_level": 2,
     "relevant_stat": "Mind or Soul",
@@ -1236,8 +1248,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "metamorphosis",
     "is_human_attribute": false
-},
-{
+   }, 'special'),
+  createBaseAttribute({
     "name": "Mind Control",
     "cost_per_level": 5,
     "relevant_stat": "Mind",
@@ -1253,8 +1265,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "mind_control",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Mind Shield",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
@@ -1270,8 +1282,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "mind_shield",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Minions",
     "cost_per_level": 2,
     "relevant_stat": "Soul",
@@ -1287,8 +1299,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "minions",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Mulligan",
     "cost_per_level": 1,
     "relevant_stat": "Soul",
@@ -1304,8 +1316,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "mulligan",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Nullify",
     "cost_per_level": 5,
     "relevant_stat": "Body or Soul",
@@ -1329,8 +1341,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "nullify",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Plant Control",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
@@ -1346,8 +1358,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "plant_control",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Pocket Dimension",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1363,8 +1375,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "pocket_dimension",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Portal",
     "cost_per_level": 2,
     "relevant_stat": "Soul",
@@ -1380,8 +1392,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "portal",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Power Flux",
     "cost_per_level": 10,
     "relevant_stat": "Variable",
@@ -1405,8 +1417,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "power_flux",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Power Variation",
     "cost_per_level": 4,
     "relevant_stat": "Variable",
@@ -1430,8 +1442,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "power_variation",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Projection",
     "cost_per_level": 3,
     "relevant_stat": "Mind",
@@ -1447,8 +1459,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "projection",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Ranged Attack",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -1505,8 +1517,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "ranged_attack",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Ranged Defence",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1533,8 +1545,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "ranged_defence",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Regeneration",
     "cost_per_level": 5,
     "relevant_stat": "Body",
@@ -1561,8 +1573,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "regeneration",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Reincarnation",
     "cost_per_level": 2,
     "relevant_stat": "Soul",
@@ -1578,8 +1590,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "reincarnation",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Resilient",
     "cost_per_level": 2,
     "relevant_stat": "Body",
@@ -1603,8 +1615,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "resilient",
     "is_human_attribute": false
-},
-{
+   }, 'special'),
+  createBaseAttribute({
     "name": "Sensory Block",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
@@ -1628,8 +1640,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "sensory_block",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Sixth Sense",
     "cost_per_level": 1,
     "relevant_stat": "Soul",
@@ -1645,8 +1657,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "sixth_sense",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Size Change",
     "cost_per_level": 3,
     "relevant_stat": "Body",
@@ -1673,8 +1685,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "size_change",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Tough",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -1695,8 +1707,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "tough",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Transfer",
     "cost_per_level": 3,
     "relevant_stat": "Soul",
@@ -1712,8 +1724,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "transfer",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Transmute",
     "cost_per_level": 3,
     "relevant_stat": "Mind or Soul",
@@ -1729,8 +1741,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "transmute",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Unaffected",
     "cost_per_level": 2,
     "relevant_stat": "Body",
@@ -1761,8 +1773,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "unaffected",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Undetectable",
     "cost_per_level": 2,
     "relevant_stat": "Body",
@@ -1804,8 +1816,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "undetectable",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Unique Attribute",
     "cost_per_level": null,
     "relevant_stat": "Variable",
@@ -1836,8 +1848,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "unique_attribute",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Unknown Power",
     "cost_per_level": 1,
     "relevant_stat": "Special",
@@ -1846,8 +1858,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "levels": {},
     "key": "unknown_power",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Water Speed",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -1863,8 +1875,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "water_speed",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Skill Group",
     "cost_per_level": 1,
     "source": "BESM4e",
@@ -1916,8 +1928,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "skill_group",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Wealth",
     "cost_per_level": 3,
     "relevant_stat": null,
@@ -1933,8 +1945,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "wealth",
     "is_human_attribute": true
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Weapon",
     "cost_per_level": 2,
     "relevant_stat": "None",
@@ -1960,8 +1972,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "weapon",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Elasticity",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -1977,8 +1989,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "elasticity",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Tunnelling",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -1994,8 +2006,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "tunnelling",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Spaceflight",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -2011,8 +2023,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "spaceflight",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Special Movement",
     "cost_per_level": 1,
     "relevant_stat": "Body",
@@ -2050,8 +2062,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "special_movement",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Summon Creatures",
     "cost_per_level": 2,
     "relevant_stat": "Mind",
@@ -2067,8 +2079,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "summon_creatures",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Supersense",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
@@ -2103,8 +2115,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "supersense",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Superspeed",
     "cost_per_level": 3,
     "relevant_stat": "Body",
@@ -2120,8 +2132,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "superspeed",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Superstrength",
     "cost_per_level": 4,
     "relevant_stat": "Body",
@@ -2137,8 +2149,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "superstrength",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Swarm",
     "cost_per_level": 2,
     "relevant_stat": "Mind",
@@ -2162,8 +2174,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     ],
     "key": "swarm",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Telekinesis",
     "cost_per_level": 4,
     "relevant_stat": "Mind",
@@ -2179,8 +2191,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "telekinesis",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Telepathy",
     "cost_per_level": 3,
     "relevant_stat": "Mind",
@@ -2196,8 +2208,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "telepathy",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Teleport",
     "cost_per_level": 3,
     "relevant_stat": "Mind",
@@ -2213,8 +2225,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "teleport",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Mimic",
     "cost_per_level": 2,
     "relevant_stat": null,
@@ -2230,8 +2242,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "mimic",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Expertise",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -2251,8 +2263,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "expertise",
     "is_human_attribute": false
-},
-{
+  }, 'special'),
+  createBaseAttribute({
     "name": "Taunt",
     "cost_per_level": 1,
     "relevant_stat": null,
@@ -2271,8 +2283,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     "key": "taunt",
     "is_human_attribute": false
-  },
-  // God of Cookery - Special culinary abilities
+  }, 'special'),
   createBaseAttribute({
     name: "God of Cookery",
     key: "god_of_cookery",
@@ -2308,8 +2319,6 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       }
     ]
   }, 'special'),
-  
-  // Mana Flux - Dynamic power assignment
   createBaseAttribute({
     name: "Mana Flux",
     key: "mana_flux",
@@ -2389,8 +2398,6 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       }
     ]
   }, 'supernatural'),
-  
-  // Small, Light, and Unobtrusive - Stealth and concealment
   createBaseAttribute({
     name: "Small, Light, and Unobtrusive",
     key: "small_light_unobtrusive",

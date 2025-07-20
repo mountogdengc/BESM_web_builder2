@@ -92,7 +92,7 @@ function App() {
     
     // Create a new update object without the stats property
     const { stats, ...restUpdates } = updates;
-    const extendedUpdates: Partial<ExtendedBesmCharacter> = { ...restUpdates };
+    const extendedUpdates: Partial<ExtendedBesmCharacter> = { ...restUpdates } as Partial<ExtendedBesmCharacter>;
     
     // If stats are being updated, handle them separately
     if (stats) {
@@ -125,40 +125,6 @@ function App() {
     updateCharacter(extendedUpdates);
   };
 
-  // Create a base character object with all required properties from BesmCharacter
-  const baseCharacter: BesmCharacter = {
-    name: character.name || '',
-    identity: character.identity || '',
-    description: character.description || '',
-    totalCP: character.totalCP || 0,
-    availableCP: character.availableCP || 0,
-    stats: {
-      body: character.stats.body,
-      mind: character.stats.mind,
-      soul: character.stats.soul
-    },
-    attributes: [],
-    skills: [], // Initialize with empty array, will be populated by the hook
-    defects: [],
-    notes: character.notes || '',
-    templates: {
-      race: null,
-      class: null,
-      size: null
-    },
-    totalPointsSpent: 0,
-    characterClass: null,
-    derivedValues: {
-      healthPoints: 0,
-      energyPoints: 0,
-      attackCombatValue: 0,
-      defenseCombatValue: 0,
-      damage: 0,
-      armorRating: 0
-    }
-  };
-
-
   const handleStatChange = (stat: 'body' | 'mind' | 'soul', value: number) => {
     // Update the stat using the safe update function
     safeUpdateCharacter({
@@ -176,11 +142,6 @@ function App() {
       removeClassTemplate();
     }
   };
-
-  // Type guard to check if an object has stats property - keeping for future use
-  // const hasStats = (obj: any): obj is { stats: any } => {
-  //   return obj && typeof obj === 'object' && 'stats' in obj;
-  // };
 
   const handleAttributeAdd = (attribute: any, level: number) => {
     addAttribute(attribute, level);
@@ -229,7 +190,7 @@ function App() {
       case 1:
         return (
           <Step1CharacterConcept
-            character={baseCharacter}
+            character={character}
             onCharacterChange={safeUpdateCharacter}
             onCharacterPointsChange={setCharacterPoints}
           />
@@ -237,18 +198,13 @@ function App() {
       case 2:
         return (
           <Step2Stats 
-            character={{
-              stats: character.stats,
-              availableCP: character.availableCP || 0,
-              totalCP: character.totalCP || 0
-            }}
+            character={character}
             onStatChange={handleStatChange} 
           />
         );
       case 3:
         return (
           <Step3Templates
-            character={baseCharacter}
             onClassTemplateChange={handleClassTemplateChange}
             onRaceTemplateChange={() => {}}
             onSizeTemplateChange={() => {}}
@@ -257,7 +213,7 @@ function App() {
       case 4:
         return (
           <Step4Attributes
-            character={baseCharacter}
+            character={character}
             onAttributeAdd={handleAttributeAdd}
             onAttributeUpdate={handleAttributeUpdate}
             onAttributeRemove={handleAttributeRemove}
@@ -266,7 +222,7 @@ function App() {
       case 5:
         return (
           <Step5Defects
-            character={baseCharacter}
+            character={character}
             onDefectAdd={handleDefectAdd}
             onDefectUpdate={handleDefectUpdate}
             onDefectRemove={handleDefectRemove}
@@ -275,14 +231,14 @@ function App() {
       case 6:
         return (
           <Step6Skills
-            character={baseCharacter}
+            character={character}
             onCharacterChange={safeUpdateCharacter}
           />
         );
       case 7:
         return (
           <Step7FinalTouches
-            character={baseCharacter}
+            character={character}
             onCharacterChange={safeUpdateCharacter}
             onExport={exportCharacter}
             onReset={resetCharacter}
@@ -314,22 +270,13 @@ function App() {
           onStepChange={goToStep}
           canProceed={true}
         />
+        <div className="cp-display" style={{ marginTop: '16px', padding: '8px', backgroundColor: 'var(--besm-purple)', color: 'white', borderRadius: '8px', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}>
+          CP: {character.availableCP} / {character.totalCP}
+        </div>
       </div>
 
       <div className="step-content">
         {renderCurrentStep()}
-      </div>
-
-      <div className="comic-panel">
-        <h2 className="panel-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>CHARACTER SUMMARY & POINTS</h2>
-        <div className="app">
-          <header className="app-header">
-            <h1>BESM Character Builder</h1>
-            <div className="cp-display">
-              CP: {character.availableCP} / {character.totalCP}
-            </div>
-          </header>
-        </div>
       </div>
 
       <Footer />

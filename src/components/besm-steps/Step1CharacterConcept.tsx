@@ -16,12 +16,12 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   const [earnedCP, setEarnedCP] = useState(0);
   const [cpInput, setCpInput] = useState('');
   const [showBenchmarks, setShowBenchmarks] = useState(false);
-  
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     onCharacterChange({ [name]: value });
   };
-  
+
   const handleCPChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newCP = parseInt(e.target.value);
     setCpValue(newCP);
@@ -51,61 +51,203 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
 
   const currentBenchmark = benchmarks.find(b => cpValue >= b.minCP && cpValue <= b.maxCP) || benchmarks[benchmarks.length - 1];
 
+  const styles: { [key: string]: React.CSSProperties } = {
+    container: {
+      maxWidth: '800px',
+      margin: '0 auto',
+      padding: '0 10px',
+    },
+    title: {
+      fontFamily: "'Permanent Marker', cursive",
+      color: 'var(--besm-pink)',
+      textShadow: '1px 1px 0px #ffffff',
+      letterSpacing: '1px',
+      textTransform: 'uppercase',
+      marginBottom: '24px',
+      textAlign: 'center',
+    },
+    section: {
+      backgroundColor: 'var(--besm-light-bg)',
+      borderRadius: '8px',
+      padding: '20px',
+      marginBottom: '24px',
+      border: '2px solid var(--besm-purple)',
+      boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+    },
+    formGroup: {
+      marginBottom: '16px',
+    },
+    label: {
+      display: 'block',
+      marginBottom: '8px',
+      fontWeight: 'bold',
+      fontFamily: "'Bangers', cursive",
+      color: 'var(--besm-purple)',
+      fontSize: '1.2rem',
+      letterSpacing: '1px',
+    },
+    input: {
+      width: '100%',
+      padding: '10px 15px',
+      border: '2px solid var(--besm-black)',
+      borderRadius: '4px',
+      fontSize: '1rem',
+      fontFamily: "'Comic Neue', sans-serif",
+      backgroundColor: '#fff',
+      color: 'var(--besm-dark-text)',
+    },
+    textarea: {
+      width: '100%',
+      padding: '10px 15px',
+      border: '2px solid var(--besm-black)',
+      borderRadius: '4px',
+      fontSize: '1rem',
+      fontFamily: "'Comic Neue', sans-serif",
+      backgroundColor: '#fff',
+      color: 'var(--besm-dark-text)',
+      resize: 'vertical',
+      minHeight: '100px',
+    },
+    select: {
+      width: '100%',
+      padding: '10px 15px',
+      border: '2px solid var(--besm-black)',
+      borderRadius: '4px',
+      fontSize: '1rem',
+      fontFamily: "'Comic Neue', sans-serif",
+      backgroundColor: '#fff',
+      color: 'var(--besm-dark-text)',
+    },
+    benchmarkInfo: {
+      marginTop: '16px',
+      padding: '16px',
+      backgroundColor: 'rgba(0, 123, 255, 0.05)',
+      borderRadius: '8px',
+      border: '1px solid rgba(0, 123, 255, 0.2)',
+    },
+    benchmarkTitle: {
+      fontFamily: "'Bangers', cursive",
+      color: 'var(--besm-button-blue)',
+      fontSize: '1.1rem',
+      marginBottom: '8px',
+    },
+    toggleButton: {
+      background: 'none',
+      border: 'none',
+      color: 'var(--besm-button-blue)',
+      fontWeight: 'bold',
+      cursor: 'pointer',
+      padding: '5px',
+      fontSize: '0.9rem',
+    },
+    tableContainer: {
+      marginTop: '12px',
+      overflowX: 'auto',
+    },
+    table: {
+      minWidth: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: '#fff',
+      borderRadius: '4px',
+      overflow: 'hidden',
+    },
+    th: {
+      backgroundColor: 'var(--besm-purple)',
+      color: 'white',
+      padding: '10px',
+      textAlign: 'center',
+      fontFamily: "'Bangers', cursive",
+      letterSpacing: '1px',
+    },
+    td: {
+      padding: '10px',
+      border: '1px solid #ddd',
+      textAlign: 'center',
+      color: 'var(--besm-dark-text)',
+    },
+    highlightRow: {
+      backgroundColor: 'rgba(233, 58, 125, 0.1)',
+      fontWeight: 'bold',
+    },
+    cpSection: {
+      marginTop: '16px',
+      paddingTop: '16px',
+      borderTop: '2px dashed var(--besm-purple)',
+    },
+    addCpButton: {
+      padding: '10px 15px',
+      backgroundColor: 'var(--besm-button-blue)',
+      color: 'white',
+      border: '2px solid var(--besm-black)',
+      borderRadius: '4px',
+      fontWeight: 'bold',
+      cursor: 'pointer',
+    },
+    guideBox: {
+      backgroundColor: '#e9f7fe',
+      borderLeft: '4px solid #3498db',
+      padding: '12px',
+      borderRadius: '4px',
+      fontFamily: "'Trebuchet MS', sans-serif",
+      color: 'var(--besm-dark-text)',
+    },
+  };
+
   return (
-    <div className="character-concept">
-      <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Character Concept</h2>
+    <div style={styles.container}>
+      <h2 style={styles.title}>Character Concept</h2>
       
-      <div className="form-section">
-        <div className="form-group">
-          <label htmlFor="name" className="form-label">Character Name</label>
+      <div style={styles.section}>
+        <div style={styles.formGroup}>
+          <label htmlFor="name" style={styles.label}>Character Name</label>
           <input
             type="text"
             id="name"
             name="name"
             value={character.name}
             onChange={handleInputChange}
-            className="form-input"
+            style={styles.input}
             placeholder="Enter character name"
           />
         </div>
         
-        <div className="form-group">
-          <label htmlFor="identity" className="form-label">Identity / Alias</label>
+        <div style={styles.formGroup}>
+          <label htmlFor="identity" style={styles.label}>Identity / Alias</label>
           <input
             type="text"
             id="identity"
             name="identity"
             value={character.identity}
             onChange={handleInputChange}
-            className="form-input"
+            style={styles.input}
             placeholder="Enter character identity or alias"
           />
         </div>
       </div>
       
-      <div className="form-section">
-        <div className="form-group">
-          <label htmlFor="description" className="form-label">Character Description</label>
+      <div style={styles.section}>
+        <div style={styles.formGroup}>
+          <label htmlFor="description" style={styles.label}>Character Description</label>
           <textarea
             id="description"
             name="description"
             value={character.description}
             onChange={handleInputChange}
-            className="form-textarea"
+            style={styles.textarea}
             placeholder="Describe your character's concept, personality, and background"
             rows={5}
           />
         </div>
       </div>
       
-      <div className="form-section">
-        <div className="form-group">
-          <label htmlFor="cp" className="form-label">Character Points (CP)</label>
+      <div style={styles.section}>
+        <div style={styles.formGroup}>
+          <label htmlFor="cp" style={styles.label}>Character Points (CP)</label>
           <select
             id="cp"
             value={cpValue}
             onChange={handleCPChange}
-            className="form-select"
+            style={styles.select}
           >
             <option value="0">0 CP - Sub-Human (0-24 CP)</option>
             <option value="25">25 CP - Human (25-49 CP)</option>
@@ -116,46 +258,46 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             <option value="200">200 CP - Superpowered (200-249 CP)</option>
             <option value="250">250+ CP - Godlike (250+ CP)</option>
           </select>
-          <p className="text-sm text-gray-600 mt-1">
+          <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
             Select the total Character Points for your character. This determines how powerful your character will be.
           </p>
           
-          <div className="mt-4 p-4 bg-blue-50 rounded-md">
-            <h4 className="font-bold mb-2">Power Level: {currentBenchmark.powerLevel}</h4>
-            <p className="text-sm">Suggested Max Stat: {currentBenchmark.maxStat}</p>
+          <div style={styles.benchmarkInfo}>
+            <h4 style={styles.benchmarkTitle}>Power Level: {currentBenchmark.powerLevel}</h4>
+            <p style={{ fontSize: '0.9rem' }}>Suggested Max Stat: {currentBenchmark.maxStat}</p>
             
-            <div className="mt-3">
+            <div>
               <button 
                 onClick={() => setShowBenchmarks(!showBenchmarks)}
-                className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                style={styles.toggleButton}
               >
                 {showBenchmarks ? '▼ Hide' : '▶ Show'} All Benchmarks
               </button>
               
               {showBenchmarks && (
-                <div className="mt-2 overflow-x-auto">
-                  <table className="min-w-full bg-white text-sm">
+                <div style={styles.tableContainer}>
+                  <table style={styles.table}>
                     <thead>
-                      <tr className="bg-gray-100">
-                        <th className="p-2 text-left">Power Level</th>
-                        <th className="p-2">CP</th>
-                        <th className="p-2">Max Stat</th>
-                        <th className="p-2">Attribute Levels</th>
-                        <th className="p-2">Combat Values</th>
-                        <th className="p-2">HP/EP</th>
-                        <th className="p-2">Damage Multiplier</th>
+                      <tr>
+                        <th style={styles.th}>Power Level</th>
+                        <th style={styles.th}>CP</th>
+                        <th style={styles.th}>Max Stat</th>
+                        <th style={styles.th}>Attributes</th>
+                        <th style={styles.th}>Combat</th>
+                        <th style={styles.th}>HP/EP</th>
+                        <th style={styles.th}>Damage</th>
                       </tr>
                     </thead>
                     <tbody>
                       {benchmarks.map((b, i) => (
-                        <tr key={i} className={`border-t ${b.powerLevel === currentBenchmark.powerLevel ? 'bg-blue-50' : ''}`}>
-                          <td className="p-2">{b.powerLevel}</td>
-                          <td className="p-2 text-center">{b.maxCP === Infinity ? `${b.minCP}+` : `${b.minCP}-${b.maxCP}`}</td>
-                          <td className="p-2 text-center">{b.maxStat}</td>
-                          <td className="p-2 text-center">{b.attributeLevels}</td>
-                          <td className="p-2 text-center">{b.combatValues}</td>
-                          <td className="p-2 text-center">{b.hpEp}</td>
-                          <td className="p-2 text-center">{b.damageMultiplier}</td>
+                        <tr key={i} style={b.powerLevel === currentBenchmark.powerLevel ? styles.highlightRow : {}}>
+                          <td style={styles.td}>{b.powerLevel}</td>
+                          <td style={styles.td}>{b.maxCP === Infinity ? `${b.minCP}+` : `${b.minCP}-${b.maxCP}`}</td>
+                          <td style={styles.td}>{b.maxStat}</td>
+                          <td style={styles.td}>{b.attributeLevels}</td>
+                          <td style={styles.td}>{b.combatValues}</td>
+                          <td style={styles.td}>{b.hpEp}</td>
+                          <td style={styles.td}>{b.damageMultiplier}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -164,12 +306,12 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               )}
             </div>
             
-            <div className="mt-4 pt-3 border-t">
-              <h4 className="font-bold mb-2">Earned CP</h4>
-              <div className="flex items-center gap-2">
+            <div style={styles.cpSection}>
+              <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Earned CP</h4>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
                   type="number"
-                  className="flex-1 p-2 border rounded"
+                  style={{...styles.input, flex: 1}}
                   value={cpInput}
                   onChange={(e) => setCpInput(e.target.value)}
                   placeholder="Add earned CP"
@@ -177,83 +319,35 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
                 />
                 <button
                   onClick={handleAddCP}
-                  className="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-300"
+                  style={styles.addCpButton}
                   disabled={!cpInput || isNaN(parseInt(cpInput, 10))}
                 >
                   Add CP
                 </button>
               </div>
-              <div className="mt-2 text-sm">
+              <div style={{ marginTop: '8px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
                 <p>Starting CP: {cpValue}</p>
                 <p>Earned CP: {earnedCP}</p>
-                <p className="font-bold">Total CP: {cpValue + earnedCP}</p>
+                <p style={{ fontWeight: 'bold' }}>Total CP: {cpValue + earnedCP}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
       
-      <div className="form-section">
-        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>BESM Character Creation Guide</h3>
-        <div className="guide-box">
+      <div style={styles.section}>
+        <h3 style={{...styles.label, marginBottom: '12px' }}>BESM Character Creation Guide</h3>
+        <div style={styles.guideBox}>
           <p><strong>Character Points (CP)</strong> are the currency used to build your character in BESM 4th Edition.</p>
-          <ul className="list-disc pl-5 mt-2">
+          <ul style={{ listStyle: 'disc', paddingLeft: '20px', marginTop: '8px' }}>
             <li>Stats (Body, Mind, Soul) cost 3 CP per level</li>
             <li>Attributes (positive traits) cost CP based on their level</li>
             <li>Defects (negative traits) give you back CP</li>
             <li>Skills cost 1 CP per level</li>
           </ul>
-          <p className="mt-2">Start by defining your character concept, then allocate CP to stats, attributes, and skills in the following steps.</p>
+          <p style={{ marginTop: '12px' }}>Start by defining your character concept, then allocate CP to stats, attributes, and skills in the following steps.</p>
         </div>
       </div>
-      
-      <style>
-        {`
-        .character-concept {
-          max-width: 800px;
-          margin: 0 auto;
-        }
-        
-        .form-section {
-          margin-bottom: 24px;
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-        }
-        
-        .form-group {
-          margin-bottom: 16px;
-        }
-        
-        .form-label {
-          display: block;
-          margin-bottom: 8px;
-          font-weight: 600;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        
-        .form-input, .form-textarea, .form-select {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        
-        .form-textarea {
-          resize: vertical;
-        }
-        
-        .guide-box {
-          background-color: #e9f7fe;
-          border-left: 4px solid #3498db;
-          padding: 12px;
-          border-radius: 4px;
-          font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-        }
-        `}
-      </style>
     </div>
   );
 };

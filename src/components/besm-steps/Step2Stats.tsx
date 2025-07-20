@@ -1,12 +1,9 @@
 import React, { useEffect } from 'react';
-import { CharacterStats } from '../../hooks/useBesmCharacterBuilder';
+import { ExtendedBesmCharacter } from '../../hooks/useBesmCharacterBuilder';
+import { CharacterDefect } from '../../types/besm-character';
 
 interface Step2StatsProps {
-  character: {
-    stats: CharacterStats;
-    availableCP: number;
-    totalCP: number;
-  };
+  character: ExtendedBesmCharacter;
   onStatChange: (stat: 'body' | 'mind' | 'soul', value: number) => void;
 }
 
@@ -38,7 +35,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     },
     statsGrid: {
       display: 'grid',
-      gridTemplateColumns: '1fr',
+      gridTemplateColumns: 'repeat(3, 1fr)',
       gap: '16px',
       marginBottom: '24px',
       width: '95%',
@@ -51,7 +48,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
       width: '100%',
       boxSizing: 'border-box' as 'border-box',
-      border: '2px solid var(--besm-purple)'
+      border: '2px solid var(--besm-purple)',
+      marginBottom: '24px'
     },
     statHeader: {
       display: 'flex',
@@ -119,13 +117,27 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     statButtonHover: {
       backgroundColor: '#dee2e6'
     },
-    // Removed dot-related styles as we simplified the UI
     statCost: {
-      textAlign: 'center' as const,
       fontSize: '0.9rem',
-      color: 'var(--besm-dark-text)',
+      color: 'var(--color-text-light)',
       marginTop: '8px',
       fontWeight: 'bold'
+    },
+    statLabel: {
+      fontWeight: 'bold',
+      fontSize: '1.2rem',
+      marginBottom: '10px',
+      color: 'var(--color-text-dark)',
+      fontFamily: 'var(--font-family-main)',
+    },
+    statInput: {
+      width: '60px',
+      padding: '8px',
+      textAlign: 'center' as 'center',
+      borderRadius: '4px',
+      border: '1px solid var(--color-border)',
+      backgroundColor: 'var(--color-background-light)',
+      fontSize: '1.2rem',
     },
     derivedValues: {
       backgroundColor: 'var(--besm-light-bg)',
@@ -136,8 +148,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     },
     derivedGrid: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(2, 1fr)',
-      gap: '16px',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+      gap: '24px',
       marginTop: '12px'
     },
     derivedStat: {
@@ -145,8 +157,6 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       padding: '12px',
       borderRadius: '4px',
       boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-      display: 'flex',
-      flexDirection: 'column' as const
     },
     derivedLabel: {
       fontWeight: 'bold',
@@ -159,217 +169,290 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     derivedValue: {
       fontSize: '1.5rem',
       fontWeight: 'bold',
-      color: 'var(--besm-button-blue)',
-      display: 'block'
+      fontFamily: "'Bangers', cursive",
+      color: 'var(--besm-purple)',
+      letterSpacing: '1px'
     },
     derivedFormula: {
       fontSize: '0.8rem',
-      color: '#6c757d'
+      color: '#6c757d',
+      fontStyle: 'italic'
     },
     derivedValueBox: {
-      backgroundColor: '#fff',
-      borderRadius: '8px',
-      padding: '12px',
-      marginBottom: '16px',
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-      border: '1px solid var(--besm-purple)'
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '4px 8px',
+      backgroundColor: 'var(--color-background-light)',
+      borderRadius: '4px',
+      marginBottom: '8px'
     },
-    // Media query is handled with conditional rendering
-  };
-  
-  // Use React's useState and useEffect for responsive design
-  const [isDesktop, setIsDesktop] = React.useState(window.innerWidth >= 768);
-  
-  React.useEffect(() => {
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 768);
-    };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-  const renderStatControl = (
-    stat: 'body' | 'mind' | 'soul',
-    label: string,
-    description: string
-  ) => {
-    const currentValue = character.stats[stat];
-    const cost = currentValue < 12 ? currentValue * 2 : 24 + (currentValue - 12) * 4;
-    
-    return (
-      <div style={styles.statControl}>
-        <div style={styles.statHeader}>
-          <h3 style={styles.statName}>{label}</h3>
-          <div style={styles.statValue}>{currentValue}</div>
-        </div>
-        
-        <div style={styles.statDescription}>
-          <p style={{ margin: 0 }}>{description}</p>
-        </div>
-        
-        <div style={{
-          ...styles.statSliderContainer,
-          justifyContent: 'center'
-        }}>
-          <button 
-            style={{
-              ...styles.statButton,
-              ...(currentValue <= 0 ? styles.statButtonDisabled : {})
-            }}
-            onClick={() => onStatChange(stat, currentValue - 1)}
-            disabled={currentValue <= 0}
-          >
-            -
-          </button>
-          
-          <div style={{
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            margin: '0 20px',
-            minWidth: '30px',
-            textAlign: 'center'
-          }}>
-            {currentValue}
-          </div>
-          
-          <button 
-            style={styles.statButton}
-            onClick={() => onStatChange(stat, currentValue + 1)}
-          >
-            +
-          </button>
-        </div>
-        
-        <div style={styles.statCost}>
-          Cost: {cost} CP
-          {currentValue < 12 
-            ? ` (${currentValue} × 2 CP)` 
-            : `(12 × 2 CP + ${currentValue - 12} × 4 CP)`
-          }
-        </div>
-      </div>
-    );
+    derivedValuesGrid: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: '20px',
+      marginTop: '20px',
+    },
+    derivedValuesContainer: {
+      display: 'flex',
+      flexDirection: 'column' as 'column',
+      gap: '8px',
+    },
+    derivedHeader: {
+      fontFamily: 'var(--font-family-main)',
+      fontSize: '1.5em',
+      fontWeight: 'bold',
+      textDecoration: 'underline',
+      marginBottom: '10px',
+      color: 'var(--besm-pink)',
+    },
   };
 
-  const calculateStatCost = (statValue: number) => {
+  // Use React's useState and useEffect for responsive design
+
+
+  const calculateCost = (statValue: number) => {
     if (statValue <= 0) return 0;
     return statValue < 12 ? statValue * 2 : 24 + (statValue - 12) * 4;
   };
 
-  const totalStatCost = calculateStatCost(character.stats.body) + 
-                        calculateStatCost(character.stats.mind) + 
-                        calculateStatCost(character.stats.soul);
+  const statCost = calculateCost(character.stats.body) + calculateCost(character.stats.mind) + calculateCost(character.stats.soul);
+  const availableCP = character.totalCP - character.totalPointsSpent;
 
-  const availableCP = character.totalCP - totalStatCost;
+  const calculateDerivedValues = () => {
+    // 1. Start with base stats
+    const { body: baseBody, mind: baseMind, soul: baseSoul } = character.stats;
+
+    // 2. Initialize modifiers and multipliers
+    let bodyMods = 0;
+    let mindMods = 0;
+    let soulMods = 0;
+
+    const derivedMods: { [key: string]: number } = { CV: 0, ACV: 0, DCV: 0, HP: 0, EP: 0, DM: 0, SV: 0, SP: 0, SCV: 0, SOP: 0 };
+    const multipliers: { [key: string]: number } = { CV: 1, ACV: 1, DCV: 1, HP: 1, EP: 1, DM: 1, SV: 1, SP: 1, SCV: 1, SOP: 1 };
+
+    // Process Attributes
+    (character.attributes || []).forEach(attr => {
+      const statMods = attr.template.stat_mods;
+      if (!statMods) return;
+
+      const level = attr.level || 1;
+
+      if (statMods.dynamic && attr.template.key === 'augmented' && attr.customInputs?.stat_target) {
+        const target = attr.customInputs.stat_target;
+        if (target === 'Body') bodyMods += level;
+        if (target === 'Mind') mindMods += level;
+        if (target === 'Soul') soulMods += level;
+      }
+
+      if (statMods.base) {
+        bodyMods += (statMods.base.Body || 0) * level;
+        mindMods += (statMods.base.Mind || 0) * level;
+        soulMods += (statMods.base.Soul || 0) * level;
+      }
+
+      if (statMods.derived) {
+        for (const key in statMods.derived) {
+          if (key in derivedMods) derivedMods[key] += statMods.derived[key] * level;
+        }
+      }
+
+      if (statMods.multipliers) {
+        for (const key in statMods.multipliers) {
+          if (key in multipliers) multipliers[key] *= statMods.multipliers[key];
+        }
+      }
+    });
+
+    // Process Defects
+    (character.defects || []).forEach(d => {
+      const defect = d as CharacterDefect;
+      const statMods = defect.template?.stat_mods;
+      if (statMods?.multipliers) {
+        for (const key in statMods.multipliers) {
+          if (key in multipliers) {
+            multipliers[key] *= (statMods.multipliers as any)[key];
+          }
+        }
+      }
+    });
+
+    // 3. Calculate final stats
+    const finalBody = Math.max(0, baseBody + bodyMods);
+    const finalMind = Math.max(0, baseMind + mindMods);
+    const finalSoul = Math.max(0, baseSoul + soulMods);
+
+    // 4. Calculate derived values
+    let cv = Math.floor((finalBody + finalMind + finalSoul) / 3);
+    let hp = (finalBody + finalSoul) * 5;
+    let ep = (finalMind + finalSoul) * 5;
+    let sv = finalBody * 2;
+    let dm = 5;
+    let sp = finalMind + finalSoul;
+    let sop = finalMind * 10;
+    let scv = Math.floor((finalMind + finalSoul) / 2);
+
+    // 5. Apply direct modifiers
+    cv += derivedMods.CV;
+    let acv = cv + derivedMods.ACV;
+    let dcv = cv + derivedMods.DCV;
+    hp += derivedMods.HP;
+    ep += derivedMods.EP;
+    sv += derivedMods.SV;
+    dm += derivedMods.DM;
+    sp += derivedMods.SP;
+    sop += derivedMods.SOP;
+    scv += derivedMods.SCV;
+
+    // 6. Apply multipliers
+    acv = Math.floor(acv * multipliers.ACV * multipliers.CV);
+    dcv = Math.floor(dcv * multipliers.DCV * multipliers.CV);
+    hp = Math.floor(hp * multipliers.HP);
+    ep = Math.floor(ep * multipliers.EP);
+    sv = Math.floor(sv * multipliers.SV);
+    dm = Math.floor(dm * multipliers.DM);
+    sp = Math.floor(sp * multipliers.SP);
+    sop = Math.floor(sop * multipliers.SOP);
+    scv = Math.floor(scv * multipliers.SCV);
+
+    // --- Movement Calculations ---
+    const getSpeedRangeMultiplier = () => {
+      const speedMod = character.size?.modifiers?.speedRangeMultiplier;
+      if (!speedMod) return 1;
+      const value = parseFloat(speedMod.replace(/[^\d.-]/g, ''));
+      if (isNaN(value)) return 1;
+      return speedMod.includes('÷') ? 1 / value : value;
+    };
+    const sizeMultiplier = getSpeedRangeMultiplier();
+    const fastMultiplier = (character.attributes || []).reduce((multiplier, attr) => {
+      if (attr.template.key === 'special_movement' && (attr.notes?.toLowerCase().includes('fast') || attr.template.name.toLowerCase().includes('fast'))) {
+        return multiplier * 2;
+      }
+      return multiplier;
+    }, 1);
+    const calculateFinalSpeed = (base: number) => (finalBody * base) * sizeMultiplier * fastMultiplier;
+
+    return {
+      finalBody, finalMind, finalSoul,
+      HP: hp, EP: ep, ACV: acv, DCV: dcv, SV: sv, DM: dm, SP: sp, SOP: sop, SCV: scv,
+      movement: {
+        walk: calculateFinalSpeed(1),
+        jog: calculateFinalSpeed(1.5),
+        run: calculateFinalSpeed(2),
+        sprint: calculateFinalSpeed(4),
+        swim: calculateFinalSpeed(0.5),
+        crawl: calculateFinalSpeed(0.25),
+        standingHighJump: finalBody * 0.125,
+        standingLongJump: finalBody * 0.25,
+        runningLongJump: finalBody * 1,
+      }
+    };
+  };
+
+  const derivedValues = calculateDerivedValues();
 
   // Update character's CP when it changes
   useEffect(() => {
     if (character.availableCP !== availableCP) {
-      // You might want to update the character's CP in your state management here
+      // This effect can be used to notify other components of CP changes if needed.
       console.log('CP updated:', { availableCP, totalCP: character.totalCP });
     }
   }, [availableCP, character]);
 
-  // Calculate derived values from stats
-  const { body, mind, soul } = character.stats;
-  const derivedValues = {
-    healthPoints: body * 10,
-    energyPoints: soul * 10,
-    attackCombatValue: Math.floor((body + mind) / 2),
-    defenseCombatValue: Math.floor((body + soul) / 2),
-    damage: body
-  };
-
   return (
     <div style={styles.statsStep}>
-      <h2 style={{ 
-        fontFamily: "'Permanent Marker', cursive", 
-        color: 'var(--besm-pink)', 
+      <h2 style={{
+        fontFamily: "'Permanent Marker', cursive",
+        color: 'var(--besm-pink)',
         textShadow: '1px 1px 0px #ffffff',
         letterSpacing: '1px',
         textTransform: 'uppercase' as 'uppercase'
-      }}>CHARACTER STATS</h2>
-      
-      <div style={styles.statsInfo}>
-        <p><strong>Allocate points to your character's core stats.</strong></p>
-        <p>Each stat level costs <strong>2 points</strong>.</p>
-        <p>Once a stat reaches <strong>12 or higher</strong>, the cost for each subsequent level increases to <strong>4 points</strong>.</p>
-        <p><strong>Example:</strong> Raising a stat from 10 to 11 costs 2 points. Raising it from 12 to 13 costs 4 points.</p>
-        <div style={styles.cpSummary}>
-          <div>Total CP: {character.totalCP}</div>
-          <div>Available CP: {availableCP} / {character.totalCP}</div>
-          <div>Stat Cost: {totalStatCost} CP</div>
-        </div>
-      </div>
-      
-      <div style={{
-        ...styles.statsGrid,
-        gridTemplateColumns: isDesktop ? 'repeat(3, minmax(0, 1fr))' : '1fr',
-        maxWidth: '95%'
       }}>
-        {renderStatControl(
-          'body',
-          'Body',
-          'Physical strength, endurance, and toughness. Affects Health Points and Attack Combat Value.'
-        )}
-        
-        {renderStatControl(
-          'mind',
-          'Mind',
-          'Intelligence, awareness, and mental discipline. Affects Attack Combat Value and skill checks.'
-        )}
-        
-        {renderStatControl(
-          'soul',
-          'Soul',
-          'Willpower, charisma, and spiritual strength. Affects Energy Points and Defense Combat Value.'
-        )}
-      </div>
-      
-      <div style={styles.derivedValues}>
-        <h3 style={{ 
-          fontFamily: "'Permanent Marker', cursive", 
-          marginBottom: '16px', 
-          color: 'var(--besm-pink)',
-          textShadow: '1px 1px 0px #ffffff',
-          letterSpacing: '1px',
-          textTransform: 'uppercase' as 'uppercase'
-        }}>DERIVED VALUES</h3>
-        
-        <div style={styles.derivedGrid}>
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Health Points:</span>
-            <span style={styles.derivedValue}>{derivedValues.healthPoints}</span>
-            <span style={styles.derivedFormula}>(Body × 10)</span>
-          </div>
-          
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Energy Points:</span>
-            <span style={styles.derivedValue}>{derivedValues.energyPoints}</span>
-            <span style={styles.derivedFormula}>(Soul × 10)</span>
-          </div>
-          
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Attack Combat Value:</span>
-            <span style={styles.derivedValue}>{derivedValues.attackCombatValue}</span>
-            <span style={styles.derivedFormula}>((Body + Mind) ÷ 2)</span>
-          </div>
-          
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Defense Combat Value:</span>
-            <span style={styles.derivedValue}>{derivedValues.defenseCombatValue}</span>
-            <span style={styles.derivedFormula}>((Body + Soul) ÷ 2)</span>
-          </div>
-          
-          <div style={styles.derivedValueBox}>
-            <span style={styles.derivedLabel}>Damage Multiplier:</span>
-            <span style={styles.derivedValue}>{derivedValues.damage}</span>
-            <span style={styles.derivedFormula}>(Body)</span>
-          </div>
+        Step 2: Core Stats
+      </h2>
+
+      <div style={styles.statsInfo}>
+        <div style={styles.cpSummary}>
+          <p style={{ margin: 0 }}>Total CP: {character.totalCP}</p>
+          <p style={{ margin: 0, color: availableCP < 0 ? 'var(--besm-red)' : 'white' }}>Available CP: {availableCP} / {character.totalCP}</p>
+          <p style={{ margin: 0 }}>Stat Cost: {statCost} CP</p>
         </div>
       </div>
-      
 
+      <div style={styles.statsGrid}>
+        {(['body', 'mind', 'soul'] as const).map((stat) => {
+          const statDescriptions = {
+            body: 'Physical strength, endurance, and toughness. Affects Health Points and Attack Combat Value.',
+            mind: 'Intelligence, awareness, and mental discipline. Affects Attack Combat Value and skill checks.',
+            soul: 'Willpower, charisma, and spiritual strength. Affects Energy Points and Defense Combat Value.',
+          };
+          const currentValue = character.stats[stat];
+
+          return (
+            <div key={stat} style={styles.statControl}>
+              <div style={styles.statHeader}>
+                <h3 style={styles.statName}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</h3>
+                <div style={styles.statValue}>{currentValue}</div>
+              </div>
+
+              <div style={styles.statDescription}>
+                <p style={{ margin: 0 }}>{statDescriptions[stat]}</p>
+              </div>
+
+              <div style={{ ...styles.statSliderContainer, justifyContent: 'center' }}>
+                <button
+                  style={{
+                    ...styles.statButton,
+                    ...(currentValue <= 0 ? styles.statButtonDisabled : {}),
+                  }}
+                  onClick={() => onStatChange(stat, currentValue - 1)}
+                  disabled={currentValue <= 0}
+                >
+                  -
+                </button>
+
+                <button
+                  style={{...styles.statButton, margin: '0 40px'}}
+                  onClick={() => onStatChange(stat, currentValue + 1)}
+                >
+                  +
+                </button>
+              </div>
+
+              <div style={styles.statCost}>
+                Cost: {calculateCost(currentValue)} CP ({currentValue} × 2 CP)
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={styles.derivedGrid}>
+        <div style={styles.derivedValues}>
+          <h3 style={styles.derivedHeader}>Derived Values</h3>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Health Points (HP)</span><span style={styles.derivedValue}>{derivedValues.HP}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Energy Points (EP)</span><span style={styles.derivedValue}>{derivedValues.EP}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Attack Combat Value (ACV)</span><span style={styles.derivedValue}>{derivedValues.ACV}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Defense Combat Value (DCV)</span><span style={styles.derivedValue}>{derivedValues.DCV}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Shock Value (SV)</span><span style={styles.derivedValue}>{derivedValues.SV}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Damage Multiplier (DM)</span><span style={styles.derivedValue}>{derivedValues.DM}x</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sanity Points (SP)</span><span style={styles.derivedValue}>{derivedValues.SP}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Combat Value (SCV)</span><span style={styles.derivedValue}>{derivedValues.SCV}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Opinion Points (SOP)</span><span style={styles.derivedValue}>{derivedValues.SOP}</span></div>
+        </div>
+
+        <div style={styles.derivedValues}>
+          <h3 style={styles.derivedHeader}>Movement</h3>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Walk</span><span style={styles.derivedValue}>{derivedValues.movement.walk.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Jog</span><span style={styles.derivedValue}>{derivedValues.movement.jog.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Run</span><span style={styles.derivedValue}>{derivedValues.movement.run.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sprint</span><span style={styles.derivedValue}>{derivedValues.movement.sprint.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Swim</span><span style={styles.derivedValue}>{derivedValues.movement.swim.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Crawl</span><span style={styles.derivedValue}>{derivedValues.movement.crawl.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Standing High Jump</span><span style={styles.derivedValue}>{derivedValues.movement.standingHighJump.toFixed(2)} m</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Standing Long Jump</span><span style={styles.derivedValue}>{derivedValues.movement.standingLongJump.toFixed(2)} m</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Running Long Jump</span><span style={styles.derivedValue}>{derivedValues.movement.runningLongJump.toFixed(2)} m</span></div>
+        </div>
+      </div>
     </div>
   );
 };

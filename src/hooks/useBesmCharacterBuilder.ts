@@ -44,7 +44,7 @@ export interface CharacterAttribute extends Omit<BaseCharacterAttribute, 'templa
 // Extended character skill interface
 export interface CharacterSkill extends Omit<BaseCharacterSkill, 'template'> {
   id: string;
-  template: AttributeTemplate;
+  template: any; // Allow any template for now
   level: number;
   cpCost: number;
   notes: string;

@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { BesmCharacter } from '../../types/besm-character';
 import { ClassTemplate, getAllClassTemplates } from '../../data/classTemplatesLibrary';
 import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
 
 interface Step3TemplatesProps {
-  character: BesmCharacter;
   onClassTemplateChange: (template: ClassTemplate | null) => void;
   onRaceTemplateChange: (template: RaceTemplate | null) => void;
   onSizeTemplateChange: (template: SizeTemplate | null) => void;
@@ -41,7 +39,6 @@ const getTemplateName = (template: any): string => {
 };
 
 export const Step3Templates: React.FC<Step3TemplatesProps> = ({
-  character,
   onClassTemplateChange,
   onRaceTemplateChange,
   onSizeTemplateChange
@@ -58,7 +55,6 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   const [activeTab, setActiveTab] = useState<'class' | 'race' | 'size'>('class');
 
   useEffect(() => {
-    // Load all templates
     setClassTemplates(getAllClassTemplates());
     setRaceTemplates(getAllRaceTemplates());
     setSizeTemplates(getAllSizeTemplates());
@@ -83,118 +79,224 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     setSearchTerm(e.target.value);
   };
 
-  // Get the currently selected template based on active tab
   const selectedTemplate = React.useMemo(() => {
-    return activeTab === 'class' ? selectedClass : 
-           activeTab === 'race' ? selectedRace : 
+    return activeTab === 'class' ? selectedClass :
+           activeTab === 'race' ? selectedRace :
            selectedSize;
   }, [activeTab, selectedClass, selectedRace, selectedSize]);
 
-  // Filter templates based on search term
   const filteredTemplates = (() => {
     const templates = activeTab === 'class' ? classTemplates :
                      activeTab === 'race' ? raceTemplates :
                      sizeTemplates;
-                     
     if (!searchTerm.trim()) return templates;
-    
     const searchLower = searchTerm.toLowerCase();
     return templates.filter(template => {
       const name = getTemplateName(template);
       const description = 'description' in template ? String(template.description || '') : '';
-      
-      return name.toLowerCase().includes(searchLower) ||
-             description.toLowerCase().includes(searchLower);
+      return name.toLowerCase().includes(searchLower) || description.toLowerCase().includes(searchLower);
     });
   })();
 
+  const styles: { [key: string]: React.CSSProperties } = {
+    templatesStep: {
+      maxWidth: '900px',
+      margin: '0 auto',
+      padding: '0 10px',
+      fontFamily: 'var(--font-main)',
+      color: 'var(--besm-dark-text)',
+    },
+    header: {
+      fontFamily: "'Permanent Marker', cursive",
+      color: 'var(--besm-pink)',
+      textShadow: '1px 1px 0px var(--besm-light-bg)',
+      letterSpacing: '1px',
+      textTransform: 'uppercase',
+      marginBottom: '24px',
+      textAlign: 'center',
+    },
+    templatesInfo: {
+      backgroundColor: 'var(--besm-light-bg)',
+      borderRadius: '8px',
+      padding: '16px',
+      marginBottom: '24px',
+      border: '2px solid var(--besm-purple)',
+    },
+    tabContainer: {
+      display: 'flex',
+      borderBottom: '2px solid var(--besm-light-gray)',
+      marginBottom: '24px',
+    },
+    tabButton: {
+      padding: '10px 20px',
+      fontFamily: "'Bangers', cursive",
+      fontSize: '1.2rem',
+      letterSpacing: '1px',
+      cursor: 'pointer',
+      backgroundColor: 'transparent',
+      border: 'none',
+      color: 'var(--besm-drk-blue)',
+      borderBottom: '4px solid transparent',
+      marginBottom: '-2px',
+    },
+    tabButtonActive: {
+      color: 'var(--besm-pink)',
+      borderBottom: '4px solid var(--besm-pink)',
+    },
+    searchInput: {
+      width: '100%',
+      padding: '12px',
+      border: '2px solid var(--besm-purple)',
+      borderRadius: '8px',
+      fontSize: '1rem',
+      marginBottom: '24px',
+      fontFamily: "'Comic Neue', cursive",
+    },
+    selectedTemplatesSummary: {
+      padding: '16px',
+      backgroundColor: 'var(--besm-light-bg)',
+      borderRadius: '8px',
+      marginBottom: '24px',
+      border: '2px solid var(--besm-purple)',
+    },
+    summaryGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+    },
+    summaryItem: {
+      fontFamily: "'Comic Neue', cursive",
+      color: 'var(--besm-dark-text)',
+    },
+    templatesGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+      gap: '16px',
+    },
+    templateCard: {
+      backgroundColor: '#fff',
+      color: 'var(--besm-dark-text)',
+      border: '2px solid var(--besm-purple)',
+      borderRadius: '8px',
+      padding: '16px',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease-in-out',
+      boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+    },
+    templateCardSelected: {
+      borderColor: 'var(--besm-pink)',
+      backgroundColor: 'var(--besm-light-pink-bg)',
+      transform: 'translateY(-2px)',
+    },
+    selectedTemplateDetails: {
+      backgroundColor: 'var(--besm-light-bg)',
+      borderRadius: '8px',
+      padding: '24px',
+      marginTop: '24px',
+      border: '2px solid var(--besm-pink)',
+    },
+    detailSection: {
+      marginBottom: '16px',
+    },
+    detailHeader: {
+      fontFamily: "'Bangers', cursive",
+      fontSize: '1.2rem',
+      color: 'var(--besm-drk-blue)',
+      marginBottom: '8px',
+    },
+    detailList: {
+      listStyle: 'none',
+      paddingLeft: '0',
+      color: 'var(--besm-dark-text)',
+    },
+    detailListItem: {
+      fontFamily: "'Comic Neue', cursive",
+      marginBottom: '4px',
+      color: 'var(--besm-dark-text)',
+    },
+  };
+
   return (
-    <div className="templates-step">
-      <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Character Templates</h2>
+    <div style={styles.templatesStep}>
+      <h2 style={styles.header}>Character Templates</h2>
       
-      <div className="templates-info mb-4">
-        <p className="mb-2">
+      <div style={styles.templatesInfo}>
+        <p style={{ marginBottom: '8px' }}>
           Templates provide pre-defined sets of stats, attributes, and defects for common character archetypes.
-          Selecting a template will automatically apply its stats, attributes, and defects to your character.
+          Selecting a template will automatically apply its costs to your character.
         </p>
-        <p className="text-sm text-gray-600">
+        <p style={{ fontSize: '0.9rem' }}>
           <strong>Note:</strong> Templates are optional. You can skip this step if you prefer to build your character from scratch.
         </p>
       </div>
       
-      {/* Tab Navigation */}
-      <div className="flex border-b border-gray-200 mb-4">
+      <div style={styles.tabContainer}>
         <button
-          className={`py-2 px-4 font-medium ${activeTab === 'class' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+          style={{...styles.tabButton, ...(activeTab === 'class' ? styles.tabButtonActive : {})}}
           onClick={() => setActiveTab('class')}
         >
-          Class Templates
+          Class
         </button>
         <button
-          className={`py-2 px-4 font-medium ${activeTab === 'race' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+          style={{...styles.tabButton, ...(activeTab === 'race' ? styles.tabButtonActive : {})}}
           onClick={() => setActiveTab('race')}
         >
-          Race Templates
+          Race
         </button>
         <button
-          className={`py-2 px-4 font-medium ${activeTab === 'size' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+          style={{...styles.tabButton, ...(activeTab === 'size' ? styles.tabButtonActive : {})}}
           onClick={() => setActiveTab('size')}
         >
-          Size Templates
+          Size
         </button>
       </div>
       
-      {/* Search */}
-      <div className="mb-4">
-        <input
-          type="text"
-          placeholder={`Search ${activeTab} templates...`}
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
+      <input
+        type="text"
+        placeholder={`Search ${activeTab} templates...`}
+        value={searchTerm}
+        onChange={handleSearchChange}
+        style={styles.searchInput}
+      />
       
-      {/* Selected Templates Summary */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-md">
-        <h3 className="font-bold mb-2">Selected Templates:</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <h4 className="font-medium">Class:</h4>
-            <p className="text-sm">{selectedClass?.name || 'None'}</p>
+      <div style={styles.selectedTemplatesSummary}>
+        <h3 style={{...styles.detailHeader, marginBottom: '12px' }}>Selected Templates:</h3>
+        <div style={styles.summaryGrid}>
+          <div style={styles.summaryItem}>
+            <h4 style={{ fontWeight: 'bold' }}>Class:</h4>
+            <p>{selectedClass?.name || 'None'}</p>
           </div>
-          <div>
-            <h4 className="font-medium">Race:</h4>
-            <p className="text-sm">{(selectedRace as any)?.race_name || 'None'}</p>
+          <div style={styles.summaryItem}>
+            <h4 style={{ fontWeight: 'bold' }}>Race:</h4>
+            <p>{(selectedRace as any)?.race_name || 'None'}</p>
           </div>
-          <div>
-            <h4 className="font-medium">Size:</h4>
-            <p className="text-sm">{selectedSize?.name || 'Medium'}</p>
+          <div style={styles.summaryItem}>
+            <h4 style={{ fontWeight: 'bold' }}>Size:</h4>
+            <p>{selectedSize?.name || 'Medium'}</p>
           </div>
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* No Template Option */}
+      <div style={styles.templatesGrid}>
         <div 
-          className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-            (activeTab === 'class' && selectedClass === null) || 
-            (activeTab === 'race' && selectedRace === null) ||
-            (activeTab === 'size' && selectedSize === null) 
-              ? 'border-blue-500 bg-blue-50' 
-              : 'border-gray-200 hover:border-blue-300'
-          }`}
+          style={{
+            ...styles.templateCard,
+            ...(((activeTab === 'class' && !selectedClass) || 
+               (activeTab === 'race' && !selectedRace) ||
+               (activeTab === 'size' && !selectedSize)) 
+              ? styles.templateCardSelected 
+              : {}),
+          }}
           onClick={() => {
             if (activeTab === 'class') handleClassSelect(null);
             else if (activeTab === 'race') handleRaceSelect(null);
             else handleSizeSelect(null);
           }}
         >
-          <h3 className="font-bold">No {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template</h3>
-          <p className="text-sm text-gray-600">Build your character from scratch without using a template.</p>
+          <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>No {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template</h3>
+          <p style={{fontFamily: "'Comic Neue', cursive"}}>Build your character from scratch without this template.</p>
         </div>
         
-        {/* Template Cards */}
         {filteredTemplates.map(template => {
           const templateName = getTemplateName(template);
           const isSelected = 
@@ -205,34 +307,22 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
           return (
             <div 
               key={templateName}
-              className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                isSelected 
-                  ? 'border-blue-500 bg-blue-50' 
-                  : 'border-gray-200 hover:border-blue-300'
-              }`}
+              style={{...styles.templateCard, ...(isSelected ? styles.templateCardSelected : {})}}
               onClick={() => {
                 if (activeTab === 'class') handleClassSelect(template as ClassTemplate);
                 else if (activeTab === 'race') handleRaceSelect(template as RaceTemplate);
                 else handleSizeSelect(template as SizeTemplate);
               }}
             >
-              <h3 className="font-bold">{templateName}</h3>
-              <p className="text-sm text-gray-600">
+              <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>{templateName}</h3>
+              <p style={{fontFamily: "'Comic Neue', cursive", marginBottom: '12px'}}>
                 {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template
               </p>
               
-              <div className="mt-2 text-xs text-gray-500">
-                <span className="mr-3">
-                  {('attributes' in template ? template.attributes?.length || 0 : 0) + 
-                   ('stats' in template ? template.stats?.length || 0 : 0)} Attributes
-                </span>
-                <span>{'defects' in template ? template.defects?.length || 0 : 0} Defects</span>
-              </div>
-              
               {template.attributes?.length > 0 && (
-                <div className="mt-2">
-                  <h4 className="text-xs font-medium">Attributes:</h4>
-                  <ul className="text-xs">
+                <div>
+                  <h4 style={{fontWeight: 'bold', fontSize: '0.9rem'}}>Attributes:</h4>
+                  <ul style={{...styles.detailList, fontSize: '0.9rem'}}>
                     {template.attributes.slice(0, 3).map((attr, index) => (
                       <li key={index}>
                         {getAttributeName(attr)}
@@ -249,25 +339,24 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       </div>
       
       {selectedTemplate && (
-        <div className="selected-template-details mt-6 p-4 bg-gray-50 rounded-lg">
-          <h3 className="text-lg font-bold mb-2">
-            Selected {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}: 
+        <div style={styles.selectedTemplateDetails}>
+          <h3 style={{...styles.detailHeader, textAlign: 'left', fontSize: '1.5rem', color: 'var(--besm-pink)'}}>
             {getTemplateName(selectedTemplate)}
           </h3>
           
-          {'totalPoints' in selectedTemplate && selectedTemplate.totalPoints && (
-            <p className="text-sm text-gray-700 mb-4">Total CP Cost: {selectedTemplate.totalPoints}</p>
+          {'totalPoints' in selectedTemplate && selectedTemplate.totalPoints != null && (
+            <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '16px'}}>Total CP Cost: {selectedTemplate.totalPoints}</p>
           )}
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div style={styles.summaryGrid}>
             {'stats' in selectedTemplate && selectedTemplate.stats?.length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2">
+              <div style={styles.detailSection}>
+                <h4 style={styles.detailHeader}>
                   {activeTab === 'race' ? 'Stat Adjustments' : 'Stats'}:
                 </h4>
-                <ul className="space-y-1">
+                <ul style={styles.detailList}>
                   {selectedTemplate.stats.map((stat: any, index: number) => (
-                    <li key={index} className="text-sm">
+                    <li key={index} style={styles.detailListItem}>
                       {stat.body_adj !== undefined && `Body: ${stat.body_adj > 0 ? '+' : ''}${stat.body_adj}`}
                       {stat.mind_adj !== undefined && `, Mind: ${stat.mind_adj > 0 ? '+' : ''}${stat.mind_adj}`}
                       {stat.soul_adj !== undefined && `, Soul: ${stat.soul_adj > 0 ? '+' : ''}${stat.soul_adj}`}
@@ -281,11 +370,11 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             )}
             
             {selectedTemplate.attributes?.length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2">Attributes:</h4>
-                <ul className="space-y-1">
+              <div style={styles.detailSection}>
+                <h4 style={styles.detailHeader}>Attributes:</h4>
+                <ul style={styles.detailList}>
                   {selectedTemplate.attributes.map((attr: any, index: number) => (
-                    <li key={index} className="text-sm">
+                    <li key={index} style={styles.detailListItem}>
                       {getAttributeName(attr)}
                       {'level' in attr && ` (Level ${attr.level})`}
                       {'points' in attr && ` (${attr.points} CP)`}
@@ -296,11 +385,11 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             )}
             
             {selectedTemplate.defects?.length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2">Defects:</h4>
-                <ul className="space-y-1">
+              <div style={styles.detailSection}>
+                <h4 style={styles.detailHeader}>Defects:</h4>
+                <ul style={styles.detailList}>
                   {selectedTemplate.defects.map((defect: any, index: number) => (
-                    <li key={index} className="text-sm">
+                    <li key={index} style={styles.detailListItem}>
                       {getDefectName(defect)}
                       {'rank' in defect && ` (Rank ${defect.rank})`}
                       {'cp_refund' in defect && ` (-${defect.cp_refund} CP)`}
@@ -312,178 +401,6 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
           </div>
         </div>
       )}
-      
-      <style>{`
-        .templates-step {
-          max-width: 900px;
-          margin: 0 auto;
-        }
-        
-        .templates-info {
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .search-filter-container {
-          display: flex;
-          gap: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .search-box {
-          flex: 1;
-        }
-        
-        .search-input {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-        }
-        
-        .filter-select {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ced4da;
-          border-radius: 4px;
-          font-size: 1rem;
-        }
-        
-        .templates-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 16px;
-          margin-bottom: 24px;
-        }
-        
-        .template-card {
-          background-color: #fff;
-          border-radius: 8px;
-          padding: 16px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-          cursor: pointer;
-          transition: all 0.2s;
-          border: 2px solid transparent;
-        }
-        
-        .template-card:hover {
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-          transform: translateY(-2px);
-        }
-        
-        .template-card.selected {
-          border-color: #007bff;
-          background-color: #f0f7ff;
-        }
-        
-        .template-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 12px;
-          padding-bottom: 8px;
-          border-bottom: 1px solid #e9ecef;
-        }
-        
-        .template-name {
-          font-size: 1.1rem;
-          font-weight: bold;
-          margin: 0;
-        }
-        
-        .template-points {
-          background-color: #007bff;
-          color: white;
-          padding: 4px 8px;
-          border-radius: 12px;
-          font-size: 0.8rem;
-          font-weight: bold;
-        }
-        
-        .template-description {
-          color: #6c757d;
-          font-size: 0.9rem;
-          margin-bottom: 12px;
-        }
-        
-        .template-stats {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin-bottom: 12px;
-        }
-        
-        .template-stat {
-          background-color: #e9ecef;
-          padding: 4px 8px;
-          border-radius: 4px;
-          font-size: 0.8rem;
-        }
-        
-        .stat-name {
-          font-weight: bold;
-          margin-right: 4px;
-        }
-        
-        .template-attributes h4, .template-defects h4 {
-          font-size: 0.9rem;
-          font-weight: bold;
-          margin: 8px 0 4px;
-        }
-        
-        .template-attributes ul, .template-defects ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-          font-size: 0.85rem;
-        }
-        
-        .template-attributes li, .template-defects li {
-          margin-bottom: 2px;
-        }
-        
-        .selected-template-details {
-          background-color: #f8f9fa;
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 24px;
-          border-left: 4px solid #007bff;
-        }
-        
-        .template-details-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-          gap: 16px;
-          margin-top: 16px;
-        }
-        
-        .detail-section h4 {
-          font-size: 1rem;
-          font-weight: bold;
-          margin: 0 0 8px;
-          padding-bottom: 4px;
-          border-bottom: 1px solid #dee2e6;
-        }
-        
-        .detail-section ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-        }
-        
-        .detail-section li {
-          margin-bottom: 4px;
-        }
-        
-        .detail-note {
-          font-size: 0.8rem;
-          color: #6c757d;
-          margin: 2px 0 0 12px;
-        }
-      `}</style>
     </div>
   );
 };

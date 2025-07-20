@@ -7,3 +7,10 @@ Main Color Palette:
     Light Background: #f8f9fa
     Card Background: #ffffff
     Button Blue: #007bff
+
+
+Font Families:
+    'Comic Sans MS', 'Comic Sans', cursive;
+    'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    'Comic Neue', 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
