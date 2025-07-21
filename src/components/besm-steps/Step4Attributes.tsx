@@ -28,273 +28,228 @@ interface Step4AttributesProps {
 // Define styles as React inline styles objects
 const styles: Record<string, CSSProperties> = {
   attributesStep: {
-    maxWidth: '1000px',
-    margin: '0 auto'
+    fontFamily: 'var(--font-main)',
+    color: 'var(--besm-dark-text)',
   },
-  attributesInfo: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    padding: '16px',
-    marginBottom: '24px'
+  header: {
+    fontFamily: 'var(--font-header)',
+    color: 'var(--besm-purple)',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    textAlign: 'center',
+    marginBottom: '8px',
   },
-  cpSummary: {
-    marginTop: '12px',
-    padding: '8px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    borderRadius: '4px',
-    fontSize: '0.9rem'
+  description: {
+    textAlign: 'center',
+    marginBottom: '24px',
+    fontSize: '1rem',
+    color: 'var(--besm-dark-text)',
   },
-  attributesContainer: {
+  mainContent: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
     gap: '24px',
-    marginBottom: '24px'
+    marginBottom: '24px',
   },
+  leftPanel: {},
+  rightPanel: {},
   searchFilterContainer: {
     display: 'flex',
     gap: '16px',
-    marginBottom: '16px'
-  },
-  searchBox: {
-    flex: 1
+    marginBottom: '16px',
   },
   searchInput: {
-    width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    flex: '2 1 0%',
+    padding: '12px',
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    fontFamily: 'var(--font-main)',
   },
   filterSelect: {
-    width: '100%',
-    padding: '8px 12px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '1rem'
+    flex: '1 1 0%',
+    padding: '12px',
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    fontSize: '1rem',
+    fontFamily: 'var(--font-main)',
+    cursor: 'pointer',
   },
   attributesList: {
-    height: '400px',
-    overflowY: 'auto' as 'auto',
-    backgroundColor: '#fff',
+    height: '450px',
+    overflowY: 'auto',
+    border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
+    backgroundColor: 'var(--besm-light-bg)',
   },
   attributeItem: {
     padding: '12px',
-    borderBottom: '1px solid #e9ecef',
+    borderBottom: '2px solid var(--besm-purple)',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  attributeItemHover: {
-    backgroundColor: '#f8f9fa'
+    transition: 'background-color 0.2s',
   },
   attributeItemSelected: {
-    backgroundColor: '#e9f7fe',
-    borderLeft: '4px solid #007bff'
+    backgroundColor: 'var(--besm-light-pink-bg)',
+    borderLeft: '4px solid var(--besm-pink)',
   },
-  attributeHeader: {
+  attributeItemHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '4px'
+    marginBottom: '4px',
   },
   attributeName: {
-    fontSize: '1rem',
     fontWeight: 'bold',
-    margin: 0,
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
+    fontSize: '1.1rem',
+    color: 'var(--besm-drk-blue)',
   },
   attributeCost: {
+    backgroundColor: 'var(--besm-purple)',
+    color: 'white',
+    padding: '4px 8px',
+    borderRadius: '12px',
     fontSize: '0.8rem',
-    backgroundColor: '#e9ecef',
-    padding: '2px 6px',
-    borderRadius: '4px'
-  },
-  attributeDescription: {
-    fontSize: '0.85rem',
-    color: '#6c757d'
-  },
-  attributeDetailsContainer: {
-    backgroundColor: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-    padding: '16px',
-    height: '400px',
-    overflowY: 'auto' as 'auto'
-  },
-  noAttributeSelected: {
-    height: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#6c757d',
-    textAlign: 'center' as 'center',
-    padding: '0 24px'
-  },
-  attributeTitle: {
-    fontSize: '1.25rem',
     fontWeight: 'bold',
-    margin: '0 0 8px',
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
   },
-  attributeCostPerLevel: {
+  attributeItemDescription: {
     fontSize: '0.9rem',
-    color: '#6c757d',
-    marginBottom: '16px'
   },
-  attributeFullDescription: {
-    fontSize: '0.9rem',
+  attributeDetails: {
+    padding: '16px',
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    backgroundColor: 'var(--besm-light-bg)',
+    height: '450px',
+    overflowY: 'auto',
+  },
+  detailHeader: {
+    fontFamily: 'var(--font-header)',
+    color: 'var(--besm-pink)',
+    fontSize: '1.5rem',
+    marginBottom: '4px',
+  },
+  costPerLevel: {
+    fontWeight: 'bold',
+    color: 'var(--besm-purple)',
     marginBottom: '16px',
-    padding: '12px',
-    backgroundColor: '#f8f9fa',
-    borderRadius: '4px',
-    maxHeight: '150px',
-    overflowY: 'auto' as 'auto'
   },
-  attributeLevelSelector: {
+  levelSelector: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
-    marginBottom: '16px'
+    margin: '16px 0',
   },
-  attributeTotalCost: {
-    fontWeight: 'bold'
+  inputLabel: {
+    fontWeight: 'bold',
+    fontSize: '1.1rem',
   },
-  customInputs: {
-    marginBottom: '16px'
-  },
-  customInputField: {
-    marginBottom: '8px'
-  },
-  customInputLabel: {
-    display: 'block',
-    fontSize: '0.9rem',
-    marginBottom: '4px'
-  },
-  customInputElement: {
-    width: '100%',
-    padding: '6px 8px',
-    border: '1px solid #ced4da',
-    borderRadius: '4px',
-    fontSize: '0.9rem'
-  },
-  addAttributeButton: {
-    width: '100%',
+  levelInput: {
+    width: '80px',
     padding: '8px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    textAlign: 'center',
+    fontSize: '1.1rem',
+  },
+  totalCost: {
+    fontWeight: 'bold',
+    fontSize: '1.2rem',
+    color: 'var(--besm-pink)',
+    textAlign: 'center',
+    margin: '16px 0',
+  },
+  addButton: {
+    width: '100%',
+    padding: '12px',
+    backgroundColor: 'var(--besm-blue)',
+    color: 'black',
+    border: '2px solid black',
+    borderRadius: '8px',
+    fontSize: '1.2rem',
     fontWeight: 'bold',
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
   },
-  addAttributeButtonHover: {
-    backgroundColor: '#0069d9'
-  },
-  addAttributeButtonDisabled: {
-    backgroundColor: '#6c757d',
-    cursor: 'not-allowed'
-  },
-  selectedAttributes: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    padding: '16px'
-  },
-  noAttributes: {
+  placeholder: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    textAlign: 'center',
     padding: '16px',
-    textAlign: 'center' as 'center',
-    color: '#6c757d'
+    border: '2px dashed var(--besm-light-gray)',
+    borderRadius: '8px',
   },
-  selectedAttributesList: {
+  selectedAttributesSection: {
+    marginTop: '24px',
+  },
+  selectedAttributesGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
     gap: '16px',
-    marginTop: '16px'
   },
-  selectedAttributeItem: {
-    backgroundColor: '#fff',
-    borderRadius: '8px',
+  selectedAttributeCard: {
     padding: '12px',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.05)'
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    backgroundColor: 'var(--besm-light-bg)',
+    cursor: 'pointer',
   },
-  selectedAttributeHeader: {
+  selectedCardHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '8px'
+    marginBottom: '8px',
   },
-  selectedAttributeName: {
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    margin: 0,
-    fontFamily: "'Comic Sans MS', 'Comic Sans', cursive"
-  },
-  selectedAttributeActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px'
-  },
-  attributeLevelButton: {
+  removeButton: {
     width: '24px',
     height: '24px',
     borderRadius: '50%',
     border: 'none',
-    backgroundColor: '#e9ecef',
-    color: '#495057',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 0
-  },
-  attributeLevelButtonDisabled: {
-    opacity: 0.5,
-    cursor: 'not-allowed'
-  },
-  selectedAttributeLevel: {
-    fontSize: '0.9rem',
-    margin: '0 4px'
-  },
-  removeAttributeButton: {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    border: 'none',
-    backgroundColor: '#dc3545',
+    backgroundColor: 'var(--besm-pink)',
     color: 'white',
     fontWeight: 'bold',
     cursor: 'pointer',
+    fontSize: '1rem',
+  },
+  actionButton: {
+    padding: '10px 20px',
+    fontSize: '1rem',
+    fontWeight: 'bold',
+    color: '#000',
+    backgroundColor: 'var(--besm-yellow)',
+    border: '2px solid black',
+    borderRadius: '5px',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    marginTop: '10px',
+    width: '100%',
+  },
+  enhancementButtons: {
     display: 'flex',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 0,
-    marginLeft: '4px'
+    marginBottom: '8px',
   },
-  removeAttributeButtonHover: {
-    backgroundColor: '#c82333'
+  enhancementButton: {
+    padding: '8px 12px',
+    fontSize: '0.9rem',
+    fontWeight: 'bold',
+    color: '#000',
+    backgroundColor: 'var(--besm-yellow)',
+    border: '2px solid black',
+    borderRadius: '5px',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    marginTop: '10px',
+    width: '48%',
   },
-  selectedAttributeCost: {
-    fontSize: '0.85rem',
-    color: '#6c757d',
-    marginBottom: '4px'
+  customInputsContainer: {
+    margin: '16px 0',
   },
-  selectedAttributeCustom: {
-    fontSize: '0.85rem',
-    backgroundColor: '#f8f9fa',
-    padding: '4px 8px',
-    borderRadius: '4px',
-    marginTop: '4px'
-  },
-  customValue: {
-    marginBottom: '2px'
-  },
-  customKey: {
-    fontWeight: 'bold'
-  },
-  // Media query styles will be handled with useState and useEffect
 };
 
 export const Step4Attributes: React.FC<Step4AttributesProps> = ({
@@ -312,7 +267,6 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
 
   useEffect(() => {
-    // Load all attributes
     setAttributes(ATTRIBUTES_LIBRARY);
   }, []);
 
@@ -343,23 +297,19 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
 
   const handleCustomInputChange = (key: string, value: any) => {
-    setCustomInputs(prev => ({
-      ...prev,
-      [key]: value
-    }));
+    setCustomInputs(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleAddAttribute = () => {
+  const handleAddOrUpdateAttribute = () => {
     if (selectedAttribute) {
+      const payload = {
+        level: attributeLevel,
+        customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined
+      };
       if (editingAttribute) {
-        // Update existing attribute
-        onAttributeUpdate(editingAttribute.id, { 
-          level: attributeLevel, 
-          customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined 
-        });
+        onAttributeUpdate(editingAttribute.id, payload);
       } else {
-        // Add new attribute
-        onAttributeAdd(selectedAttribute, attributeLevel, Object.keys(customInputs).length > 0 ? customInputs : undefined);
+        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs);
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -368,318 +318,152 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
 
-  const handleUpdateAttribute = (attributeId: string, level: number, customInputs?: Record<string, any>) => {
-    onAttributeUpdate(attributeId, { 
-      level, 
-      customInputs: customInputs || undefined 
-    });  
-    if (editingAttribute && editingAttribute.id === attributeId) {
-      setEditingAttribute({
-        ...editingAttribute,
-        level,
-        customInputs: customInputs || {}
-      });
-    }
-  };
-
   const handleRemoveAttribute = (attributeId: string) => {
     onAttributeRemove(attributeId);
+    if (editingAttribute?.id === attributeId) {
+      setSelectedAttribute(null);
+      setEditingAttribute(null);
+      setAttributeLevel(1);
+      setCustomInputs({});
+    }
   };
 
-  // Filter attributes based on search term and filter type
   const filteredAttributes = attributes.filter(attribute => {
-    const matchesSearch = 
-      attribute.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      attribute.description.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    if (filterType === 'all') {
-      return matchesSearch;
-    } else if (filterType === 'combat') {
-      return matchesSearch && (
-        attribute.name.toLowerCase().includes('combat') ||
-        attribute.name.toLowerCase().includes('attack') ||
-        attribute.name.toLowerCase().includes('defense') ||
-        attribute.name.toLowerCase().includes('weapon') ||
-        attribute.name.toLowerCase().includes('armour')
-      );
-    } else if (filterType === 'social') {
-      return matchesSearch && (
-        attribute.name.toLowerCase().includes('social') ||
-        attribute.name.toLowerCase().includes('charisma') ||
-        attribute.name.toLowerCase().includes('influence')
-      );
-    } else if (filterType === 'powers') {
-      return matchesSearch && (
-        attribute.name.toLowerCase().includes('power') ||
-        attribute.name.toLowerCase().includes('energy') ||
-        attribute.name.toLowerCase().includes('magic')
-      );
-    }
-    
-    return matchesSearch;
+    const name = attribute.name.toLowerCase();
+    const description = attribute.description.toLowerCase();
+    const search = searchTerm.toLowerCase();
+    const matchesSearch = name.includes(search) || description.includes(search);
+
+    if (filterType === 'all') return matchesSearch;
+    return matchesSearch && attribute.category.toLowerCase() === filterType;
   });
 
-  // Calculate the cost of the selected attribute at the current level
   const calculateAttributeCost = () => {
-    if (!selectedAttribute || selectedAttribute.cost_per_level === null || selectedAttribute.cost_per_level === undefined) return 0;
-    
-    return selectedAttribute.cost_per_level * attributeLevel;
+    if (!selectedAttribute) return 0;
+    return (selectedAttribute.cost_per_level || 0) * attributeLevel;
   };
 
-  // Render custom inputs for the selected attribute if needed
   const renderCustomInputs = () => {
-    if (!selectedAttribute || !selectedAttribute.custom_inputs) return null;
-    
+    if (!selectedAttribute?.custom_inputs) return null;
     return (
-      <div style={styles.customInputs}>
-        <h4>Additional Information</h4>
-        {selectedAttribute.custom_inputs.map((input: {
-          label: string;
-          key: string;
-          type: string;
-          placeholder?: string;
-          min?: number;
-          max?: number;
-          options?: Array<{
-            label: string;
-            value: string;
-          }>;
-        }, index: number) => (
-          <div key={index} style={styles.customInputField}>
-            <label>{input.label}</label>
-            {input.type === 'text' && (
-              <input
-                type="text"
-                value={customInputs[input.key] || ''}
-                onChange={(e) => handleCustomInputChange(input.key, e.target.value)}
-                placeholder={input.placeholder}
-              />
-            )}
-            {input.type === 'number' && (
-              <input
-                type="number"
-                value={customInputs[input.key] || 0}
-                onChange={(e) => handleCustomInputChange(input.key, parseInt(e.target.value))}
-                min={input.min}
-                max={input.max}
-              />
-            )}
-            {input.type === 'select' && (
-              <select
-                value={customInputs[input.key] || ''}
-                onChange={(e) => handleCustomInputChange(input.key, e.target.value)}
-              >
-                <option value="">Select...</option>
-                {input.options?.map((option: { label: string; value: string }, optIndex: number) => (
-                  <option key={optIndex} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            )}
+      <div style={styles.customInputsContainer}>
+        {selectedAttribute.custom_inputs.map(input => (
+          <div key={input.key}>
+            <label style={styles.inputLabel}>{input.label}</label>
+            <input
+              type={input.type}
+              value={customInputs[input.key] || ''}
+              onChange={e => handleCustomInputChange(input.key, e.target.value)}
+              style={styles.levelInput}
+            />
           </div>
         ))}
       </div>
     );
   };
 
-  // Handle responsive layout with useState and useEffect
-  const [isDesktop, setIsDesktop] = useState(window.innerWidth > 768);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth > 768);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   return (
     <div style={styles.attributesStep}>
-      <h2 className="text-2xl font-bold mb-4">Character Attributes</h2>
-      
-      <div style={styles.attributesInfo}>
-        <p>
-          Attributes are special abilities, powers, and positive traits that define what your character can do.
-          Each attribute costs Character Points based on its level.
-        </p>
-        <p style={styles.cpSummary}>
-          Available CP: <strong>{character.availableCP}</strong> / 
-          Total CP: <strong>{character.totalCP}</strong>
-        </p>
-      </div>
-      
-      <div style={{...styles.attributesContainer, gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr'}}>
-        <div>
+      <h2 style={styles.header}>Character Attributes</h2>
+      <p style={styles.description}>
+        Attributes are special abilities, powers, and positive traits that define what your character can do. Each attribute costs Character Points based on its level.
+      </p>
+
+      <div style={styles.mainContent}>
+        <div style={styles.leftPanel}>
           <div style={styles.searchFilterContainer}>
-            <div style={styles.searchBox}>
-              <input
-                type="text"
-                placeholder="Search attributes..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                style={styles.searchInput}
-              />
-            </div>
-            
-            <div>
-              <select
-                value={filterType}
-                onChange={handleFilterChange}
-                style={styles.filterSelect}
-              >
-                <option value="all">All Attributes</option>
-                <option value="combat">Combat</option>
-                <option value="social">Social</option>
-                <option value="powers">Powers</option>
-              </select>
-            </div>
+            <input
+              type="text"
+              placeholder="Search attributes..."
+              value={searchTerm}
+              onChange={handleSearchChange}
+              style={styles.searchInput}
+            />
+            <select value={filterType} onChange={handleFilterChange} style={styles.filterSelect}>
+              <option value="all">All Attributes</option>
+              <option value="combat">Combat</option>
+              <option value="social">Social</option>
+              <option value="powers">Powers</option>
+            </select>
           </div>
-          
           <div style={styles.attributesList}>
-            {filteredAttributes.map(attribute => (
-              <div 
-                key={attribute.key}
-                style={{
-                  ...styles.attributeItem,
-                  ...(selectedAttribute?.key === attribute.key ? styles.attributeItemSelected : {})
-                }}
-                onClick={() => handleAttributeSelect(attribute)}
+            {filteredAttributes.map(attr => (
+              <div
+                key={attr.id}
+                style={selectedAttribute?.id === attr.id ? { ...styles.attributeItem, ...styles.attributeItemSelected } : styles.attributeItem}
+                onClick={() => handleAttributeSelect(attr)}
               >
-                <div style={styles.attributeHeader}>
-                  <h3 style={styles.attributeName}>{attribute.name}</h3>
-                  <div style={styles.attributeCost}>{attribute.cost_per_level} CP/level</div>
+                <div style={styles.attributeItemHeader}>
+                  <span style={styles.attributeName}>{attr.name}</span>
+                  <span style={styles.attributeCost}>{attr.cost_per_level} CP/Lvl</span>
                 </div>
-                <div style={styles.attributeDescription}>{attribute.description.substring(0, 100)}...</div>
+                <p style={styles.attributeItemDescription}>{attr.description}</p>
               </div>
             ))}
           </div>
         </div>
-        
-        <div style={styles.attributeDetailsContainer}>
+
+        <div style={styles.rightPanel}>
           {selectedAttribute ? (
-            <div>
-              <h3 style={styles.attributeTitle}>{selectedAttribute.name}</h3>
-              <div style={styles.attributeCostPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</div>
-              
-              <div style={styles.attributeFullDescription}>
-                {selectedAttribute.description}
-              </div>
-              
-              <div style={styles.attributeLevelSelector}>
-                <label>Level:</label>
+            <div style={styles.attributeDetails}>
+              <h3 style={styles.detailHeader}>{selectedAttribute.name}</h3>
+              <p style={styles.costPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</p>
+              <p style={styles.description}>{selectedAttribute.description}</p>
+
+              <div style={styles.levelSelector}>
+                <label style={styles.inputLabel}>Level:</label>
                 <input
                   type="number"
-                  min="1"
-                  max="10"
                   value={attributeLevel}
                   onChange={handleLevelChange}
+                  min="1"
+                  style={styles.levelInput}
                 />
-                <div style={styles.attributeTotalCost}>
-                  Total Cost: {calculateAttributeCost()} CP
-                </div>
               </div>
-              
+
               {renderCustomInputs()}
-              
-              <button 
-                style={{
-                  ...styles.addAttributeButton,
-                  ...(character.availableCP < calculateAttributeCost() ? styles.addAttributeButtonDisabled : {})
-                }}
-                onClick={handleAddAttribute}
-                disabled={character.availableCP < calculateAttributeCost()}
+
+              <div style={styles.enhancementButtons}>
+                <button style={styles.enhancementButton}>Enhancements</button>
+                <button style={styles.enhancementButton}>Defects</button>
+              </div>
+
+              <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
+
+              <button
+                onClick={handleAddOrUpdateAttribute}
+                style={styles.actionButton}
+                disabled={!editingAttribute && character.availableCP < calculateAttributeCost()}
               >
                 {editingAttribute ? 'Update Attribute' : 'Add Attribute'}
               </button>
             </div>
           ) : (
-            <div style={styles.noAttributeSelected}>
-              <p>Select an attribute from the list to view details and add it to your character.</p>
+            <div style={styles.placeholder}>
+              <p>Select an attribute from the list to see details.</p>
             </div>
           )}
         </div>
       </div>
-      
-      <div style={styles.selectedAttributes}>
-        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Selected Attributes</h3>
-        
+
+      <div style={styles.selectedAttributesSection}>
+        <h3 style={styles.header}>Selected Attributes</h3>
         {character.attributes.length === 0 ? (
-          <div style={styles.noAttributes}>
-            <p>No attributes selected yet. Choose attributes from the list above.</p>
-          </div>
+          <p style={styles.description}>No attributes selected yet.</p>
         ) : (
-          <div style={styles.selectedAttributesList}>
-            {character.attributes.map((attr, index) => (
-              <div 
-                key={attr.id} 
-                style={{
-                  ...styles.selectedAttributeItem,
-                  ...(editingAttribute?.id === attr.id ? { border: '2px solid #007bff' } : {})
-                }}
-                onClick={() => {
-                  const template = attributes.find(a => a.key === attr.template.id);
-                  if (template) {
-                    handleAttributeSelect(template, attr);
-                  }
-                }}
-              >
-                <div style={styles.selectedAttributeHeader}>
-                  <h4 style={styles.selectedAttributeName}>{attr.template.name}</h4>
-                  <div style={styles.selectedAttributeActions}>
-                    <button 
-                      style={{
-                        ...styles.attributeLevelButton,
-                        ...(attr.level <= 1 ? styles.attributeLevelButtonDisabled : {})
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleUpdateAttribute(attr.id, Math.max(1, attr.level - 1), attr.customInputs);
-                      }}
-                      disabled={attr.level <= 1}
-                    >
-                      -
-                    </button>
-                    <span style={styles.selectedAttributeLevel}>Level {attr.level}</span>
-                    <button 
-                      style={{
-                        ...styles.attributeLevelButton,
-                        ...(character.availableCP < (attr.template.cost_per_level || 0) ? styles.attributeLevelButtonDisabled : {})
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleUpdateAttribute(attr.id, attr.level + 1, attr.customInputs);
-                      }}
-                      disabled={character.availableCP < (attr.template.cost_per_level || 0)}
-                    >
-                      +
-                    </button>
-                    <button 
-                      style={styles.removeAttributeButton}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemoveAttribute(attr.id);
-                      }}
-                    >
-                      ×
-                    </button>
-                  </div>
+          <div style={styles.selectedAttributesGrid}>
+            {character.attributes.map(attr => (
+              <div key={attr.id} style={styles.selectedAttributeCard} onClick={() => handleAttributeSelect(attributes.find(a => a.id === attr.template.id)!, attr)}>
+                <div style={styles.selectedCardHeader}>
+                  <span style={styles.attributeName}>{attr.template.name}</span>
+                  <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
                 </div>
-                <div style={styles.selectedAttributeCost}>
-                  Cost: {attr.cpCost} CP ({attr.template.cost_per_level} × {attr.level})
-                </div>
-                {attr.customInputs && Object.keys(attr.customInputs).length > 0 && (
-                  <div style={styles.selectedAttributeCustom}>
-                    {Object.entries(attr.customInputs).map(([key, value]) => (
-                      <div key={key} style={styles.customValue}>
-                        <span style={styles.customKey}>{key}:</span> {value}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <p style={styles.description}>Level {attr.level} ({attr.cpCost} CP)</p>
+                {attr.customInputs && Object.entries(attr.customInputs).map(([key, value]) => (
+                  <p key={key} style={styles.description}><span style={{textTransform: 'capitalize'}}>{key}:</span> {value}</p>
+                ))}
               </div>
-            ))}  
+            ))}
           </div>
         )}
       </div>

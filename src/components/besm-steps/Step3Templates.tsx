@@ -272,7 +272,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
           </div>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Size:</h4>
-            <p>{selectedSize?.name || 'Medium'}</p>
+            <p style={{ textTransform: 'uppercase' }}>{selectedSize?.name || 'Medium'}</p>
           </div>
         </div>
       </div>
