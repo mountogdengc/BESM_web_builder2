@@ -370,14 +370,6 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
         Step 2: Core Stats
       </h2>
 
-      <div style={styles.statsInfo}>
-        <div style={styles.cpSummary}>
-          <p style={{ margin: 0 }}>Total CP: {character.totalCP}</p>
-          <p style={{ margin: 0, color: availableCP < 0 ? 'var(--besm-red)' : 'white' }}>Available CP: {availableCP} / {character.totalCP}</p>
-          <p style={{ margin: 0 }}>Stat Cost: {statCost} CP</p>
-        </div>
-      </div>
-
       <div style={styles.statsGrid}>
         {(['body', 'mind', 'soul'] as const).map((stat) => {
           const statDescriptions = {
