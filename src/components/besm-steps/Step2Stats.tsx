@@ -35,7 +35,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     },
     statsGrid: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(3, 1fr)',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
       gap: '16px',
       marginBottom: '24px',
       width: '95%',

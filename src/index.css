@@ -624,6 +624,13 @@ border-top: 13px solid var(--besm-card-bg);
         font-size: 1.25rem;
     }
     
+    /* Step2Stats specific mobile styles */
+    .statsGrid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+        width: 100% !important;
+    }
+    
     /* Navigation Buttons Mobile */
     .nav-buttons {
         flex-direction: column;
@@ -690,6 +697,12 @@ border-top: 13px solid var(--besm-card-bg);
     
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Step2Stats extra small screens */
+    .statsGrid {
+        grid-template-columns: 1fr !important;
+        gap: 8px;
     }
     
     .header h1 {
