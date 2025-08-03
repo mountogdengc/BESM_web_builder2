@@ -184,7 +184,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
     },
     templateCardSelected: {
-      borderColor: 'var(--besm-pink)',
+      border: '2px solid var(--besm-pink)',
       backgroundColor: 'var(--besm-light-pink-bg)',
       transform: 'translateY(-2px)',
     },
