@@ -1,0 +1,296 @@
+import React, { useState, useEffect } from 'react';
+import { EnhancementTemplate, AttributeTemplate, AttributeEnhancement } from '../../types/besm-character';
+import { ENHANCEMENTS_LIBRARY } from '../../data/enhancementsLibrary';
+import { v4 as uuidv4 } from 'uuid';
+
+interface EnhancementsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  attribute: AttributeTemplate;
+  currentEnhancements: AttributeEnhancement[];
+  onAddEnhancement: (enhancement: AttributeEnhancement) => void;
+}
+
+export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
+  isOpen,
+  onClose,
+  attribute,
+  currentEnhancements,
+  onAddEnhancement
+}) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedEnhancement, setSelectedEnhancement] = useState<EnhancementTemplate | null>(null);
+  const [notes, setNotes] = useState('');
+
+  // Reset state when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setSearchTerm('');
+      setSelectedEnhancement(null);
+      setNotes('');
+    }
+  }, [isOpen]);
+
+  // Early return if attribute is null
+  if (!attribute) {
+    return null;
+  }
+
+  // Filter enhancements that are compatible with the current attribute
+  const compatibleEnhancements = ENHANCEMENTS_LIBRARY.filter(enhancement => 
+    enhancement.compatible_with.includes(attribute.id)
+  );
+
+  // Filter enhancements based on search term
+  const filteredEnhancements = compatibleEnhancements.filter(enhancement => {
+    const name = enhancement.name.toLowerCase();
+    const description = enhancement.description.toLowerCase();
+    const search = searchTerm.toLowerCase();
+    
+    return name.includes(search) || description.includes(search);
+  });
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleEnhancementSelect = (enhancement: EnhancementTemplate) => {
+    setSelectedEnhancement(enhancement);
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setNotes(e.target.value);
+  };
+
+  const handleAddEnhancement = () => {
+    if (selectedEnhancement) {
+      const newEnhancement: AttributeEnhancement = {
+        id: uuidv4(),
+        template: selectedEnhancement,
+        notes: notes
+      };
+      
+      onAddEnhancement(newEnhancement);
+      setSelectedEnhancement(null);
+      setNotes('');
+    }
+  };
+
+  // Check if enhancement is already added to the attribute
+  const isEnhancementAdded = (enhancementKey: string) => {
+    return currentEnhancements.some(e => e.template.key === enhancementKey);
+  };
+
+  // Modal styles
+  const styles = {
+    modalOverlay: {
+      position: 'fixed' as 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      display: isOpen ? 'flex' : 'none',
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 1000,
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      width: '90%',
+      maxWidth: '800px',
+      maxHeight: '90vh',
+      overflow: 'auto',
+      padding: '24px',
+      position: 'relative' as 'relative',
+      fontFamily: 'var(--font-main)',
+      color: 'var(--besm-dark-text)',
+      border: '3px solid var(--besm-purple)',
+    },
+    header: {
+      fontFamily: 'var(--font-header)',
+      color: 'var(--besm-purple)',
+      textTransform: 'uppercase' as 'uppercase',
+      letterSpacing: '1px',
+      textAlign: 'center' as 'center',
+      marginBottom: '16px',
+    },
+    closeButton: {
+      position: 'absolute' as 'absolute',
+      top: '12px',
+      right: '12px',
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: 'var(--besm-purple)',
+    },
+    searchInput: {
+      width: '100%',
+      padding: '12px',
+      border: '2px solid var(--besm-purple)',
+      borderRadius: '8px',
+      fontSize: '1rem',
+      marginBottom: '16px',
+    },
+    enhancementsList: {
+      maxHeight: '300px',
+      overflowY: 'auto' as 'auto',
+      border: '2px solid var(--besm-purple)',
+      borderRadius: '8px',
+      marginBottom: '16px',
+    },
+    enhancementItem: {
+      padding: '12px',
+      borderBottom: '1px solid var(--besm-light-gray)',
+      cursor: 'pointer',
+      transition: 'background-color 0.2s',
+    },
+    enhancementItemSelected: {
+      backgroundColor: 'var(--besm-light-pink-bg)',
+      borderLeft: '4px solid var(--besm-pink)',
+    },
+    enhancementItemDisabled: {
+      opacity: 0.5,
+      backgroundColor: '#f0f0f0',
+      cursor: 'not-allowed',
+    },
+    enhancementItemHeader: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '4px',
+    },
+    enhancementName: {
+      fontWeight: 'bold',
+      fontSize: '1.1rem',
+    },
+    enhancementCost: {
+      fontWeight: 'bold',
+      color: 'var(--besm-purple)',
+    },
+    enhancementDescription: {
+      fontSize: '0.9rem',
+      marginTop: '4px',
+    },
+    detailsSection: {
+      marginTop: '16px',
+      padding: '16px',
+      backgroundColor: 'var(--besm-light-bg)',
+      borderRadius: '8px',
+      border: '2px solid var(--besm-purple)',
+    },
+    notesTextarea: {
+      width: '100%',
+      padding: '12px',
+      border: '2px solid var(--besm-purple)',
+      borderRadius: '8px',
+      fontSize: '1rem',
+      minHeight: '100px',
+      marginTop: '8px',
+      fontFamily: 'var(--font-main)',
+    },
+    actionButton: {
+      padding: '10px 20px',
+      fontSize: '1rem',
+      fontWeight: 'bold',
+      color: '#000',
+      backgroundColor: 'var(--besm-yellow)',
+      border: '2px solid black',
+      borderRadius: '5px',
+      cursor: 'pointer',
+      textTransform: 'uppercase' as 'uppercase',
+      letterSpacing: '1px',
+      marginTop: '16px',
+      width: '100%',
+    },
+    disabledButton: {
+      opacity: 0.5,
+      cursor: 'not-allowed',
+    },
+    noEnhancements: {
+      textAlign: 'center' as 'center',
+      padding: '24px',
+      color: 'var(--besm-dark-text)',
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div style={styles.modalOverlay}>
+      <div style={styles.modalContent}>
+        <button style={styles.closeButton} onClick={onClose}>×</button>
+        <h2 style={styles.header}>Enhancements for {attribute.name}</h2>
+        
+        <input
+          type="text"
+          placeholder="Search enhancements..."
+          value={searchTerm}
+          onChange={handleSearchChange}
+          style={styles.searchInput}
+        />
+        
+        {filteredEnhancements.length > 0 ? (
+          <div style={styles.enhancementsList}>
+            {filteredEnhancements.map(enhancement => {
+              const isAdded = isEnhancementAdded(enhancement.key);
+              const isSelected = selectedEnhancement?.key === enhancement.key;
+              
+              let itemStyle = { ...styles.enhancementItem };
+              if (isSelected) itemStyle = { ...itemStyle, ...styles.enhancementItemSelected };
+              if (isAdded) itemStyle = { ...itemStyle, ...styles.enhancementItemDisabled };
+              
+              return (
+                <div
+                  key={enhancement.key}
+                  style={itemStyle}
+                  onClick={() => !isAdded && handleEnhancementSelect(enhancement)}
+                >
+                  <div style={styles.enhancementItemHeader}>
+                    <span style={styles.enhancementName}>{enhancement.name}</span>
+                    <span style={styles.enhancementCost}>Picks: {enhancement.picks}</span>
+                  </div>
+                  <p style={styles.enhancementDescription}>{enhancement.description}</p>
+                  {isAdded && <p style={{color: 'var(--besm-pink)', fontWeight: 'bold', marginTop: '8px'}}>Already Added</p>}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={styles.noEnhancements}>
+            <p>No compatible enhancements found for this attribute.</p>
+          </div>
+        )}
+        
+        {selectedEnhancement && (
+          <div style={styles.detailsSection}>
+            <h3>{selectedEnhancement.name}</h3>
+            <p><strong>Picks:</strong> {selectedEnhancement.picks}</p>
+            <p>{selectedEnhancement.description}</p>
+            
+            <label style={{display: 'block', marginTop: '16px', fontWeight: 'bold'}}>
+              Notes:
+              <textarea
+                value={notes}
+                onChange={handleNotesChange}
+                placeholder="Add any notes about this enhancement..."
+                style={styles.notesTextarea}
+              />
+            </label>
+            
+            <button
+              style={styles.actionButton}
+              onClick={handleAddEnhancement}
+            >
+              Add Enhancement
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EnhancementsModal;

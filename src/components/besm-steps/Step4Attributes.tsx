@@ -1,6 +1,7 @@
 import React, { useState, useEffect, CSSProperties } from 'react';
-import { BesmCharacter, CharacterAttribute } from '../../types/besm-character';
+import { BesmCharacter, CharacterAttribute, AttributeEnhancement } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
+import EnhancementsModal from '../modals/EnhancementsModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -20,8 +21,8 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 
 interface Step4AttributesProps {
   character: BesmCharacter;
-  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>) => void;
-  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any> }) => void;
+  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[]) => void;
+  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[] }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -265,6 +266,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
+  
+  // Enhancement modal state
+  const [isEnhancementModalOpen, setIsEnhancementModalOpen] = useState(false);
+  const [currentEnhancements, setCurrentEnhancements] = useState<AttributeEnhancement[]>([]);
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
@@ -304,18 +309,40 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     if (selectedAttribute) {
       const payload = {
         level: attributeLevel,
-        customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined
+        customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined,
+        enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined
       };
       if (editingAttribute) {
         onAttributeUpdate(editingAttribute.id, payload);
       } else {
-        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs);
+        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements);
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
       setAttributeLevel(1);
       setCustomInputs({});
+      setCurrentEnhancements([]);
     }
+  };
+  
+  // Enhancement handlers
+  const handleOpenEnhancementModal = () => {
+    if (selectedAttribute) {
+      setIsEnhancementModalOpen(true);
+    }
+  };
+  
+  const handleCloseEnhancementModal = () => {
+    setIsEnhancementModalOpen(false);
+  };
+  
+  const handleAddEnhancement = (enhancement: AttributeEnhancement) => {
+    setCurrentEnhancements(prev => [...prev, enhancement]);
+    setIsEnhancementModalOpen(false);
+  };
+  
+  const handleRemoveEnhancement = (enhancementId: string) => {
+    setCurrentEnhancements(prev => prev.filter(enhancement => enhancement.id !== enhancementId));
   };
 
   const handleRemoveAttribute = (attributeId: string) => {
@@ -362,12 +389,32 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     );
   };
 
+  // Initialize enhancements from editing attribute if available
+  useEffect(() => {
+    if (editingAttribute) {
+      setCurrentEnhancements(editingAttribute.enhancements || []);
+    } else {
+      setCurrentEnhancements([]);
+    }
+  }, [editingAttribute]);
+
   return (
     <div style={styles.attributesStep}>
       <h2 style={styles.header}>Character Attributes</h2>
       <p style={styles.description}>
         Attributes are special abilities, powers, and positive traits that define what your character can do. Each attribute costs Character Points based on its level.
       </p>
+      
+      {/* Enhancements Modal */}
+      {selectedAttribute && (
+        <EnhancementsModal
+          isOpen={isEnhancementModalOpen}
+          onClose={handleCloseEnhancementModal}
+          attribute={selectedAttribute}
+          currentEnhancements={currentEnhancements}
+          onAddEnhancement={handleAddEnhancement}
+        />
+      )}
 
       <div style={styles.mainContent}>
         <div style={styles.leftPanel}>
@@ -424,9 +471,48 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               {renderCustomInputs()}
 
               <div style={styles.enhancementButtons}>
-                <button style={styles.enhancementButton}>Enhancements</button>
+                <button 
+                  style={styles.enhancementButton}
+                  onClick={handleOpenEnhancementModal}
+                >
+                  Enhancements {currentEnhancements.length > 0 && `(${currentEnhancements.length})`}
+                </button>
                 <button style={styles.enhancementButton}>Defects</button>
               </div>
+
+              {/* Display current enhancements */}
+              {currentEnhancements.length > 0 && (
+                <div style={{marginTop: '16px', padding: '12px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '8px'}}>
+                  <h4 style={{fontWeight: 'bold', marginBottom: '8px'}}>Selected Enhancements:</h4>
+                  <ul style={{listStyle: 'none', padding: '0'}}>
+                    {currentEnhancements.map(enhancement => (
+                      <li key={enhancement.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
+                        <div style={{display: 'flex', justifyContent: 'space-between'}}>
+                          <span style={{fontWeight: 'bold'}}>{enhancement.template.name}</span>
+                          <div>
+                            <span style={{marginRight: '10px'}}>Picks: {enhancement.template.picks}</span>
+                            <button 
+                              onClick={() => handleRemoveEnhancement(enhancement.id)}
+                              style={{
+                                backgroundColor: 'var(--besm-red)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '4px',
+                                padding: '2px 6px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem'
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                        {enhancement.notes && <p style={{fontSize: '0.9rem', marginTop: '4px'}}>{enhancement.notes}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
 

@@ -39,6 +39,8 @@ export interface CharacterAttribute extends Omit<BaseCharacterAttribute, 'templa
   source: TemplateSource;
   isCustom: boolean;
   customInputs: Record<string, any>;
+  enhancements: any[];
+  defects: any[];
 }
 
 // Extended character skill interface
@@ -136,7 +138,7 @@ interface CharacterWithMethods {
   updateCharacter: (updates: Partial<ExtendedBesmCharacter>) => void;
   
   // Attribute methods
-  addAttribute: (template: AttributeTemplate, level?: number, notes?: string) => void;
+  addAttribute: (template: AttributeTemplate, level?: number, customInputs?: Record<string, any>, enhancements?: any[]) => void;
   updateAttribute: (id: string, updates: Partial<CharacterAttribute>) => void;
   removeAttribute: (id: string) => void;
   clearTemplates: () => void;
@@ -269,16 +271,18 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     }));
   }, []);
 
-  const addAttribute = useCallback((template: AttributeTemplate, level = 1, notes = '') => {
+  const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: any[] = []) => {
     const newAttribute: CharacterAttribute = {
       id: uuidv4(),
       template,
       level,
       cpCost: (template as any).baseCost * level || level * 2,
-      notes,
+      notes: '',
       source: 'custom',
       isCustom: true,
-      customInputs: {},
+      customInputs: customInputs || {},
+      enhancements: enhancements || [],
+      defects: [],
     };
 
     setCharacter(prev => ({
@@ -295,7 +299,9 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
       const attributes = [...prev.attributes];
       attributes[attributeIndex] = {
         ...attributes[attributeIndex],
-        ...updates
+        ...updates,
+        // Ensure enhancements is always an array
+        enhancements: updates.enhancements || attributes[attributeIndex].enhancements || []
       };
       
       return {
@@ -453,6 +459,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     setCurrentStep(0);
   }, []);
 
+  // Create the return object with explicit typing to satisfy TypeScript
   return {
     character,
     nextStep,
@@ -460,7 +467,9 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     goToStep,
     resetCharacter,
     updateCharacter,
-    addAttribute,
+    addAttribute: (template, level = 1, customInputs = {}, enhancements = []) => {
+      addAttribute(template, level, customInputs, enhancements);
+    },
     updateAttribute,
     removeAttribute,
     clearTemplates,
