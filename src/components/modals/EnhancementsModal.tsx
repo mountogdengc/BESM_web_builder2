@@ -27,13 +27,23 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   const [selectedEnhancement, setSelectedEnhancement] = useState<EnhancementTemplate | null>(null);
   const [notes, setNotes] = useState('');
 
-  // Reset state when modal opens
+  // Reset state when modal opens and manage body class for pointer events
   useEffect(() => {
     if (isOpen) {
       setSearchTerm('');
       setSelectedEnhancement(null);
       setNotes('');
+      // Add modal-open class to body to disable underlying interactions
+      document.body.classList.add('modal-open');
+    } else {
+      // Remove modal-open class when modal closes
+      document.body.classList.remove('modal-open');
     }
+    
+    // Cleanup function to remove class if component unmounts while modal is open
+    return () => {
+      document.body.classList.remove('modal-open');
+    };
   }, [isOpen]);
 
   // Filter enhancements that are compatible with the current attribute
@@ -93,7 +103,8 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       display: isOpen ? 'flex' : 'none',
       justifyContent: 'center',
       alignItems: 'center',
-      zIndex: 1000,
+      zIndex: 999999,
+      pointerEvents: 'auto' as 'auto',
     },
     modalContent: {
       backgroundColor: 'white',
@@ -219,8 +230,12 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div style={styles.modalOverlay}>
-      <div style={styles.modalContent}>
+    <div 
+      style={styles.modalOverlay} 
+      className="modal-overlay-high-priority"
+      onClick={onClose}
+    >
+      <div style={styles.modalContent} onClick={(e) => e.stopPropagation()}>
         <button style={styles.closeButton} onClick={onClose}>×</button>
         <h2 style={styles.header}>Enhancements for {attribute.name}</h2>
         

@@ -55,6 +55,54 @@ body::before {
     padding: 1rem;
 }
 
+/* Modal Overlay - Highest Priority */
+.modal-overlay-high-priority {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: rgba(0, 0, 0, 0.7) !important;
+    pointer-events: auto !important;
+}
+
+/* Ensure modal content is interactive */
+.modal-overlay-high-priority > * {
+    pointer-events: auto !important;
+}
+
+/* Disable pointer events on body content when modal is open */
+body.modal-open {
+    overflow: hidden;
+}
+
+body.modal-open > *:not(.modal-overlay-high-priority) {
+    pointer-events: none !important;
+}
+
+body.modal-open .modal-overlay-high-priority {
+    pointer-events: auto !important;
+}
+
+body.modal-open .modal-overlay-high-priority * {
+    pointer-events: auto !important;
+}
+
+/* Dim and disable step navigation when modal is open */
+body.modal-open .step-navigation {
+    position: static; /* Remove sticky behavior to fix stacking context */
+    opacity: 0.3;
+    pointer-events: none !important;
+}
+
+body.modal-open .step-navigation * {
+    pointer-events: none !important;
+}
+
 /* Header Styles */
 .header {
     text-align: center;

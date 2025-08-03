@@ -32,7 +32,17 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
       setSearchTerm('');
       setSelectedLimiter(null);
       setNotes('');
+      // Add modal-open class to body to disable underlying interactions
+      document.body.classList.add('modal-open');
+    } else {
+      // Remove modal-open class when modal closes
+      document.body.classList.remove('modal-open');
     }
+    
+    // Cleanup function to remove class if component unmounts while modal is open
+    return () => {
+      document.body.classList.remove('modal-open');
+    };
   }, [isOpen]);
 
   // Filter limiters that are compatible with the current attribute
@@ -98,7 +108,8 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1000,
+    zIndex: 999999,
+    pointerEvents: 'auto',
   };
 
   const contentStyles: React.CSSProperties = {

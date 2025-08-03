@@ -344,8 +344,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
   
   const handleAddEnhancement = (enhancement: AttributeEnhancement) => {
-    setCurrentEnhancements(prev => [...prev, enhancement]);
-    setIsEnhancementModalOpen(false);
+    // Validate that adding this enhancement won't violate effective level constraints
+    if (canAddEnhancement(enhancement.template)) {
+      setCurrentEnhancements(prev => [...prev, enhancement]);
+      setIsEnhancementModalOpen(false);
+    } else {
+      // Could add an alert or toast notification here
+      console.warn('Cannot add enhancement: would violate effective level constraints');
+    }
   };
   
   const handleRemoveEnhancement = (enhancementId: string) => {
@@ -394,7 +400,62 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   const calculateAttributeCost = () => {
     if (!selectedAttribute) return 0;
+    
+    // According to BESM rules: Enhancements and Limiters do NOT change cost
+    // Cost is always based on the actual attribute level
     return (selectedAttribute.cost_per_level || 0) * attributeLevel;
+  };
+  
+  const calculateEffectiveLevel = () => {
+    if (!selectedAttribute) return 0;
+    
+    // Calculate enhancement picks (decreases effective level)
+    const enhancementPicks = currentEnhancements.reduce((total, enhancement) => {
+      return total + (enhancement.template.picks || 0);
+    }, 0);
+    
+    // Calculate limiter picks (increases effective level)
+    const limiterPicks = currentLimiters.reduce((total, limiter) => {
+      return total + (limiter.template.picks || 0);
+    }, 0);
+    
+    // Calculate raw effective level
+    const rawEffectiveLevel = attributeLevel - enhancementPicks + limiterPicks;
+    
+    // Apply BESM rules for minimum effective level
+    const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
+    
+    if (isWeaponAttribute) {
+      // Weapon attributes can have effective level 0 or -1, but not below -1
+      return Math.max(-1, rawEffectiveLevel);
+    } else {
+      // All other attributes must have minimum effective level of 1
+      return Math.max(1, rawEffectiveLevel);
+    }
+  };
+  
+  const canAddEnhancement = (enhancement: any) => {
+    if (!selectedAttribute) return false;
+    
+    // Calculate what the effective level would be with this enhancement
+    const enhancementPicks = currentEnhancements.reduce((total, enh) => {
+      return total + (enh.template.picks || 0);
+    }, 0) + (enhancement.picks || 0);
+    
+    const limiterPicks = currentLimiters.reduce((total, limiter) => {
+      return total + (limiter.template.picks || 0);
+    }, 0);
+    
+    const wouldBeEffectiveLevel = attributeLevel - enhancementPicks + limiterPicks;
+    const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
+    
+    if (isWeaponAttribute) {
+      // Weapon attributes can go to -1 but not below
+      return wouldBeEffectiveLevel >= -1;
+    } else {
+      // Other attributes cannot go below effective level 1
+      return wouldBeEffectiveLevel >= 1;
+    }
   };
 
   const renderCustomInputs = () => {
@@ -589,7 +650,45 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
-              <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
+              <div style={{marginBottom: '16px'}}>
+                <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
+                {(currentEnhancements.length > 0 || currentLimiters.length > 0) && (
+                  <p style={{...styles.totalCost, fontSize: '0.9rem', color: 'var(--besm-dark-text)'}}>
+                    Level: {attributeLevel} ({calculateEffectiveLevel()}) - Effective Level: {calculateEffectiveLevel()}
+                  </p>
+                )}
+                {/* Validation warnings for effective level limits */}
+                {(() => {
+                  const effectiveLevel = calculateEffectiveLevel();
+                  const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
+                  
+                  if (!isWeaponAttribute && effectiveLevel === 1 && currentEnhancements.length > 0) {
+                    return (
+                      <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
+                        ⚠️ Warning: Cannot add more enhancements - effective level cannot drop below 1
+                      </p>
+                    );
+                  }
+                  
+                  if (isWeaponAttribute && effectiveLevel === -1) {
+                    return (
+                      <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
+                        ⚠️ Warning: Cannot add more enhancements - weapon effective level cannot drop below -1
+                      </p>
+                    );
+                  }
+                  
+                  if (isWeaponAttribute && effectiveLevel <= 0) {
+                    return (
+                      <p style={{fontSize: '0.8rem', color: 'var(--besm-orange)', marginTop: '4px'}}>
+                        ℹ️ Note: Level {effectiveLevel} weapons have special damage rules (see BESM rulebook)
+                      </p>
+                    );
+                  }
+                  
+                  return null;
+                })()}
+              </div>
 
               <button
                 onClick={handleAddOrUpdateAttribute}

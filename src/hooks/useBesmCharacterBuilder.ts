@@ -165,6 +165,9 @@ interface CharacterWithMethods {
   applyClassTemplate: (template: ClassTemplate) => void;
   removeClassTemplate: () => void;
   
+  // Calculation methods
+  calculateEffectiveLevel: (level: number, enhancements?: any[], limiters?: any[], attributeName?: string) => number;
+  
   // Current step
   currentStep: number;
 }
@@ -272,12 +275,51 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     }));
   }, []);
 
+  // Helper function to calculate attribute cost
+  // According to BESM rules: Enhancements and Limiters do NOT change cost
+  const calculateAttributeCost = useCallback((template: AttributeTemplate, level: number, _enhancements: any[] = [], _limiters: any[] = []) => {
+    // Use cost_per_level from template, fallback to baseCost or default
+    const costPerLevel = (template as any).cost_per_level || (template as any).baseCost || 2;
+    
+    // Cost is always based on the actual attribute level
+    return costPerLevel * level;
+  }, []);
+
+  // Helper function to calculate effective level with enhancements and limiters
+  const calculateEffectiveLevel = useCallback((level: number, enhancements: any[] = [], limiters: any[] = [], attributeName?: string) => {
+    // Calculate enhancement picks (decreases effective level)
+    const enhancementPicks = enhancements.reduce((total, enhancement) => {
+      return total + (enhancement.template?.picks || 0);
+    }, 0);
+    
+    // Calculate limiter picks (increases effective level)
+    const limiterPicks = limiters.reduce((total, limiter) => {
+      return total + (limiter.template?.picks || 0);
+    }, 0);
+    
+    // Calculate raw effective level
+    const rawEffectiveLevel = level - enhancementPicks + limiterPicks;
+    
+    // Apply BESM rules for minimum effective level
+    const isWeaponAttribute = attributeName?.toLowerCase().includes('weapon') || false;
+    
+    if (isWeaponAttribute) {
+      // Weapon attributes can have effective level 0 or -1, but not below -1
+      return Math.max(-1, rawEffectiveLevel);
+    } else {
+      // All other attributes must have minimum effective level of 1
+      return Math.max(1, rawEffectiveLevel);
+    }
+  }, []);
+
   const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: any[] = [], limiters: any[] = []) => {
+    const cpCost = calculateAttributeCost(template, level, enhancements, limiters);
+    
     const newAttribute: CharacterAttribute = {
       id: uuidv4(),
       template,
       level,
-      cpCost: (template as any).baseCost * level || level * 2,
+      cpCost,
       notes: '',
       source: 'custom',
       isCustom: true,
@@ -291,20 +333,30 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
       ...prev,
       attributes: [...prev.attributes, newAttribute],
     }));
-  }, []);
+  }, [calculateAttributeCost]);
 
   const updateAttribute = useCallback((id: string, updates: Partial<CharacterAttribute>) => {
     setCharacter(prev => {
       const attributeIndex = prev.attributes.findIndex(attr => attr.id === id);
       if (attributeIndex === -1) return prev;
       
+      const currentAttribute = prev.attributes[attributeIndex];
+      const updatedEnhancements = updates.enhancements || currentAttribute.enhancements || [];
+      const updatedLimiters = updates.limiters || currentAttribute.limiters || [];
+      const updatedLevel = updates.level !== undefined ? updates.level : currentAttribute.level;
+      
+      // Recalculate cost if level, enhancements, or limiters changed
+      const newCpCost = (updates.level !== undefined || updates.enhancements || updates.limiters) 
+        ? calculateAttributeCost(currentAttribute.template, updatedLevel, updatedEnhancements, updatedLimiters)
+        : currentAttribute.cpCost;
+      
       const attributes = [...prev.attributes];
       attributes[attributeIndex] = {
-        ...attributes[attributeIndex],
+        ...currentAttribute,
         ...updates,
-        // Ensure enhancements and limiters are always arrays
-        enhancements: updates.enhancements || attributes[attributeIndex].enhancements || [],
-        limiters: updates.limiters || attributes[attributeIndex].limiters || []
+        enhancements: updatedEnhancements,
+        limiters: updatedLimiters,
+        cpCost: newCpCost
       };
       
       return {
@@ -312,7 +364,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
         attributes,
       };
     });
-  }, []);
+  }, [calculateAttributeCost]);
 
   const removeAttribute = useCallback((id: string) => {
     setCharacter(prev => ({
@@ -489,6 +541,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     removeDefect,
     applyClassTemplate,
     removeClassTemplate,
+    calculateEffectiveLevel,
     currentStep: character.currentStep,
   };
 };
