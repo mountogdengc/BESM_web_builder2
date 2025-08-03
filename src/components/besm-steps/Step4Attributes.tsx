@@ -121,8 +121,7 @@ const styles: Record<string, CSSProperties> = {
     border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
     backgroundColor: 'var(--besm-light-bg)',
-    height: '450px',
-    overflowY: 'auto',
+    minHeight: '450px',
   },
   detailHeader: {
     fontFamily: 'var(--font-header)',
@@ -344,14 +343,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
   
   const handleAddEnhancement = (enhancement: AttributeEnhancement) => {
-    // Validate that adding this enhancement won't violate effective level constraints
-    if (canAddEnhancement(enhancement.template)) {
-      setCurrentEnhancements(prev => [...prev, enhancement]);
-      setIsEnhancementModalOpen(false);
-    } else {
-      // Could add an alert or toast notification here
-      console.warn('Cannot add enhancement: would violate effective level constraints');
-    }
+    setCurrentEnhancements(prev => [...prev, enhancement]);
+    setIsEnhancementModalOpen(false);
   };
   
   const handleRemoveEnhancement = (enhancementId: string) => {
@@ -388,15 +381,17 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
 
-  const filteredAttributes = attributes.filter(attribute => {
-    const name = attribute.name.toLowerCase();
-    const description = attribute.description.toLowerCase();
-    const search = searchTerm.toLowerCase();
-    const matchesSearch = name.includes(search) || description.includes(search);
+  const filteredAttributes = attributes
+    .filter(attribute => {
+      const name = attribute.name.toLowerCase();
+      const description = attribute.description.toLowerCase();
+      const search = searchTerm.toLowerCase();
+      const matchesSearch = name.includes(search) || description.includes(search);
 
-    if (filterType === 'all') return matchesSearch;
-    return matchesSearch && attribute.category.toLowerCase() === filterType;
-  });
+      if (filterType === 'all') return matchesSearch;
+      return matchesSearch && attribute.category.toLowerCase() === filterType;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const calculateAttributeCost = () => {
     if (!selectedAttribute) return 0;
@@ -434,30 +429,6 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
   
-  const canAddEnhancement = (enhancement: any) => {
-    if (!selectedAttribute) return false;
-    
-    // Calculate what the effective level would be with this enhancement
-    const enhancementPicks = currentEnhancements.reduce((total, enh) => {
-      return total + (enh.template.picks || 0);
-    }, 0) + (enhancement.picks || 0);
-    
-    const limiterPicks = currentLimiters.reduce((total, limiter) => {
-      return total + (limiter.template.picks || 0);
-    }, 0);
-    
-    const wouldBeEffectiveLevel = attributeLevel - enhancementPicks + limiterPicks;
-    const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
-    
-    if (isWeaponAttribute) {
-      // Weapon attributes can go to -1 but not below
-      return wouldBeEffectiveLevel >= -1;
-    } else {
-      // Other attributes cannot go below effective level 1
-      return wouldBeEffectiveLevel >= 1;
-    }
-  };
-
   const renderCustomInputs = () => {
     if (!selectedAttribute?.custom_inputs) return null;
     return (

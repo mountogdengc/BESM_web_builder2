@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useToast } from '../contexts/ToastContext';
 import { v4 as uuidv4 } from 'uuid';
 import { 
   AttributeTemplate, 
@@ -213,6 +214,7 @@ const createEmptyCharacter = (): ExtendedBesmCharacter => {
 };
 
 export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCharacter> = {}): CharacterWithMethods => {
+  const { addToast } = useToast();
   const [character, setCharacter] = useState<ExtendedBesmCharacter>(() => {
     const emptyChar = createEmptyCharacter();
     const initialStats = initialCharacter?.stats || {};
@@ -344,6 +346,19 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
       const updatedEnhancements = updates.enhancements || currentAttribute.enhancements || [];
       const updatedLimiters = updates.limiters || currentAttribute.limiters || [];
       const updatedLevel = updates.level !== undefined ? updates.level : currentAttribute.level;
+
+      // Validate effective level before applying changes
+      const prospectiveEffectiveLevel = calculateEffectiveLevel(updatedLevel, updatedEnhancements, updatedLimiters, currentAttribute.template.name);
+      const isWeapon = currentAttribute.template.name.toLowerCase().includes('weapon');
+      
+      if (!isWeapon && prospectiveEffectiveLevel < 1) {
+        addToast('Enhancement would reduce Effective Level below 1.', 'error');
+        return prev; // Reject update
+      } else if (isWeapon && prospectiveEffectiveLevel < -1) {
+        addToast('Enhancement would reduce Weapon Effective Level below -1.', 'error');
+        return prev; // Reject update
+      }
+
       
       // Recalculate cost if level, enhancements, or limiters changed
       const newCpCost = (updates.level !== undefined || updates.enhancements || updates.limiters) 
@@ -364,7 +379,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
         attributes,
       };
     });
-  }, [calculateAttributeCost]);
+  }, [calculateAttributeCost, addToast, calculateEffectiveLevel]);
 
   const removeAttribute = useCallback((id: string) => {
     setCharacter(prev => ({
