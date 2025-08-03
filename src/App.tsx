@@ -143,8 +143,8 @@ function App() {
     }
   };
 
-  const handleAttributeAdd = (attribute: any, level: number, customInputs?: Record<string, any>, enhancements?: any[]) => {
-    addAttribute(attribute, level, customInputs, enhancements);
+  const handleAttributeAdd = (attribute: any, level: number, customInputs?: Record<string, any>, enhancements?: any[], limiters?: any[]) => {
+    addAttribute(attribute, level, customInputs, enhancements, limiters);
   };
   
   // Export character as JSON file
@@ -160,7 +160,7 @@ function App() {
     linkElement.click();
   };
 
-  const handleAttributeUpdate = (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: any[] }) => {
+  const handleAttributeUpdate = (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: any[]; limiters?: any[] }) => {
     updateAttribute(id, updates);
   };
 

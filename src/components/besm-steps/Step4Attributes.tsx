@@ -2,6 +2,7 @@ import React, { useState, useEffect, CSSProperties } from 'react';
 import { BesmCharacter, CharacterAttribute, AttributeEnhancement } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import EnhancementsModal from '../modals/EnhancementsModal';
+import LimitersModal from '../modals/LimitersModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -21,8 +22,8 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 
 interface Step4AttributesProps {
   character: BesmCharacter;
-  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[]) => void;
-  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[] }) => void;
+  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[]) => void;
+  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[] }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -270,6 +271,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Enhancement modal state
   const [isEnhancementModalOpen, setIsEnhancementModalOpen] = useState(false);
   const [currentEnhancements, setCurrentEnhancements] = useState<AttributeEnhancement[]>([]);
+  
+  // Limiter modal state
+  const [isLimiterModalOpen, setIsLimiterModalOpen] = useState(false);
+  const [currentLimiters, setCurrentLimiters] = useState<any[]>([]);
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
@@ -310,18 +315,20 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       const payload = {
         level: attributeLevel,
         customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined,
-        enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined
+        enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined,
+        limiters: currentLimiters.length > 0 ? currentLimiters : undefined
       };
       if (editingAttribute) {
         onAttributeUpdate(editingAttribute.id, payload);
       } else {
-        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements);
+        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters);
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
       setAttributeLevel(1);
       setCustomInputs({});
       setCurrentEnhancements([]);
+      setCurrentLimiters([]);
     }
   };
   
@@ -343,6 +350,26 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   
   const handleRemoveEnhancement = (enhancementId: string) => {
     setCurrentEnhancements(prev => prev.filter(enhancement => enhancement.id !== enhancementId));
+  };
+  
+  // Limiter handlers
+  const handleOpenLimiterModal = () => {
+    if (selectedAttribute) {
+      setIsLimiterModalOpen(true);
+    }
+  };
+  
+  const handleCloseLimiterModal = () => {
+    setIsLimiterModalOpen(false);
+  };
+  
+  const handleAddLimiter = (limiter: any) => {
+    setCurrentLimiters(prev => [...prev, limiter]);
+    setIsLimiterModalOpen(false);
+  };
+  
+  const handleRemoveLimiter = (limiterId: string) => {
+    setCurrentLimiters(prev => prev.filter(limiter => limiter.id !== limiterId));
   };
 
   const handleRemoveAttribute = (attributeId: string) => {
@@ -389,12 +416,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     );
   };
 
-  // Initialize enhancements from editing attribute if available
+  // Initialize enhancements and limiters from editing attribute if available
   useEffect(() => {
     if (editingAttribute) {
       setCurrentEnhancements(editingAttribute.enhancements || []);
+      setCurrentLimiters(editingAttribute.limiters || []);
     } else {
       setCurrentEnhancements([]);
+      setCurrentLimiters([]);
     }
   }, [editingAttribute]);
 
@@ -406,15 +435,22 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       </p>
       
       {/* Enhancements Modal */}
-      {selectedAttribute && (
-        <EnhancementsModal
-          isOpen={isEnhancementModalOpen}
-          onClose={handleCloseEnhancementModal}
-          attribute={selectedAttribute}
-          currentEnhancements={currentEnhancements}
-          onAddEnhancement={handleAddEnhancement}
-        />
-      )}
+      <EnhancementsModal
+        isOpen={isEnhancementModalOpen}
+        onClose={handleCloseEnhancementModal}
+        attribute={selectedAttribute!}
+        currentEnhancements={currentEnhancements}
+        onAddEnhancement={handleAddEnhancement}
+      />
+      
+      {/* Limiters Modal */}
+      <LimitersModal
+        isOpen={isLimiterModalOpen}
+        onClose={handleCloseLimiterModal}
+        attribute={selectedAttribute!}
+        currentLimiters={currentLimiters}
+        onAddLimiter={handleAddLimiter}
+      />
 
       <div style={styles.mainContent}>
         <div style={styles.leftPanel}>
@@ -477,7 +513,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 >
                   Enhancements {currentEnhancements.length > 0 && `(${currentEnhancements.length})`}
                 </button>
-                <button style={styles.enhancementButton}>Defects</button>
+                <button 
+                  style={styles.enhancementButton}
+                  onClick={handleOpenLimiterModal}
+                >
+                  Limiters {currentLimiters.length > 0 && `(${currentLimiters.length})`}
+                </button>
               </div>
 
               {/* Display current enhancements */}
@@ -508,6 +549,40 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                           </div>
                         </div>
                         {enhancement.notes && <p style={{fontSize: '0.9rem', marginTop: '4px'}}>{enhancement.notes}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Display current limiters */}
+              {currentLimiters.length > 0 && (
+                <div style={{marginTop: '16px', padding: '12px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '8px'}}>
+                  <h4 style={{fontWeight: 'bold', marginBottom: '8px'}}>Selected Limiters:</h4>
+                  <ul style={{listStyle: 'none', padding: '0'}}>
+                    {currentLimiters.map(limiter => (
+                      <li key={limiter.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
+                        <div style={{display: 'flex', justifyContent: 'space-between'}}>
+                          <span style={{fontWeight: 'bold'}}>{limiter.template.name}</span>
+                          <div>
+                            <span style={{marginRight: '10px'}}>Picks: {limiter.template.picks}</span>
+                            <button 
+                              onClick={() => handleRemoveLimiter(limiter.id)}
+                              style={{
+                                backgroundColor: 'var(--besm-red)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '4px',
+                                padding: '2px 6px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem'
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                        {limiter.notes && <p style={{fontSize: '0.9rem', marginTop: '4px'}}>{limiter.notes}</p>}
                       </li>
                     ))}
                   </ul>

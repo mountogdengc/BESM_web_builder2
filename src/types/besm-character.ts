@@ -2,6 +2,7 @@
 export * from '../data/attributesLibrary';
 export * from '../data/defectsLibrary';
 export * from '../data/enhancementsLibrary';
+export * from '../data/limitersLibrary';
 export * from '../data/classTemplatesLibrary';
 export * from '../data/raceTemplatesLibrary';
 export * from '../data/sizeTemplatesLibrary';
@@ -83,6 +84,12 @@ export interface AttributeDefect {
   notes: string;
 }
 
+export interface AttributeLimiter {
+  id: string;
+  template: LimiterTemplate;
+  notes: string;
+}
+
 export interface CharacterAttribute {
   id: string;
   template: AttributeTemplate;
@@ -94,6 +101,7 @@ export interface CharacterAttribute {
   customInputs: Record<string, any>;
   enhancements: AttributeEnhancement[];
   defects: AttributeDefect[];
+  limiters: AttributeLimiter[];
 }
 
 export interface CharacterDefect {

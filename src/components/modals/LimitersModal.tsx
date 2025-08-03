@@ -1,0 +1,286 @@
+import React, { useState, useEffect } from 'react';
+import { LimiterTemplate, AttributeTemplate, AttributeLimiter } from '../../types/besm-character';
+import { LIMITERS_LIBRARY } from '../../data/limitersLibrary';
+import { v4 as uuidv4 } from 'uuid';
+
+interface LimitersModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  attribute: AttributeTemplate;
+  currentLimiters: AttributeLimiter[];
+  onAddLimiter: (limiter: AttributeLimiter) => void;
+}
+
+const LimitersModal: React.FC<LimitersModalProps> = ({
+  isOpen,
+  onClose,
+  attribute,
+  currentLimiters,
+  onAddLimiter
+}) => {
+  // Early return if attribute is null - must be before any hooks
+  if (!attribute) {
+    return null;
+  }
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedLimiter, setSelectedLimiter] = useState<LimiterTemplate | null>(null);
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setSearchTerm('');
+      setSelectedLimiter(null);
+      setNotes('');
+    }
+  }, [isOpen]);
+
+  // Filter limiters that are compatible with the current attribute
+  const compatibleLimiters = LIMITERS_LIBRARY.filter(limiter => 
+    limiter.compatible_with.includes(attribute.id)
+  );
+
+  // Filter limiters based on search term
+  const filteredLimiters = compatibleLimiters.filter(limiter => {
+    const name = limiter.name.toLowerCase();
+    const description = limiter.description.toLowerCase();
+    const search = searchTerm.toLowerCase();
+    
+    return name.includes(search) || description.includes(search);
+  });
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleLimiterSelect = (limiter: LimiterTemplate) => {
+    setSelectedLimiter(limiter);
+    setNotes('');
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setNotes(e.target.value);
+  };
+
+  const handleAddLimiter = () => {
+    if (selectedLimiter) {
+      // Check if this limiter is already added
+      const isAlreadyAdded = currentLimiters.some(
+        limiter => limiter.template.key === selectedLimiter.key
+      );
+
+      if (isAlreadyAdded) {
+        alert('This limiter has already been added to this attribute.');
+        return;
+      }
+
+      const newLimiter: AttributeLimiter = {
+        id: uuidv4(),
+        template: selectedLimiter,
+        notes: notes.trim()
+      };
+
+      onAddLimiter(newLimiter);
+      setSelectedLimiter(null);
+      setNotes('');
+    }
+  };
+
+  if (!isOpen) return null;
+
+  const modalStyles: React.CSSProperties = {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+  };
+
+  const contentStyles: React.CSSProperties = {
+    backgroundColor: 'white',
+    borderRadius: '8px',
+    padding: '24px',
+    maxWidth: '800px',
+    maxHeight: '80vh',
+    width: '90%',
+    overflow: 'auto',
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  };
+
+  const headerStyles: React.CSSProperties = {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '20px',
+    borderBottom: '2px solid var(--besm-purple)',
+    paddingBottom: '10px',
+  };
+
+  const searchStyles: React.CSSProperties = {
+    width: '100%',
+    padding: '8px 12px',
+    border: '1px solid var(--besm-light-gray)',
+    borderRadius: '4px',
+    marginBottom: '16px',
+    fontSize: '14px',
+  };
+
+  const limiterListStyles: React.CSSProperties = {
+    maxHeight: '300px',
+    overflowY: 'auto',
+    border: '1px solid var(--besm-light-gray)',
+    borderRadius: '4px',
+    marginBottom: '16px',
+  };
+
+  const limiterItemStyles: React.CSSProperties = {
+    padding: '12px',
+    borderBottom: '1px solid var(--besm-light-gray)',
+    cursor: 'pointer',
+    transition: 'background-color 0.2s',
+  };
+
+  const selectedLimiterItemStyles: React.CSSProperties = {
+    ...limiterItemStyles,
+    backgroundColor: 'var(--besm-light-bg)',
+    borderLeft: '4px solid var(--besm-purple)',
+  };
+
+  const buttonStyles: React.CSSProperties = {
+    padding: '8px 16px',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    marginRight: '8px',
+  };
+
+  const primaryButtonStyles: React.CSSProperties = {
+    ...buttonStyles,
+    backgroundColor: 'var(--besm-purple)',
+    color: 'white',
+  };
+
+  const secondaryButtonStyles: React.CSSProperties = {
+    ...buttonStyles,
+    backgroundColor: 'var(--besm-light-gray)',
+    color: 'var(--besm-dark-text)',
+  };
+
+  return (
+    <div style={modalStyles} onClick={onClose}>
+      <div style={contentStyles} onClick={(e) => e.stopPropagation()}>
+        <div style={headerStyles}>
+          <h2>Select Limiters for {attribute.name}</h2>
+          <button
+            onClick={onClose}
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '24px',
+              cursor: 'pointer',
+              color: 'var(--besm-dark-text)',
+            }}
+          >
+            ×
+          </button>
+        </div>
+
+        <input
+          type="text"
+          placeholder="Search limiters..."
+          value={searchTerm}
+          onChange={handleSearchChange}
+          style={searchStyles}
+        />
+
+        {filteredLimiters.length === 0 ? (
+          <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
+            {compatibleLimiters.length === 0 
+              ? `No limiters are compatible with ${attribute.name}`
+              : 'No limiters match your search criteria'
+            }
+          </div>
+        ) : (
+          <div style={limiterListStyles}>
+            {filteredLimiters.map((limiter) => (
+              <div
+                key={limiter.key}
+                style={
+                  selectedLimiter?.key === limiter.key
+                    ? selectedLimiterItemStyles
+                    : limiterItemStyles
+                }
+                onClick={() => handleLimiterSelect(limiter)}
+              >
+                <h4 style={{ margin: '0 0 8px 0', color: 'var(--besm-purple)' }}>
+                  {limiter.name}
+                </h4>
+                <p style={{ margin: '0 0 8px 0', fontSize: '14px' }}>
+                  {limiter.description}
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666' }}>
+                  <span>Picks: {limiter.picks}</span>
+                  <span>Source: {limiter.source}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {selectedLimiter && (
+          <div style={{ marginBottom: '16px', padding: '16px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '4px' }}>
+            <h3>Selected: {selectedLimiter.name}</h3>
+            <p style={{ margin: '8px 0', fontSize: '14px' }}>
+              {selectedLimiter.description}
+            </p>
+
+            <div style={{ marginBottom: '12px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>
+                Notes (optional):
+              </label>
+              <textarea
+                value={notes}
+                onChange={handleNotesChange}
+                placeholder="Add any additional notes about this limiter..."
+                style={{
+                  width: '100%',
+                  minHeight: '60px',
+                  padding: '8px',
+                  border: '1px solid var(--besm-light-gray)',
+                  borderRadius: '4px',
+                  resize: 'vertical',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
+                Picks: {selectedLimiter.picks}
+              </span>
+              <button
+                onClick={handleAddLimiter}
+                style={primaryButtonStyles}
+              >
+                Add Limiter
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button onClick={onClose} style={secondaryButtonStyles}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LimitersModal;

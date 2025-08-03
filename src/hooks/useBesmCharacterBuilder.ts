@@ -41,6 +41,7 @@ export interface CharacterAttribute extends Omit<BaseCharacterAttribute, 'templa
   customInputs: Record<string, any>;
   enhancements: any[];
   defects: any[];
+  limiters: any[];
 }
 
 // Extended character skill interface
@@ -138,7 +139,7 @@ interface CharacterWithMethods {
   updateCharacter: (updates: Partial<ExtendedBesmCharacter>) => void;
   
   // Attribute methods
-  addAttribute: (template: AttributeTemplate, level?: number, customInputs?: Record<string, any>, enhancements?: any[]) => void;
+  addAttribute: (template: AttributeTemplate, level?: number, customInputs?: Record<string, any>, enhancements?: any[], limiters?: any[]) => void;
   updateAttribute: (id: string, updates: Partial<CharacterAttribute>) => void;
   removeAttribute: (id: string) => void;
   clearTemplates: () => void;
@@ -271,7 +272,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
     }));
   }, []);
 
-  const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: any[] = []) => {
+  const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: any[] = [], limiters: any[] = []) => {
     const newAttribute: CharacterAttribute = {
       id: uuidv4(),
       template,
@@ -283,6 +284,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
       customInputs: customInputs || {},
       enhancements: enhancements || [],
       defects: [],
+      limiters: limiters || [],
     };
 
     setCharacter(prev => ({
@@ -300,8 +302,9 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<ExtendedBesmCh
       attributes[attributeIndex] = {
         ...attributes[attributeIndex],
         ...updates,
-        // Ensure enhancements is always an array
-        enhancements: updates.enhancements || attributes[attributeIndex].enhancements || []
+        // Ensure enhancements and limiters are always arrays
+        enhancements: updates.enhancements || attributes[attributeIndex].enhancements || [],
+        limiters: updates.limiters || attributes[attributeIndex].limiters || []
       };
       
       return {

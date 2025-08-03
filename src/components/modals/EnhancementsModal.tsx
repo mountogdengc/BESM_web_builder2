@@ -18,6 +18,11 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   currentEnhancements,
   onAddEnhancement
 }) => {
+  // Early return if attribute is null - must be before any hooks
+  if (!attribute) {
+    return null;
+  }
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedEnhancement, setSelectedEnhancement] = useState<EnhancementTemplate | null>(null);
   const [notes, setNotes] = useState('');
@@ -30,11 +35,6 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       setNotes('');
     }
   }, [isOpen]);
-
-  // Early return if attribute is null
-  if (!attribute) {
-    return null;
-  }
 
   // Filter enhancements that are compatible with the current attribute
   const compatibleEnhancements = ENHANCEMENTS_LIBRARY.filter(enhancement => 
