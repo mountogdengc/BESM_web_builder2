@@ -1,6 +1,7 @@
 // Re-export all types from the data libraries
 export * from '../data/attributesLibrary';
 export * from '../data/defectsLibrary';
+export * from '../data/enhancementsLibrary';
 export * from '../data/classTemplatesLibrary';
 export * from '../data/raceTemplatesLibrary';
 export * from '../data/sizeTemplatesLibrary';
@@ -69,6 +70,19 @@ export interface BesmCharacter {
   notes?: string;
 }
 
+export interface AttributeEnhancement {
+  id: string;
+  template: EnhancementTemplate;
+  notes: string;
+}
+
+export interface AttributeDefect {
+  id: string;
+  template: DefectTemplate;
+  rank: number;
+  notes: string;
+}
+
 export interface CharacterAttribute {
   id: string;
   template: AttributeTemplate;
@@ -78,6 +92,8 @@ export interface CharacterAttribute {
   source: TemplateSource;
   isCustom: boolean;
   customInputs: Record<string, any>;
+  enhancements: AttributeEnhancement[];
+  defects: AttributeDefect[];
 }
 
 export interface CharacterDefect {
