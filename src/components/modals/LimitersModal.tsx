@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { LimiterTemplate, AttributeTemplate, AttributeLimiter } from '../../types/besm-character';
-import { LIMITERS_LIBRARY } from '../../data/limitersLibrary';
+import { AttributeTemplate } from '../../data/attributesLibrary';
+import { LimiterTemplate, LIMITERS_LIBRARY } from '../../data/limitersLibrary';
+import { AttributeLimiter } from '../../types/besm-character';
 import { v4 as uuidv4 } from 'uuid';
 
 interface LimitersModalProps {
@@ -25,6 +26,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLimiter, setSelectedLimiter] = useState<LimiterTemplate | null>(null);
+  const [selectedAssignments, setSelectedAssignments] = useState(1);
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
 
   // Filter limiters that are compatible with the current attribute
   const compatibleLimiters = LIMITERS_LIBRARY.filter(limiter => 
-    limiter.compatible_with.includes(attribute.id)
+    limiter.compatible_with.length === 0 || limiter.compatible_with.includes(attribute.key)
   );
 
   // Filter limiters based on search term
@@ -65,11 +67,16 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
 
   const handleLimiterSelect = (limiter: LimiterTemplate) => {
     setSelectedLimiter(limiter);
+    setSelectedAssignments(1);
     setNotes('');
   };
 
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setNotes(e.target.value);
+  };
+
+  const handleAssignmentsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedAssignments(parseInt(e.target.value));
   };
 
   const handleAddLimiter = () => {
@@ -87,6 +94,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
       const newLimiter: AttributeLimiter = {
         id: uuidv4(),
         template: selectedLimiter,
+        assignments: selectedAssignments,
         notes: notes.trim()
       };
 
@@ -270,10 +278,24 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
-                Picks: {selectedLimiter.picks}
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
+                    Assignments: {selectedAssignments}
+                  </span>
+                  <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
+                    Max: {selectedLimiter.max_selections || 1}
+                  </span>
+                </div>
+                {selectedLimiter.max_selections && selectedLimiter.max_selections > 1 && (
+                  <select value={selectedAssignments} onChange={handleAssignmentsChange} style={{ padding: '6px', border: '1px solid var(--besm-light-gray)', borderRadius: '4px' }}>
+                    {Array.from({ length: selectedLimiter.max_selections }, (_, i) => i + 1).map(num => (
+                      <option key={num} value={num}>{num}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
               <button
                 onClick={handleAddLimiter}
                 style={primaryButtonStyles}

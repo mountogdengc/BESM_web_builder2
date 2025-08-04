@@ -22,8 +22,8 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 
 interface Step4AttributesProps {
   character: BesmCharacter;
-  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[]) => void;
-  onAttributeUpdate: (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[] }) => void;
+  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[]) => void;
+  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[] }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -266,6 +266,31 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+
+  const formatAttributeDetails = (attribute: CharacterAttribute): string => {
+    const parts: string[] = [];
+
+    if (attribute.selectedOptions && attribute.selectedOptions.length > 0) {
+      parts.push(attribute.selectedOptions.join(', '));
+    }
+
+    if (attribute.enhancements && attribute.enhancements.length > 0) {
+      const enhancementStrings = attribute.enhancements.map(e => `${e.template.name} -[${e.template.picks || 1}]`);
+      parts.push(...enhancementStrings);
+    }
+
+    if (attribute.limiters && attribute.limiters.length > 0) {
+      const limiterStrings = attribute.limiters.map(l => `${l.template.name} +[${l.template.picks || 1}]`);
+      parts.push(...limiterStrings);
+    }
+
+    if (parts.length === 0) {
+      return '';
+    }
+
+    return `(${parts.join('; ')})`;
+  };
   
   // Enhancement modal state
   const [isEnhancementModalOpen, setIsEnhancementModalOpen] = useState(false);
@@ -293,10 +318,16 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setEditingAttribute(existingAttribute);
       setAttributeLevel(existingAttribute.level);
       setCustomInputs(existingAttribute.customInputs || {});
+      setSelectedOptions(existingAttribute.selectedOptions || []);
+      setCurrentEnhancements(existingAttribute.enhancements || []);
+      setCurrentLimiters(existingAttribute.limiters || []);
     } else {
       setEditingAttribute(null);
       setAttributeLevel(1);
       setCustomInputs({});
+      setSelectedOptions([]);
+      setCurrentEnhancements([]);
+      setCurrentLimiters([]);
     }
   };
 
@@ -309,18 +340,46 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     setCustomInputs(prev => ({ ...prev, [key]: value }));
   };
 
+  const handleOptionChange = (index: number, value: string) => {
+    const newOptions = [...selectedOptions];
+    newOptions[index] = value;
+    setSelectedOptions(newOptions);
+  };
+
+  const renderAttributeOptions = () => {
+    if (selectedAttribute && selectedAttribute.options_per_level && selectedAttribute.options_per_level.length > 0) {
+      return Array.from({ length: attributeLevel }, (_, i) => (
+        <div key={i} style={{ marginTop: '10px' }}>
+          <label style={styles.inputLabel}>Technique {i + 1}:</label>
+          <select
+            value={selectedOptions[i] || ''}
+            onChange={(e) => handleOptionChange(i, e.target.value)}
+            style={styles.filterSelect} // Re-using existing style for consistency
+          >
+            <option value="">-- Select a Technique --</option>
+            {selectedAttribute.options_per_level!.map(opt => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </select>
+        </div>
+      ));
+    }
+    return null;
+  };
+
   const handleAddOrUpdateAttribute = () => {
     if (selectedAttribute) {
       const payload = {
         level: attributeLevel,
         customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined,
         enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined,
-        limiters: currentLimiters.length > 0 ? currentLimiters : undefined
+        limiters: currentLimiters.length > 0 ? currentLimiters : undefined,
+        selectedOptions: selectedOptions.length > 0 ? selectedOptions : undefined
       };
       if (editingAttribute) {
         onAttributeUpdate(editingAttribute.id, payload);
       } else {
-        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters);
+        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters, payload.selectedOptions);
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -328,6 +387,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setCustomInputs({});
       setCurrentEnhancements([]);
       setCurrentLimiters([]);
+      setSelectedOptions([]);
     }
   };
   
@@ -538,6 +598,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
               {renderCustomInputs()}
 
+              {renderAttributeOptions()}
+
               <div style={styles.enhancementButtons}>
                 <button 
                   style={styles.enhancementButton}
@@ -689,10 +751,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <span style={styles.attributeName}>{attr.template.name}</span>
                   <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
                 </div>
-                <p style={styles.description}>Level {attr.level} ({attr.cpCost} CP)</p>
-                {attr.customInputs && Object.entries(attr.customInputs).map(([key, value]) => (
-                  <p key={key} style={styles.description}><span style={{textTransform: 'capitalize'}}>{key}:</span> {value}</p>
-                ))}
+                <div>Level: {attr.level}</div>
+                <div>Cost: {attr.cpCost} CP</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--besm-drk-blue)', marginTop: '4px' }}>
+                  {formatAttributeDetails(attr)}
+                </div>
               </div>
             ))}
           </div>

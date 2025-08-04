@@ -5,6 +5,7 @@ export interface AttributeTemplate extends BaseAttribute {
   levels: Record<number, string | AttributeLevel>;
   userInputRequired?: AttributeInputField[];
   modifiers?: AttributeModifier[];
+  options_per_level?: string[];
   
   // Legacy fields for backward compatibility
   cost_per_level?: number | null;
@@ -79,6 +80,7 @@ const createBaseAttribute = (legacy: any, category: AttributeCategory = 'special
       condition: modifier.condition
     })),
     dynamicCost: legacy.dynamic_cost,
+    options_per_level: legacy.options_per_level,
     
     // Legacy fields for backward compatibility
     cost_per_level: legacy.cost_per_level,
@@ -313,30 +315,22 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       5: { level: 5, description: "Five combat techniques" },
       6: { level: 6, description: "Six combat techniques" }
     },
-    user_input_required: [
-      {
-        label: "Technique Description",
-        key: "technique_description",
-        field_type: "list",
-        description: "Enter one combat technique per line.",
-        autocomplete_options: [
-          "Blind Fighting",
-          "Blind Shooting",
-          "Brutal",
-          "Concealment",
-          "Death Dodge",
-          "Deflection",
-          "Extended Range",
-          "Judge Opponent",
-          "Lethal Blow",
-          "Lightning Reflexes",
-          "Portable Armoury",
-          "Reflection",
-          "Rush Attack",
-          "Tournament Encyclopaedia",
-          "Weapons Encyclopaedia"
-        ]
-      }
+    options_per_level: [
+      "Blind Fighting",
+      "Blind Shooting",
+      "Brutal",
+      "Concealment",
+      "Death Dodge",
+      "Deflection",
+      "Extended Range",
+      "Judge Opponent",
+      "Lethal Blow",
+      "Lightning Reflexes",
+      "Portable Armoury",
+      "Reflection",
+      "Rush Attack",
+      "Tournament Encyclopaedia",
+      "Weapons Encyclopaedia"
     ]
   }, 'physical'),
   createBaseAttribute({

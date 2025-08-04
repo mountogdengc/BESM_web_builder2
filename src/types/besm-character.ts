@@ -1,11 +1,10 @@
-// Re-export all types from the data libraries
-export * from '../data/attributesLibrary';
-export * from '../data/defectsLibrary';
-export * from '../data/enhancementsLibrary';
-export * from '../data/limitersLibrary';
-export * from '../data/classTemplatesLibrary';
-export * from '../data/raceTemplatesLibrary';
-export * from '../data/sizeTemplatesLibrary';
+import { AttributeTemplate } from '../data/attributesLibrary';
+import { DefectTemplate } from '../data/defectsLibrary';
+import { EnhancementTemplate } from '../data/enhancementsLibrary';
+import { LimiterTemplate } from '../data/limitersLibrary';
+import { ClassTemplate } from '../data/classTemplatesLibrary';
+import { RaceTemplate } from '../data/raceTemplatesLibrary';
+import { SizeTemplate, SizeModifiers } from '../data/sizeTemplatesLibrary';
 
 // Define the TemplateSource type
 export type TemplateSource = 'base' | 'class' | 'race' | 'size' | string;
@@ -87,6 +86,7 @@ export interface AttributeDefect {
 export interface AttributeLimiter {
   id: string;
   template: LimiterTemplate;
+  assignments?: number; // number of assignments/picks selected by user
   notes: string;
 }
 
@@ -102,6 +102,7 @@ export interface CharacterAttribute {
   enhancements: AttributeEnhancement[];
   defects: AttributeDefect[];
   limiters: AttributeLimiter[];
+  selectedOptions?: string[];
 }
 
 export interface CharacterDefect {

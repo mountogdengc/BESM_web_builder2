@@ -9,7 +9,288 @@ export interface LimiterTemplate {
   assignments?: Record<string, string>;
 }
 
+const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
+  {
+    name: "Activation",
+    key: "activation",
+    description: "The Attribute requires a high degree of concentration, such as chanting an incantation, focussing personal energies, loading individual shots, preparing ingredients, or programming a computer. The character cannot move or make defence rolls on the same round that they used or activated the Attribute. Activation is appropriate for Attributes that produce instantaneous effects, such as Healing or Weapon, and is also appropriate for ongoing Attributes like Armour or Flight – but only if they were assigned the Deplete, Detectable, Irreversible, or Recovery Limiters as well. Activation is not usually assigned to Attributes that can be kept on indefinitely without inconveniencing the user. Wearable Items are normally assumed to take an appropriate time to put on or remove, so do not assign Activation to Attributes embodied in such Items unless the individual Attributes requires further Activation once the Item is ready to use.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Spend one round preparing the Attribute before it is used",
+      "2": "Spend one minute preparing the Attribute before it is used",
+      "3": "Spend one hour preparing the Attribute before it is used"
+    }
+  },
+  {
+    name: "Deplete",
+    key: "deplete",
+    description: "The character’s Energy Points are used to power a particular Attribute. The Energy Points will either be reduced after the Attributes use (for Attributes for immediate effects, such as Teleport and Weapon), or while the Attribute is being used (for Attributes that are ongoing, such as Flight and Undetectable). For more information on Energy Points and their use, see page 195.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Attributes with immediate effects burn 10 Energy Points for each use (or attempted use); ongoing Attributes burn 10 Energy Point each minute of use",
+      "2": "Attributes with immediate effects burn 20 Energy Points for each use (or attempted use); ongoing Attributes burn 5 Energy Point each round of use",
+      "3": "Attributes with immediate effects burn 30 Energy Points for each use (or attempted use); ongoing Attributes burn 20 Energy Point each round of use"
+    }
+  },
+  {
+    name: "Maximum",
+    key: "maximum",
+    description: "The Attribute has a maximum effective range or area of effect.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "The character’s Attribute is at Level 2 and always functions at its Maximum effectiveness",
+      "2": "The character’s Attribute is at Level 3 or 4 and always functions at its Maximum effectiveness",
+      "3": "The character’s Attribute is at Level 5+ and always functions at its Maximum effectiveness"
+    }
+  },
+  {
+    name: "Assisted",
+    key: "assisted",
+    description: "The Attribute requires supporting individuals who must be present for its ongoing function or activation. These assistants cannot be just anyone nearby since they must fulfil some sort of special requirement appropriate to the Attribute. This could be assigned to represent a major magical ritual that requires an entire congregation of chanting acolytes or true believers or an Attribute built into an Item that requires human or animal power (such as Water Speed requiring rowers or a carriage requiring a horse).",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "A single assistant is required for the Attribute to function",
+      "2": "A small group of assistants (2-10) is required for the Attribute to function",
+      "3": "A large group of assistants (11-100) is required for the Attribute to function"
+    }
+  },
+  {
+    name: "Backlash",
+    key: "backlash",
+    description: "The character suffers an unfortunate side effect whenever the Attribute fails to work. If the character fails their appropriate Stat roll when using the Attribute or badly misses their target when attacking with a Weapon, the character is hit with the energy or essence that would have powered the Attribute’s use. The Backlash could be physical damage, memory loss, Stat drain, disorientation, or many other effects that make the character’s life more difficult. The player and GM should determine the game effect of the Backlash.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "The Backlash occurs if the character fails their roll by an extreme margin (6 or more)",
+      "2": "The Backlash occurs if the character fails their roll by a significant margin (3 or more)",
+      "3": "The Backlash occurs if the character fails their roll"
+    }
+  },
+  {
+    name: "Charges",
+    key: "charges",
+    description: "The character can only use the specific Attribute occasionally. This may result from a need to recharge the Attribute (or a device), an incredible drain on the character’s internal reserves, a depletion of fuel for a mecha, or a different form of limitation. Charges are normally applied to Attributes with instantaneous effects, such as Jumping or Teleport, or those that have a finite duration per use. The Recovery Limiter (page 152) is usually assigned to Attributes with an ongoing effect, such as Armour or Flight.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Only use the Attribute four to six times a day (or session)",
+      "2": "Only use the Attribute two or three times a day (or session)",
+      "3": "Only use the Attribute once a day (or session)"
+    }
+  },
+  {
+    name: "Concentration",
+    key: "concentration",
+    description: "The character must concentrate while using the ongoing Attribute (it does not apply to Attributes with an instantaneous effect). If the character’s concentration is interrupted voluntarily or by an outside event, the Attribute ceases to function.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Requires slight Concentration. The character can still perform other general actions but cannot perform any combat-related actions or use other Attributes that also require Concentration.",
+      "2": "Requires intense Concentration. The character can move at slow speeds and talk with others while using the Attribute but cannot perform any complex actions (including combat) or use any other Attribute.",
+      "3": "Requires full Concentration. The character cannot do anything else while using the Attribute and must remain still to devote their full attention to the Attribute."
+    }
+  },
+  {
+    name: "Consumable",
+    key: "consumable",
+    description: "The Attribute requires some form of focus to use properly, which is destroyed when the Attribute is activated. This focus could be anything from candles and incense to a rocket launch gantry.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Focus is easy to replace",
+      "2": "Focus is hard to replace",
+      "3": "Focus is very difficult to replace"
+    }
+  },
+  {
+    name: "Delay",
+    key: "delay",
+    description: "The Attribute does not take effect immediately after its use but rather activates some time later. This latency period may provide the targets or other characters time to nullify or otherwise avoid the Attribute’s effect (GM’s discretion). For example, if a young boy is bitten by a vampire and will soon join the ranks of the undead (ie. the vampire used the Metamorphosis Attribute, page 106, with the Delay Limiter), his parents may still have time to take him to a local shrine to exorcise the evil (and thus countering the Metamorphosis before activation).",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Delay of a few minutes before it takes full effect",
+      "2": "Delay of a few hours before it takes full effect",
+      "3": "Delay of a few days before it takes full effect"
+    }
+  },
+  {
+    name: "Dependent",
+    key: "dependent",
+    description: "The character cannot use this Attribute unless one or more other Attributes are used at the same time. Dependent is only a Limiter if this use is a significant disadvantage. For example, a character might have Armour that is Dependent upon Flight (the Armour ceases to function when the character is on the ground) but not Flight that is Dependent on Armour (since there is rarely a compelling reason to turn off the Armour Attribute). Dependent is also a valid if one Attribute requires the other to succeed, provided that a roll is required. For example, Mind Control might be Dependent on Metamorphosis – the character can only take control of people after they have transformed the targets. The player must justify the Dependent Limiter to the GM to avoid inappropriate combinations.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Dependent Attribute does not take effect until one other Attribute is activated",
+      "2": "Dependent Attribute does not take effect until two other Attributes are activated",
+      "3": "Dependent Attribute does not take effect until three other Attributes are activated"
+    }
+  },
+  {
+    name: "Deplete",
+    key: "deplete",
+    description: "The use of the Attribute depletes the character's resources, such as Energy Points or Health Points. The character must rest for a number of hours equal to the Attribute's Level before regaining the resources.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Attributes with immediate effects burn 10 Energy Points for each use (or attempted use); ongoing Attributes burn 10 Energy Point each minute of use",
+      "2": "Attributes with immediate effects burn 20 Energy Points for each use (or attempted use); ongoing Attributes burn 5 Energy Point each round of use",
+      "3": "Attributes with immediate effects burn 30 Energy Points for each use (or attempted use); ongoing Attributes burn 20 Energy Point each round of use",
+    }
+  },
+  {
+    name: "Detectable",
+    key: "detectable",
+    description: "The use of the Attribute is obvious and easily noticed.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Detectable using 1-2 methods.",
+      "2": "Detectable using 3-5 methods.",
+      "3": "Detectable using 6-10 methods.",
+    }
+  },
+  {
+    name: "Object",
+    key: "object",
+    description: "The Attribute is tied to a specific object that must be in the character's possession to function.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "The Item’s Attribute still provides moderate benefit to the character.",
+      "2": "The Item’s Attribute still provides slight benefit to the character.",
+      "3": "The Item’s Attribute hardly provides any benefit to the character.",
+    }
+  },
+  {
+    name: "Environmental",
+    key: "environmental",
+    description: "The Attribute only functions in a specific environment.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
+    name: "Equipment",
+    key: "equipment",
+    description: "The Attribute requires specific equipment to function.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
+    name: "Semi-Permanent",
+    key: "semi_permanent",
+    description: "The effects of the Attribute are long-lasting but not permanent.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
+    name: "Imbue",
+    key: "imbue",
+    description: "Imbue is usually assigned with the Charges Limiter. The character does not use the Attribute themselves directly but instead grants its use to others for the duration of one dramatic scene. Imbue can represent blessings performed by the character for protection, inspirational speeches that encourage others, a special wish-granting ability, technical upgrades performed by the character, etc. This Limiter is often assigned to one of the following Attributes, though the GM may expand this list as desired: Armour, Augmented, Heightened Awareness, Immutable, Massive Damage, Melee Attack, Melee Defence, Mulligan, Ranged Attack, Ranged Defence, Resilient, and Special Movement.",
+    compatible_with: ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Imbue 4-5 people",
+      "2": "Imbue 2-3 people",
+      "3": "Imbue 1 person"
+    }
+  },
+  {
+    name: "Unique",
+    key: "unique",
+    description: "This covers any and all possible Limiters that an Attribute might possess but are not detailed in the rules. This offers a near-endless number of restrictions and consequently the player and GM should discuss the ramifications of the Unique Limiter.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Unique Limitation imposes minor restrictions on the Attribute",
+      "2": "Unique Limitation imposes moderate restrictions on the Attribute",
+      "3": "Unique Limitation imposes major restrictions on the Attribute"
+    }
+  },
+  {
+    name: "Irreversible",
+    key: "irreversible",
+    description: "This Limiter can only be taken in conjunction with Attributes that change the physical appearance or structure of the character, such as Alternate Form, Alternate Identity, Change State, Elasticity, or Undetectable. Once the character has transformed from their normal state, they cannot transform back to a prior form without meeting certain conditions. This might include a magical ritual, work by mechanics or lab technicians, consuming a specific substance, or simply the passage of time.",
+    compatible_with: ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "It takes several hours of work or special circumstances to enable the character to transform back to an earlier form",
+      "2": "As above, but the process also requires expensive or rare replacement components, ingredients, or prerequisites",
+      "3": "As above, but the process takes several days"
+    }
+  },
+  {
+    name: "Unpredictable",
+    key: "unpredictable",
+    description: "The character’s Attribute frequently does not function when desired and requires a successful Stat roll to use. If the Attribute does not have a “Relevant Stat” entry, use the character’s Soul Stat. At the GM’s and player’s discretion, Unpredictable can also represent an Attribute that does not always function in the manner desired. For example, a character with Plant Control might control the wrong plants, or a Force Field might not always appear in the correct place. For this alternative, the Stat roll determines if the Attribute operates properly with a failed roll indicating that it activates in an unexpected manner.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "The character must make a successful average Stat roll (TN 12) to use the Attribute.",
+      "2": "The character must make a successful average Stat roll (TN 15) to use the Attribute.",
+      "3": "The character must make a successful average Stat roll (TN 18) to use the Attribute."
+    }
+  },
+  {
+    name: "Localised",
+    key: "localised",
+    description: "Only part of the character’s body is affected by a specific Attribute. Localised is most commonly used for the following Attributes: Absorption, Alternate Form, Armour, Change State, Conversion, Resilient, Superstrength, and Undetectable. For example, a character might only receive Armour benefits against abdominal attacks, or possess the ability to turn their left arm invisible only, or have bionic legs with Superstrength, etc.\n\nLOCALISED ITEM ARMOUR\nCreating a vehicle Item that has Armour with one assignment of the Localised Limiter usually indicates that the character rides on top of the vehicle rather than inside it and consequently does not provide full Armour protection (e.g., motorcycles, small motorboats, ultralight aircraft).",
+    compatible_with: ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Affects a large part of the body (torso, both legs or arms, etc.)",
+      "2": "Affects a small part of the body (one leg or arm, abdomen, chest, head, etc.)",
+      "3": "Affects a tiny part of the body (one hand or foot, face, groin, knee, etc.)"
+    }
+  }
+];
+
 export const LIMITERS_LIBRARY: LimiterTemplate[] = [
+  ...UNIVERSAL_LIMITERS,
+
   {
     name: "Both Directions",
     key: "both_directions",
@@ -449,396 +730,130 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     picks: 3
   },
   {
-    name: "Dependent (On 1 Attribute)",
-    key: "dependent_1",
-    description: "Attribute requires one or more other Attributes active/successful to function (must be a significant disadvantage). Does not take effect until one other Attribute is activated/succeeds.",
+    name: "Emotional",
+    key: "emotional",
+    description: "The Attribute only manifests in situations where the character is experiencing a very strong emotional trigger that calls for the use of the Attribute. For example, a cleric with this Limiter might only be able to use the Healing Attribute on someone with whom the character had a strong emotional tie (such as a friend or family member). Similarly, a Weapon may only function if the character was striking to avenge a loved one, reverse a humiliation, or save the world.",
+    compatible_with: ["various_attributes", "weapon"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Use requires significant Emotional investment.",
+      "2": "Use requires strong Emotional investment.",
+      "3": "Use requires extreme Emotional investment.",
+    }
+  },
+  {
+    name: "Environmental",
+    key: "environmental",
+    description: "The Attribute only functions in a particular limited setting or condition. For example Weapon (Environmental: Water) can represent a torpedo, while Alternate Form (Environmental: Virtual Reality) could represent an avatar of the character whose existence is limited to a lifelike cyberspace realm. The environment can be common (one assignment), but should not be one characters will always encounter during the campaign. For example, “only in atmosphere” is not a valid setting unless much of the game action takes place in airless environments. This Limiter is also inappropriate if a limited environment is implicit in the Attribute, such as Water Speed being limited to travel through liquids. Environmental is useful for creating an internal Attribute such as a Weapon or Sixth Sense that are only usable within a specific structure or inside a large Item such as a starship.",
+    compatible_with: ["various_attributes", "weapon", "alternate_form", "item"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Adventures often take place in or near the specific environment",
+      "2": "Adventures occasionally take place in or near the specific environment",
+      "3": "Adventures rarely take place in or near the specific environment",
+    }
+  },
+  {
+    name: "Equipment (Portable)",
+    key: "equipment_portable",
+    description: "Attribute requires specific external materials/machinery/accessories to function. Required Equipment is easily portable (smartphone, wagon, spell book).",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 1
   },
   {
-    name: "Dependent (On 2 Attributes)",
-    key: "dependent_2",
-    description: "Attribute requires one or more other Attributes active/successful to function (must be a significant disadvantage). Does not take effect until two other Attributes are activated/succeed.",
-    compatible_with: ["various_attributes"],
-    source: "BESM4e",
-    picks: 2
-  },
-  {
-    name: "Dependent (On 3 Attributes)",
-    key: "dependent_3",
-    description: "Attribute requires one or more other Attributes active/successful to function (must be a significant disadvantage). Does not take effect until three other Attributes are activated/succeed.",
-    compatible_with: ["various_attributes"],
-    source: "BESM4e",
-    picks: 3
-  },
-  {
-    name: "Deplete (10 EP/use or min)",
-    key: "deplete_10",
-    description: "Uses Energy Points to power the Attribute. Immediate effects burn 10 EP/use; ongoing burn 10 EP/minute.",
-    compatible_with: ["various_attributes", "weapon"],
+    name: "Imbue (4-5 people)",
+    key: "imbue_4_5",
+    description: "Character grants Attribute use (excluding Imbue) to others for one scene. Can Imbue 4-5 people. (Often used with Charges).",
+    compatible_with: ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
     source: "BESM4e",
     picks: 1
   },
   {
-    name: "Deplete (20 EP/use or 5 EP/round)",
-    key: "deplete_20",
-    description: "Uses Energy Points to power the Attribute. Immediate effects burn 20 EP/use; ongoing burn 5 EP/round.",
-    compatible_with: ["various_attributes", "weapon"],
+    name: "Irreversible (Hours/Circumstance)",
+    key: "irreversible_hours",
+    description: "Applies to appearance/structure changing Attributes. Cannot transform back without meeting conditions. Takes several hours of work or special circumstances to transform back.",
+    compatible_with: ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
     source: "BESM4e",
-    picks: 2
+    picks: 1
   },
   {
-    name: "Deplete (30 EP/use or 20 EP/round)",
-    key: "deplete_30",
-    description: "Uses Energy Points to power the Attribute. Immediate effects burn 30 EP/use; ongoing burn 20 EP/round.",
-    compatible_with: ["various_attributes", "weapon"],
+    name: "Localised (Large Part)",
+    key: "localised_large",
+    description: "Only part of the character's body is affected. Affects a large part (torso, both legs or arms, etc.). (For Item Armour, usually implies riding on vehicle).",
+    compatible_with: ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable", "item"],
     source: "BESM4e",
-    picks: 3
+    picks: 1
   },
   {
-    "name": "Detectable (1-2 Methods)",
-    "key": "detectable_1_2",
-    "description": "Attribute use can be pinpointed via specific detection methods (noise, flash, mental waves, etc.). Detectable using 1-2 methods. (Weapon is Detectable by default).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 1
+    name: "Object (Moderate Benefit)",
+    key: "object_moderate",
+    description: "Usually for Attributes within Items contrary to 'normal use'. Benefits Item, not user directly. The Item's Attribute still provides moderate benefit to the character.",
+    compatible_with: ["item"],
+    source: "BESM4e",
+    picks: 1
   },
   {
-    "name": "Detectable (3-5 Methods)",
-    "key": "detectable_3_5",
-    "description": "Attribute use can be pinpointed via specific detection methods (noise, flash, mental waves, etc.). Detectable using 3-5 methods. (Weapon is Detectable by default).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 2
+    name: "Permanent",
+    key: "permanent",
+    description: "The Attribute is always functioning and the character cannot turn it off. This Limiter only applies to Attributes that would inconvenience the character if the Attribute is always active, such as Change State, Force Field, Nullify, Undetectable, etc. The player and GM should discuss the problems and limitations associated with an eternally active Attribute.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Permanent Attribute is a slight inconvenience",
+      "2": "Permanent Attribute is a minor inconvenience",
+      "3": "Permanent Attribute is a moderate inconvenience",
+    }
   },
   {
-    "name": "Detectable (6-10 Methods)",
-    "key": "detectable_6_10",
-    "description": "Attribute use can be pinpointed via specific detection methods (noise, flash, mental waves, etc.). Detectable using 6-10 methods. (Weapon is Detectable by default).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 3
+    name: "Recovery",
+    key: "recovery",
+    description: "After the character uses the ongoing Attribute, they cannot use it again for a specific period of time. The longer the Attribute is used, the longer the rest period must be. For example, the muscles of a character with Superstrength may need time to recuperate after use, or an Item that grants Flight may need to be recharged between uses. Only under exceptional circumstances (and at a great sacrifice, as determined by the GM) can the character use the Attribute again before the waiting period has elapsed. This Limiter is usually incompatible with the Deplete and Charges Limiter.",
+    compatible_with: ["various_attributes", "item"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "For every 1 minute the character uses the Attribute, the Recovery time is 1 minute before the Attribute functions again. The Attribute can be used for a maximum of 12 hours.",
+      "2": "For every 1 minute the character uses the Attribute, the Recovery time is 10 minutes before the Attribute functions again. The Attribute can be used for a maximum of 4 hours.",
+      "3": "For every 1 minute the character uses the Attribute, the Recovery time is 1 hour before the Attribute functions again. The Attribute can be used for a maximum of 1 hour.",
+    }
   },
   {
-    "name": "Emotional (Significant)",
-    "key": "emotional_significant",
-    "description": "Attribute only manifests with a strong emotional trigger. Use requires significant Emotional investment.",
-    "compatible_with": ["various_attributes", "weapon"],
-    "source": "BESM4e",
-    "picks": 1
+    name: "Semi-Permanent",
+    key: "semi_permanent",
+    description: "The Attribute is always functioning, though the character can turn it off for short periods by expending Energy Points (and thus enjoy a normal life for brief periods). This Limiter only applies to Attributes that would inconvenience the character if the Attribute is always active, such as Change State, Force Field, Nullify, Undetectable, etc. The player and GM should discuss the problems and limitations associated with an eternally active Attribute.",
+    compatible_with: [],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3,
+    assignments: {
+      "1": "Semi-Permanent Attribute is a minor inconvenience to the character; can be turned off at a cost of 1 Energy Points/minute",
+      "2": "Semi-Permanent Attribute is a moderate inconvenience to the character; can be turned off at a cost of 10 Energy Points/minute",
+      "3": "Semi-Permanent Attribute is a major inconvenience to the character; can be turned off at a cost of 10 Energy Points/round",
+    }
   },
   {
-    "name": "Emotional (Strong)",
-    "key": "emotional_strong",
-    "description": "Attribute only manifests with a strong emotional trigger. Use requires strong Emotional investment.",
-    "compatible_with": ["various_attributes", "weapon"],
-    "source": "BESM4e",
-    "picks": 2
+    name: "Unpredictable (Average TN 12)",
+    key: "unpredictable_tn12",
+    description: "Attribute doesn't always function when desired or functions unexpectedly; requires Stat roll (usually Soul). Must make a successful average Stat roll (TN 12) to use correctly.",
+    compatible_with: ["various_attributes"],
+    source: "BESM4e",
+    picks: 1
   },
   {
-    "name": "Emotional (Extreme)",
-    "key": "emotional_extreme",
-    "description": "Attribute only manifests with a strong emotional trigger. Use requires extreme Emotional investment.",
-    "compatible_with": ["various_attributes", "weapon"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Environmental (Common)",
-    "key": "environmental_common",
-    "description": "Attribute only functions in a particular limited setting/condition. Functions only in a specific environment; adventures often take place in or near it.",
-    "compatible_with": ["various_attributes", "weapon", "alternate_form", "item"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Environmental (Occasional)",
-    "key": "environmental_occasional",
-    "description": "Attribute only functions in a particular limited setting/condition. Functions only in a specific environment; adventures occasionally take place in or near it.",
-    "compatible_with": ["various_attributes", "weapon", "alternate_form", "item"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Environmental (Rare)",
-    "key": "environmental_rare",
-    "description": "Attribute only functions in a particular limited setting/condition. Functions only in a specific environment; adventures rarely take place in or near it.",
-    "compatible_with": ["various_attributes", "weapon", "alternate_form", "item"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Equipment (Portable)",
-    "key": "equipment_portable",
-    "description": "Attribute requires specific external materials/machinery/accessories to function. Required Equipment is easily portable (smartphone, wagon, spell book).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Equipment (Awkward)",
-    "key": "equipment_awkward",
-    "description": "Attribute requires specific external materials/machinery/accessories to function. Required Equipment is awkward to move (statue, portable altar, large furniture).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Equipment (Static)",
-    "key": "equipment_static",
-    "description": "Attribute requires specific external materials/machinery/accessories to function. Required Equipment is static (workshop, laboratory, shrine).",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Imbue (4-5 people)",
-    "key": "imbue_4_5",
-    "description": "Character grants Attribute use (excluding Imbue) to others for one scene. Can Imbue 4-5 people. (Often used with Charges).",
-    "compatible_with": ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Imbue (2-3 people)",
-    "key": "imbue_2_3",
-    "description": "Character grants Attribute use (excluding Imbue) to others for one scene. Can Imbue 2-3 people. (Often used with Charges).",
-    "compatible_with": ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Imbue (1 person)",
-    "key": "imbue_1",
-    "description": "Character grants Attribute use (excluding Imbue) to others for one scene. Can Imbue 1 person. (Often used with Charges).",
-    "compatible_with": ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Irreversible (Hours/Circumstance)",
-    "key": "irreversible_hours",
-    "description": "Applies to appearance/structure changing Attributes. Cannot transform back without meeting conditions. Takes several hours of work or special circumstances to transform back.",
-    "compatible_with": ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Irreversible (Rare Components)",
-    "key": "irreversible_components",
-    "description": "Applies to appearance/structure changing Attributes. Cannot transform back without meeting conditions. Takes hours/circumstance and requires expensive/rare components/ingredients/prerequisites.",
-    "compatible_with": ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Irreversible (Days)",
-    "key": "irreversible_days",
-    "description": "Applies to appearance/structure changing Attributes. Cannot transform back without meeting conditions. Takes several days and requires expensive/rare components/ingredients/prerequisites.",
-    "compatible_with": ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Localised (Large Part)",
-    "key": "localised_large",
-    "description": "Only part of the character's body is affected. Affects a large part (torso, both legs or arms, etc.). (For Item Armour, usually implies riding on vehicle).",
-    "compatible_with": ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable", "item"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Localised (Small Part)",
-    "key": "localised_small",
-    "description": "Only part of the character's body is affected. Affects a small part (one leg or arm, abdomen, chest, head, etc.).",
-    "compatible_with": ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Localised (Tiny Part)",
-    "key": "localised_tiny",
-    "description": "Only part of the character's body is affected. Affects a tiny part (one hand or foot, face, groin, knee, etc.).",
-    "compatible_with": ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Maximum (Lvl 2 Max)",
-    "key": "maximum_lvl_2",
-    "description": "Cannot use Attribute at lower end of power range. Attribute is Level 2 and always functions at its Maximum effectiveness.",
-    "compatible_with": ["change_state", "dynamic_powers", "elasticity", "flight", "ground_speed", "illusion", "jumping", "plant_control", "projection", "spaceflight", "superspeed", "teleport", "transmute", "water_speed"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Maximum (Lvl 3-4 Max)",
-    "key": "maximum_lvl_3_4",
-    "description": "Cannot use Attribute at lower end of power range. Attribute is Level 3 or 4 and always functions at its Maximum effectiveness.",
-    "compatible_with": ["change_state", "dynamic_powers", "elasticity", "flight", "ground_speed", "illusion", "jumping", "plant_control", "projection", "spaceflight", "superspeed", "teleport", "transmute", "water_speed"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Maximum (Lvl 5+ Max)",
-    "key": "maximum_lvl_5_plus",
-    "description": "Cannot use Attribute at lower end of power range. Attribute is Level 5+ and always functions at its Maximum effectiveness.",
-    "compatible_with": ["change_state", "dynamic_powers", "elasticity", "flight", "ground_speed", "illusion", "jumping", "plant_control", "projection", "spaceflight", "superspeed", "teleport", "transmute", "water_speed"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Object (Moderate Benefit)",
-    "key": "object_moderate",
-    "description": "Usually for Attributes within Items contrary to 'normal use'. Benefits Item, not user directly. The Item's Attribute still provides moderate benefit to the character.",
-    "compatible_with": ["item"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Object (Slight Benefit)",
-    "key": "object_slight",
-    "description": "Usually for Attributes within Items contrary to 'normal use'. Benefits Item, not user directly. The Item's Attribute still provides slight benefit to the character.",
-    "compatible_with": ["item"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Object (Negligible Benefit)",
-    "key": "object_negligible",
-    "description": "Usually for Attributes within Items contrary to 'normal use'. Benefits Item, not user directly. The Item's Attribute hardly provides any benefit to the character.",
-    "compatible_with": ["item"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Permanent (Slight Inconvenience)",
-    "key": "permanent_slight",
-    "description": "Attribute is always functioning and cannot be turned off. Only applies if inconvenient. Permanent Attribute is a slight inconvenience.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Permanent (Minor Inconvenience)",
-    "key": "permanent_minor",
-    "description": "Attribute is always functioning and cannot be turned off. Only applies if inconvenient. Permanent Attribute is a minor inconvenience.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Permanent (Moderate Inconvenience)",
-    "key": "permanent_moderate",
-    "description": "Attribute is always functioning and cannot be turned off. Only applies if inconvenient. Permanent Attribute is a moderate inconvenience.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Recovery (1:1 Ratio, 12hr Max)",
-    "key": "recovery_1_1",
-    "description": "Cannot use ongoing Attribute again for a period after use. For every 1 minute of use, Recovery time is 1 minute. Max use duration: 12 hours. (Usually incompatible with Deplete/Charges).",
-    "compatible_with": ["various_attributes", "item"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Recovery (1:10 Ratio, 4hr Max)",
-    "key": "recovery_1_10",
-    "description": "Cannot use ongoing Attribute again for a period after use. For every 1 minute of use, Recovery time is 10 minutes. Max use duration: 4 hours. (Usually incompatible with Deplete/Charges).",
-    "compatible_with": ["various_attributes", "item"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Recovery (1:60 Ratio, 1hr Max)",
-    "key": "recovery_1_60",
-    "description": "Cannot use ongoing Attribute again for a period after use. For every 1 minute of use, Recovery time is 1 hour. Max use duration: 1 hour. (Usually incompatible with Deplete/Charges).",
-    "compatible_with": ["various_attributes", "item"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Semi-Permanent (Minor Inconvenience, 1EP/min)",
-    "key": "semi_permanent_minor",
-    "description": "Attribute is always functioning, but can be turned off short periods by expending Energy Points. Only applies if always-on is inconvenient. Attribute is a minor inconvenience; costs 1 EP/minute to turn off.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Semi-Permanent (Moderate Inconvenience, 10EP/min)",
-    "key": "semi_permanent_moderate",
-    "description": "Attribute is always functioning, but can be turned off short periods by expending Energy Points. Only applies if always-on is inconvenient. Attribute is a moderate inconvenience; costs 10 EP/minute to turn off.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Semi-Permanent (Major Inconvenience, 10EP/round)",
-    "key": "semi_permanent_major",
-    "description": "Attribute is always functioning, but can be turned off short periods by expending Energy Points. Only applies if always-on is inconvenient. Attribute is a major inconvenience; costs 10 EP/round to turn off.",
-    "compatible_with": ["change_state", "force_field", "nullify", "undetectable", "other_inconvenient_attributes"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Unique Limiter (Minor Restriction)",
-    "key": "unique_limiter_minor",
-    "description": "Covers any other possible restriction not detailed elsewhere. Player/GM discuss ramifications. Imposes minor restrictions on the Attribute.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Unique Limiter (Moderate Restriction)",
-    "key": "unique_limiter_moderate",
-    "description": "Covers any other possible restriction not detailed elsewhere. Player/GM discuss ramifications. Imposes moderate restrictions on the Attribute.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Unique Limiter (Major Restriction)",
-    "key": "unique_limiter_major",
-    "description": "Covers any other possible restriction not detailed elsewhere. Player/GM discuss ramifications. Imposes major restrictions on the Attribute.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Unpredictable (Average TN 12)",
-    "key": "unpredictable_tn12",
-    "description": "Attribute doesn't always function when desired or functions unexpectedly; requires Stat roll (usually Soul). Must make a successful average Stat roll (TN 12) to use correctly.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 1
-  },
-  {
-    "name": "Unpredictable (Difficult TN 15)",
-    "key": "unpredictable_tn15",
-    "description": "Attribute doesn't always function when desired or functions unexpectedly; requires Stat roll (usually Soul). Must make a successful difficult Stat roll (TN 15) to use correctly.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 2
-  },
-  {
-    "name": "Unpredictable (Challenging TN 18)",
-    "key": "unpredictable_tn18",
-    "description": "Attribute doesn't always function when desired or functions unexpectedly; requires Stat roll (usually Soul). Must make a successful challenging Stat roll (TN 18) to use correctly.",
-    "compatible_with": ["various_attributes"],
-    "source": "BESM4e",
-    "picks": 3
-  },
-  {
-    "name": "Ignore",
-    "key": "ignore",
-    "description": "The Attribute does not register a specific substance (such as wood, metal, lead, salt, etc.), a specific colour (such as yellow, blue, green, etc.), or a specific condition (such as one emotion, shape, number, environment, target group, type of damage, Attribute, etc.) - which is known as the 'aspect'.",
-    "compatible_with": ["various_attributes"],
-    "source": "Multiverse",
-    "picks": 1,
+    name: "Ignore",
+    key: "ignore",
+    description: "The Attribute does not register a specific substance (such as wood, metal, lead, salt, etc.), a specific colour (such as yellow, blue, green, etc.), or a specific condition (such as one emotion, shape, number, environment, target group, type of damage, Attribute, etc.) - which is known as the 'aspect'.",
+    compatible_with: ["various_attributes"],
+    source: "Multiverse",
+    picks: 1,
     "assignments": {
       "1": "The substance, colour, or condition plays a rare role in the game. Examples include marble stone, a specific shade of yellow, paranoia, pentagrams, etc.",
       "2": "The substance, colour, or condition plays a uncommon role in the game. Examples include wood, teal, jealousy, numbers divisible by 10, etc.",
@@ -846,12 +861,12 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     }
   },
   {
-    "name": "Acceleration",
-    "key": "acceleration",
-    "description": "The base effect of many Attributes – such as Illusion, Metamorphosis, Transfer, and more – remain in effect for one minute or dramatic scene, as outlined in their descriptions. The Acceleration Limiter can be assigned, with GM permission, to shorten this effective time as most appropriate for the Attribute and player’s vision for the character.",
-    "compatible_with": ["various_attributes"],
-    "source": "Multiverse",
-    "picks": 1,
+    name: "Acceleration",
+    key: "acceleration",
+    description: "The base effect of many Attributes – such as Illusion, Metamorphosis, Transfer, and more – remain in effect for one minute or dramatic scene, as outlined in their descriptions. The Acceleration Limiter can be assigned, with GM permission, to shorten this effective time as most appropriate for the Attribute and player’s vision for the character.",
+    compatible_with: ["various_attributes"],
+    source: "Multiverse",
+    picks: 1,
     "assignments": {
       "0": "Remains in effect as long as the Attribute description indicates (which is usually one minute or dramatic scene)",
       "1": "Remains in effect for 30 seconds (or only part of a dramatic scene)",
@@ -863,12 +878,12 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     }
   },
   {
-    "name": "Haywire",
-    "key": "haywire",
-    "description": "The character’s Attribute is unstable. Whenever the character encounters a specific substance or condition, the Attribute fluctuates wildly and cannot be easily controlled.",
-    "compatible_with": ["various_attributes"],
-    "source": "Multiverse",
-    "picks": 1,
+    name: "Haywire",
+    key: "haywire",
+    description: "The character’s Attribute is unstable. Whenever the character encounters a specific substance or condition, the Attribute fluctuates wildly and cannot be easily controlled.",
+    compatible_with: ["various_attributes"],
+    source: "Multiverse",
+    picks: 1,
     "assignments": {
       "1": "The substance or condition is rare (meteor rock, ginger, eucalyptus, hurricanes), and the fluctuation lasts for one to several rounds.",
       "2": "The substance or condition is uncommon (gold, cinnamon, bamboo, storms), and the fluctuation lasts for one minute or dramatic scene.",
@@ -876,12 +891,12 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     }
   },
   {
-    "name": "Timed",
-    "key": "timed",
-    "description": "This Limiter can only be assigned to Attributes that are ongoing or permanent (not instantaneous) which are typically also incompatible with the Duration Enhancement.",
-    "compatible_with": ["various_attributes"],
-    "source": "Multiverse",
-    "picks": 1,
+    name: "Timed",
+    key: "timed",
+    description: "This Limiter can only be assigned to Attributes that are ongoing or permanent (not instantaneous) which are typically also incompatible with the Duration Enhancement.",
+    compatible_with: ["various_attributes"],
+    source: "Multiverse",
+    picks: 1,
     "assignments": {
       "1": "Attribute remains in effect for up to one hour",
       "2": "Attribute remains in effect for up to one minute or dramatic scene",
@@ -889,12 +904,12 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     }
   },
   {
-    "name": "Replenishment",
-    "key": "replenishment",
-    "description": "This is the defining Limiter for Mana Flux. Nearly every character with this Attribute should have at least 1 assignment of this Limiter and the majority will have 2–4 assignments (or more).",
-    "compatible_with": ["mana_flux"],
-    "source": "Ikaris",
-    "picks": 1,
+    name: "Replenishment",
+    key: "replenishment",
+    description: "This is the defining Limiter for Mana Flux. Nearly every character with this Attribute should have at least 1 assignment of this Limiter and the majority will have 2–4 assignments (or more).",
+    compatible_with: ["mana_flux"],
+    source: "Ikaris",
+    picks: 1,
     "assignments": {
       "1": "Mana replenishes at a rate of 1/minute",
       "2": "Mana replenishes at a rate of 1/5 minutes",
