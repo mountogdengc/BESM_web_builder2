@@ -20,7 +20,7 @@ interface CharacterWithMethods {
   goToStep: (step: number) => void;
   resetCharacter: () => void;
   updateCharacter: (updates: Partial<BesmCharacter>) => void;
-  addAttribute: (template: AttributeTemplate, level?: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], selectedOptions?: string[]) => void;
+  addAttribute: (template: AttributeTemplate, level?: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], selectedOptions?: string[], notes?: string) => void;
   updateAttribute: (id: string, updates: Partial<CharacterAttribute>) => void;
   removeAttribute: (id: string) => void;
   clearTemplates: () => void;
@@ -99,7 +99,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     }
   }, []);
 
-  const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = [], selectedOptions: string[] = []) => {
+  const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = [], selectedOptions: string[] = [], notes: string = '') => {
     const cpCost = calculateAttributeCost(template, level);
     
     const newAttribute: CharacterAttribute = {
@@ -107,7 +107,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       template,
       level,
       cpCost,
-      notes: '',
+      notes: notes || '',
       source: 'custom',
       isCustom: true,
       customInputs: customInputs || {},

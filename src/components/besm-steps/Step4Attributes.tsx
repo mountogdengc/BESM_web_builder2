@@ -22,8 +22,8 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 
 interface Step4AttributesProps {
   character: BesmCharacter;
-  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[]) => void;
-  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[] }) => void;
+  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[], notes?: string) => void;
+  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -265,6 +265,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [selectedAttribute, setSelectedAttribute] = useState<ExtendedAttributeTemplate | null>(null);
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
+  const [attributeNotes, setAttributeNotes] = useState('');
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
@@ -276,12 +277,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
 
     if (attribute.enhancements && attribute.enhancements.length > 0) {
-      const enhancementStrings = attribute.enhancements.map(e => `${e.template.name} -[${e.template.picks || 1}]`);
+      const enhancementStrings = attribute.enhancements.map(e => `${e.template.name} -${e.template.picks || 1}`);
       parts.push(...enhancementStrings);
     }
 
     if (attribute.limiters && attribute.limiters.length > 0) {
-      const limiterStrings = attribute.limiters.map(l => `${l.template.name} +[${l.template.picks || 1}]`);
+      const limiterStrings = attribute.limiters.map(l => `${l.template.name} +${l.assignments ?? (l.template.picks ?? 1)}`);
       parts.push(...limiterStrings);
     }
 
@@ -321,6 +322,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setSelectedOptions(existingAttribute.selectedOptions || []);
       setCurrentEnhancements(existingAttribute.enhancements || []);
       setCurrentLimiters(existingAttribute.limiters || []);
+      setAttributeNotes(existingAttribute.notes || '');
     } else {
       setEditingAttribute(null);
       setAttributeLevel(1);
@@ -374,12 +376,13 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined,
         enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined,
         limiters: currentLimiters.length > 0 ? currentLimiters : undefined,
-        selectedOptions: selectedOptions.length > 0 ? selectedOptions : undefined
+        selectedOptions: selectedOptions.length > 0 ? selectedOptions : undefined,
+        notes: attributeNotes
       };
       if (editingAttribute) {
         onAttributeUpdate(editingAttribute.id, payload);
       } else {
-        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters, payload.selectedOptions);
+        onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters, payload.selectedOptions, attributeNotes);
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -388,6 +391,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setCurrentEnhancements([]);
       setCurrentLimiters([]);
       setSelectedOptions([]);
+      setAttributeNotes('');
     }
   };
   
@@ -600,6 +604,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
               {renderAttributeOptions()}
 
+              {/* Show attribute notes (preview) if any */}
+              {attributeNotes && (
+                <div style={{ marginTop: '12px', padding: '10px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '6px' }}>
+                  <h4 style={{ margin: 0, marginBottom: '6px', fontWeight: 'bold' }}>Attribute Description</h4>
+                  <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{attributeNotes}</p>
+                </div>
+              )}
+
               <div style={styles.enhancementButtons}>
                 <button 
                   style={styles.enhancementButton}
@@ -659,7 +671,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                         <div style={{display: 'flex', justifyContent: 'space-between'}}>
                           <span style={{fontWeight: 'bold'}}>{limiter.template.name}</span>
                           <div>
-                            <span style={{marginRight: '10px'}}>Picks: {limiter.template.picks}</span>
+                            <span style={{marginRight: '10px'}}>Picks: {limiter.assignments ?? limiter.template.picks}</span>
                             <button 
                               onClick={() => handleRemoveLimiter(limiter.id)}
                               style={{
@@ -683,6 +695,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
+              {/* Attribute notes input */}
+              <div style={{ marginTop: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Description / Notes</label>
+                <textarea
+                  value={attributeNotes}
+                  onChange={(e) => setAttributeNotes(e.target.value)}
+                  placeholder="Add a description for this attribute..."
+                  style={{ width: '100%', minHeight: '70px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
+                />
+              </div>
+
+              {/* Cost and effective level */}
               <div style={{marginBottom: '16px'}}>
                 <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
                 {(currentEnhancements.length > 0 || currentLimiters.length > 0) && (
