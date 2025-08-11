@@ -103,6 +103,8 @@ export interface CharacterAttribute {
   defects: AttributeDefect[];
   limiters: AttributeLimiter[];
   selectedOptions?: string[];
+  // If this attribute is an Alternate Form, it may carry a form configuration
+  alternateForm?: AlternateFormConfig;
 }
 
 export interface CharacterDefect {
@@ -126,6 +128,41 @@ export interface CharacterSkill {
   source: TemplateSource;
   customInputs?: Record<string, any>;
   category?: string;
+}
+
+// Alternate Form scaffolding types
+export interface AlternateFormAttributeReduction {
+  attributeId: string;      // base attribute id to reduce in form
+  reduceByLevels: number;   // how many levels reduced in the form
+  refundedCP: number;       // computed: cost_per_level * reduceByLevels
+}
+
+export interface AlternateFormDefectBuyoff {
+  defectId: string;         // base defect id to buy off in form
+  costCP: number;           // CP required to buy off the defect within form
+}
+
+export interface AlternateFormConfig {
+  id: string;
+  name: string;
+  notes?: string;
+  iconUrl?: string;
+  level: number;            // should mirror the attribute level
+  budgetCP: number;         // computed = 5 * level
+  // Deltas relative to base character
+  formAttributes: CharacterAttribute[];  // attributes added or overridden only while in form
+  formDefects: CharacterDefect[];        // defects added only while in form
+  reducedBaseAttributes?: AlternateFormAttributeReduction[];
+  boughtOffBaseDefects?: AlternateFormDefectBuyoff[];
+  // Optional stat adjustments while in form (deltas from base)
+  statDeltas?: {
+    body: number;
+    mind: number;
+    soul: number;
+  };
+  // Derived at save time
+  spentCP: number;
+  remainingCP: number;
 }
 
 // Helper function to create an empty BESM character

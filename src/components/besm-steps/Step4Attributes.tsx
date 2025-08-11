@@ -1,8 +1,9 @@
 import React, { useState, useEffect, CSSProperties } from 'react';
-import { BesmCharacter, CharacterAttribute, AttributeEnhancement } from '../../types/besm-character';
+import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
+import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -23,7 +24,7 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 interface Step4AttributesProps {
   character: BesmCharacter;
   onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[], notes?: string) => void;
-  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string }) => void;
+  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -266,6 +267,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
   const [attributeNotes, setAttributeNotes] = useState('');
+  const [isAfBuilderOpen, setIsAfBuilderOpen] = useState(false);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
@@ -612,7 +614,48 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
+              {/* Alternate Form summary if present on editing attribute */}
+              {editingAttribute?.alternateForm && (
+                <div style={{ marginTop: '12px', padding: '10px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '6px' }}>
+                  <h4 style={{ margin: 0, marginBottom: '6px', fontWeight: 'bold' }}>Alternate Form</h4>
+                  <div style={{ fontWeight: 600 }}>{editingAttribute.alternateForm.name}</div>
+                  {editingAttribute.alternateForm.notes && (
+                    <p style={{ marginTop: 6, whiteSpace: 'pre-wrap' }}>{editingAttribute.alternateForm.notes}</p>
+                  )}
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {editingAttribute.alternateForm.level}</span>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Budget: {editingAttribute.alternateForm.budgetCP} CP</span>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Spent: {editingAttribute.alternateForm.spentCP} CP</span>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Remaining: {editingAttribute.alternateForm.remainingCP} CP</span>
+                  </div>
+                  {editingAttribute.alternateForm.formAttributes?.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>Form Attributes</div>
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                        {editingAttribute.alternateForm.formAttributes.map(fa => (
+                          <li key={fa.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8, marginBottom: 6, background: 'white' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ fontWeight: 600 }}>{fa.template.name}</span>
+                              <span style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>L{fa.level} • {fa.cpCost} CP</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div style={styles.enhancementButtons}>
+                {/* Show Alternate Form builder button when editing an Alternate Form attribute */}
+                {editingAttribute && (editingAttribute.template.name.toLowerCase() === 'alternate form' || editingAttribute.template.key === 'alternate_form') && (
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
+                    onClick={() => setIsAfBuilderOpen(true)}
+                  >
+                    Build Alternate Form
+                  </button>
+                )}
                 <button 
                   style={styles.enhancementButton}
                   onClick={handleOpenEnhancementModal}
@@ -711,42 +754,56 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <p style={styles.totalCost}>Total Cost: {calculateAttributeCost()} CP</p>
                 {(currentEnhancements.length > 0 || currentLimiters.length > 0) && (
                   <p style={{...styles.totalCost, fontSize: '0.9rem', color: 'var(--besm-dark-text)'}}>
-                    Level: {attributeLevel} ({calculateEffectiveLevel()}) - Effective Level: {calculateEffectiveLevel()}
+                    Level: {attributeLevel} ({calculateEffectiveLevel()})
                   </p>
                 )}
-                {/* Validation warnings for effective level limits */}
-                {(() => {
-                  const effectiveLevel = calculateEffectiveLevel();
-                  const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
-                  
-                  if (!isWeaponAttribute && effectiveLevel === 1 && currentEnhancements.length > 0) {
-                    return (
-                      <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
-                        ⚠️ Warning: Cannot add more enhancements - effective level cannot drop below 1
-                      </p>
-                    );
-                  }
-                  
-                  if (isWeaponAttribute && effectiveLevel === -1) {
-                    return (
-                      <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
-                        ⚠️ Warning: Cannot add more enhancements - weapon effective level cannot drop below -1
-                      </p>
-                    );
-                  }
-                  
-                  if (isWeaponAttribute && effectiveLevel <= 0) {
-                    return (
-                      <p style={{fontSize: '0.8rem', color: 'var(--besm-orange)', marginTop: '4px'}}>
-                        ℹ️ Note: Level {effectiveLevel} weapons have special damage rules (see BESM rulebook)
-                      </p>
-                    );
-                  }
-                  
-                  return null;
-                })()}
               </div>
 
+              {/* Validation warnings for effective level limits */}
+              {(() => {
+                const effectiveLevel = calculateEffectiveLevel();
+                const isWeaponAttribute = selectedAttribute.name.toLowerCase().includes('weapon');
+
+                if (!isWeaponAttribute && effectiveLevel === 1 && currentEnhancements.length > 0) {
+                  return (
+                    <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
+                      ⚠️ Warning: Cannot add more enhancements - effective level cannot drop below 1
+                    </p>
+                  );
+                }
+
+                if (isWeaponAttribute && effectiveLevel === -1) {
+                  return (
+                    <p style={{fontSize: '0.8rem', color: 'var(--besm-red)', marginTop: '4px'}}>
+                      ⚠️ Warning: Cannot add more enhancements - weapon effective level cannot drop below -1
+                    </p>
+                  );
+                }
+
+                if (isWeaponAttribute && effectiveLevel <= 0) {
+                  return (
+                    <p style={{fontSize: '0.8rem', color: 'var(--besm-orange)', marginTop: '4px'}}>
+                      ℹ️ Note: Level {effectiveLevel} weapons have special damage rules (see BESM rulebook)
+                    </p>
+                  );
+                }
+
+                return null;
+              })()}
+
+              {/* Alternate Form Builder Modal mount */}
+              {editingAttribute && (
+                <AlternateFormBuilderModal
+                  open={isAfBuilderOpen}
+                  onClose={() => setIsAfBuilderOpen(false)}
+                  attributeId={editingAttribute.id}
+                  level={attributeLevel}
+                  character={character}
+                  existingConfig={editingAttribute.alternateForm}
+                  onSave={(config) => onAttributeUpdate(editingAttribute.id, { alternateForm: config })}
+                />
+              )}
+              
               <button
                 onClick={handleAddOrUpdateAttribute}
                 style={styles.actionButton}
@@ -754,6 +811,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               >
                 {editingAttribute ? 'Update Attribute' : 'Add Attribute'}
               </button>
+              
             </div>
           ) : (
             <div style={styles.placeholder}>

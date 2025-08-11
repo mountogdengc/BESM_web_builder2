@@ -7,7 +7,6 @@ import { Step2Stats } from './besm-steps/Step2Stats';
 import { Step3Templates } from './besm-steps/Step3Templates';
 import { Step4Attributes } from './besm-steps/Step4Attributes';
 import { Step5Defects } from './besm-steps/Step5Defects';
-import { Step6Skills } from './besm-steps/Step6Skills';
 import { Step7FinalTouches } from './besm-steps/Step7FinalTouches';
 
 export function CharacterBuilder() {
@@ -227,13 +226,6 @@ export function CharacterBuilder() {
         );
       case 6:
         return (
-          <Step6Skills
-            character={character}
-            onCharacterChange={safeUpdateCharacter}
-          />
-        );
-      case 7:
-        return (
           <Step7FinalTouches
             character={character}
             onCharacterChange={safeUpdateCharacter}
@@ -260,7 +252,7 @@ export function CharacterBuilder() {
         </div>
         <StepNavigation
           currentStep={currentStep}
-          totalSteps={7}
+          totalSteps={6}
           onNext={nextStep}
           onPrev={prevStep}
           onGoToStep={goToStep}

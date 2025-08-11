@@ -17,7 +17,6 @@ const STEP_NAMES = [
   'Templates',
   'Attributes',
   'Defects',
-  'Skills',
   'Final Touches'
 ];
 

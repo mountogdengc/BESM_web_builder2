@@ -7,4 +7,10 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  server: {
+    // Bind to all interfaces to avoid IPv4/IPv6 localhost mismatch issues
+    host: true,
+    port: 5175,
+    strictPort: true,
+  },
 });

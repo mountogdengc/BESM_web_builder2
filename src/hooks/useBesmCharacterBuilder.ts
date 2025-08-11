@@ -7,6 +7,7 @@ import {
   CharacterDefect,
   AttributeEnhancement,
   AttributeLimiter,
+  AlternateFormConfig,
   createEmptyBesmCharacter,
 } from '../types/besm-character';
 import { AttributeTemplate } from '../data/attributesLibrary';
@@ -38,6 +39,8 @@ interface CharacterWithMethods {
   applyClassTemplate: (template: ClassTemplate) => void;
   removeClassTemplate: () => void;
   calculateEffectiveLevel: (level: number, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], attributeName?: string) => number;
+  computeAlternateFormBudget: (level: number) => number;
+  saveAlternateFormConfig: (attributeId: string, config: AlternateFormConfig) => void;
   currentStep: number;
 }
 
@@ -64,6 +67,11 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       ...prev,
       ...updates
     }));
+  }, []);
+
+  // Alternate Form helpers
+  const computeAlternateFormBudget = useCallback((level: number) => {
+    return Math.max(0, level * 5);
   }, []);
 
   const goToStep = useCallback((step: number) => {
@@ -163,6 +171,28 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       };
     });
   }, [calculateAttributeCost, addToast, calculateEffectiveLevel]);
+
+  const saveAlternateFormConfig = useCallback((attributeId: string, config: AlternateFormConfig) => {
+    setCharacter((prev: BesmCharacter) => {
+      const idx = prev.attributes.findIndex(a => a.id === attributeId);
+      if (idx === -1) return prev;
+      const attr = prev.attributes[idx];
+      const level = config.level ?? attr.level;
+      const normalizedConfig: AlternateFormConfig = {
+        ...config,
+        level,
+        budgetCP: computeAlternateFormBudget(level),
+        spentCP: config.spentCP ?? 0,
+        remainingCP: Math.max(0, computeAlternateFormBudget(level) - (config.spentCP ?? 0)),
+      };
+      const attributes = [...prev.attributes];
+      attributes[idx] = {
+        ...attr,
+        alternateForm: normalizedConfig,
+      };
+      return { ...prev, attributes };
+    });
+  }, [computeAlternateFormBudget]);
 
   const removeAttribute = useCallback((id: string) => {
     setCharacter((prev: BesmCharacter) => ({
@@ -333,6 +363,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     applyClassTemplate,
     removeClassTemplate,
     calculateEffectiveLevel,
+    computeAlternateFormBudget,
+    saveAlternateFormConfig,
     currentStep,
   };
 };
