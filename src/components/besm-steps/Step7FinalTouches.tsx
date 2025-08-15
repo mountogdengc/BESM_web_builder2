@@ -149,11 +149,22 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
       trySet('PLAYER NAME', (character as any).playerName || '');
       trySet('GM NAME', (character as any).gmName || '');
       trySet('CHARACTER POINTS', String(character.totalCP ?? ''));
-      // Templates/basic identity
-      trySet('RACE', typeof character.race === 'string' ? character.race : (character.race as any)?.name || '');
-      trySet('CLASS', typeof character.characterClass === 'string' ? character.characterClass : (character.characterClass as any)?.name || '');
+      // Templates/basic identity (prefer templates.* if present)
+      const raceName = (character.templates?.race as any)?.name
+        || (typeof (character as any).race === 'string' ? (character as any).race : (character as any).race?.name)
+        || '';
+      const className = (character.templates?.class as any)?.name
+        || (typeof character.characterClass === 'string' ? character.characterClass : (character.characterClass as any)?.name)
+        || '';
+      const sizeName = (character.templates?.size as any)?.name
+        || (typeof (character as any).size === 'string' ? (character as any).size : (character as any).size?.name)
+        || '';
+      trySet('RACE', raceName);
+      trySet('CLASS', className);
       trySet('HABITAT', (character as any).habitat || '');
-      trySet('SIZE-HEIGHT-WEIGHT', (character as any).sizeText || (typeof character.size === 'string' ? character.size : (character.size as any)?.name || ''));
+      const sizeText = (character as any).sizeText
+        || [sizeName, (character as any).height, (character as any).weight].filter(Boolean).join(' ');
+      trySet('SIZE-HEIGHT-WEIGHT', sizeText);
       
       // Core stats and derived
       trySet('BODY', String(character.stats.body));
@@ -163,8 +174,9 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
       trySet('ENERGY POINTS', String(character.derivedValues.energyPoints));
       trySet('ACV', String(character.derivedValues.attackCombatValue));
       trySet('DCV', String(character.derivedValues.defenseCombatValue));
-      // Optional fields if present in derived values
-      trySet('DAMAGE MULTIPLIER', String((character as any).derivedValues?.damageMultiplier ?? ''));
+      // Damage Multiplier: map from derived damage value if multiplier not explicitly present
+      const dmgMult = (character as any).derivedValues?.damageMultiplier ?? character.derivedValues.damage;
+      trySet('DAMAGE MULTIPLIER', String(dmgMult ?? ''));
       
       // Game notes: combine notes, background, personality
       const notesBlock = [character.notes, character.background, character.personality].filter(Boolean).join('\n\n');
@@ -202,6 +214,10 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         trySet(`BP.${idx}`, dpoints);
       }
 
+      // Improve compatibility of filled fields in viewers
+      try { (form as any).updateFieldAppearances?.(); } catch {}
+      // Optionally flatten so text is baked in and always visible
+      try { form.flatten(); } catch {}
       const filled = await pdfDoc.save();
       const blob = new Blob([filled], { type: 'application/pdf' });
       const objectUrl = URL.createObjectURL(blob);

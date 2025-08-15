@@ -795,7 +795,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Shortcoming",
         "key": "",
         "rank": 1,
-        "cp_refund": -1,
+        "cp_refund": 1,
         "user_description": "(Body: Major - Agility)",
         "enhancements": [],
         "limiters": [],
@@ -806,7 +806,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Shortcoming",
         "key": "",
         "rank": 1,
-        "cp_refund": -1,
+        "cp_refund": 1,
         "user_description": "(Body: Minor - Running Speed)",
         "enhancements": [],
         "limiters": [],
@@ -825,17 +825,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "stats": [
       {
         "body_adj": 1,
-        "mind_adj": null,
-        "soul_adj": null
-      },
-      {
-        "body_adj": null,
         "mind_adj": 1,
-        "soul_adj": null
-      },
-      {
-        "body_adj": null,
-        "mind_adj": null,
         "soul_adj": 2
       }
     ],
@@ -1224,17 +1214,13 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "template": "race",
     "baseSize": {
       "size_rank": 0,
-      "size_name": "Medium",
-      "name": "Medium"
+      "size_name": "Medium"
     },
     "stats": [
       {
         "body_adj": null,
-        "mind_adj": null,
-        "soul_adj": null,
-        "stat": "Mind",
-        "value": 3,
-        "points": 6
+        "mind_adj": 3,
+        "soul_adj": null
       }
     ],
     "attributes": [
@@ -1365,21 +1351,88 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
-    "stats": [],
-    "attributes": [],
-    "defects": [
+    "stats": [
       {
-        "custom_name": "Unique Defect",
+        "body_adj": 2,
+        "mind_adj": null,
+        "soul_adj": null
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Immunity (Heat)",
         "key": "",
-        "rank": 1,
-        "cp_refund": 3,
-        "user_description": "(Must Bond to Host Body)",
+        "level": 5,
+        "points": 15,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Flight",
+        "key": "",
+        "level": 2,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Fire Breath",
+        "key": "",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Continuing -1; Range -1; Deplete +2)",
         "enhancements": [],
         "limiters": [],
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "defects": []
   },
   {
     "race_name": "SHAPECHANGER",
@@ -1389,8 +1442,144 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_name": "Medium"
     },
     "stats": [],
-    "attributes": [],
+    "attributes": [
+      {
+        "custom_name": "Dynamic Powers",
+        "key": "",
+        "level": 3,
+        "points": 30,
+        "baseLevel": 0,
+        "user_description": "(Major: Shapeshifting -1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 0,
+        "user_description": "",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": []
+  },
+  {
+    "race_name": "WEREWOLF - BASE FORM",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "stats": [
+      {
+        "body_adj": 2,
+        "mind_adj": null,
+        "soul_adj": null
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Alternate Form",
+        "key": "",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Wolf Form: 20 Points; Delay +1; Concentration +2)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Connected",
+        "key": "",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": "(Lycanthrope Community)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Heightened Awareness",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 0,
+        "user_description": "",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": "(Blood)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
     "defects": [
+      {
+        "custom_name": "Cursed",
+        "key": "",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(Werewolf)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Involuntary Change",
+        "key": "",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Full Moon)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Nightmares",
+        "key": "",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "Flashbacks of Wolf Kills",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
       {
         "custom_name": "Skeleton in the Closet",
         "key": "",
@@ -1441,7 +1630,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Features",
         "key": "features",
         "level": 1,
-        "points": 0,
+        "points": 1,
         "baseLevel": 0,
         "user_description": "(Low-Light Vision)",
         "enhancements": [],
@@ -1628,7 +1817,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Unique Defect",
         "key": "",
         "rank": 1,
-        "cp_refund": 0,
+        "cp_refund": 2,
         "user_description": "(Suffers Triple Damage from Silver Weapons)",
         "enhancements": [],
         "limiters": [],
@@ -1638,30 +1827,17 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     ]
   },
   {
-    "race_name": "Unnamed Race",
+    "race_name": "WOOLIE",
     "template": "race",
     "baseSize": {
       "size_rank": 0,
-      "size_name": "Medium",
-      "rank": 0,
-      "name": "Medium"
+      "size_name": "Medium"
     },
     "stats": [
       {
-        "body_adj": null,
+        "body_adj": 2,
         "mind_adj": null,
-        "soul_adj": null,
-        "stat": "Body",
-        "value": 2,
-        "points": 4
-      },
-      {
-        "body_adj": null,
-        "mind_adj": null,
-        "soul_adj": null,
-        "stat": "Soul",
-        "value": 1,
-        "points": 2
+        "soul_adj": 1
       }
     ],
     "attributes": [

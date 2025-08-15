@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AppliedTemplate } from '../../types/besm-character';
 import { ClassTemplate, getAllClassTemplates } from '../../data/classTemplatesLibrary';
 import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
@@ -7,6 +8,8 @@ interface Step3TemplatesProps {
   onClassTemplateChange: (template: ClassTemplate | null) => void;
   onRaceTemplateChange: (template: RaceTemplate | null) => void;
   onSizeTemplateChange: (template: SizeTemplate | null) => void;
+  appliedTemplates?: AppliedTemplate[];
+  onRemoveAppliedTemplate?: (appliedId: string) => void;
 }
 
 // Helper function to safely access attribute name
@@ -41,7 +44,9 @@ const getTemplateName = (template: any): string => {
 export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   onClassTemplateChange,
   onRaceTemplateChange,
-  onSizeTemplateChange
+  onSizeTemplateChange,
+  appliedTemplates = [],
+  onRemoveAppliedTemplate,
 }) => {
   const [classTemplates, setClassTemplates] = useState<ClassTemplate[]>([]);
   const [raceTemplates, setRaceTemplates] = useState<RaceTemplate[]>([]);
@@ -89,9 +94,13 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     const templates = activeTab === 'class' ? classTemplates :
                      activeTab === 'race' ? raceTemplates :
                      sizeTemplates;
-    if (!searchTerm.trim()) return templates;
+    // Hide pseudo-races that are actually Alternate Forms
+    const baseFiltered = activeTab === 'race'
+      ? templates.filter((t: any) => t.race_name !== 'WEREWOLF - WOLF FORM')
+      : templates;
+    if (!searchTerm.trim()) return baseFiltered;
     const searchLower = searchTerm.toLowerCase();
-    return templates.filter(template => {
+    return baseFiltered.filter(template => {
       const name = getTemplateName(template);
       const description = 'description' in template ? String(template.description || '') : '';
       return name.toLowerCase().includes(searchLower) || description.toLowerCase().includes(searchLower);
@@ -159,6 +168,31 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       marginBottom: '24px',
       border: '2px solid var(--besm-purple)',
     },
+    appliedList: {
+      marginTop: '12px',
+      borderTop: '1px dashed var(--besm-light-gray)',
+      paddingTop: '12px',
+    },
+    appliedItem: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: '#fff',
+      border: '1px solid var(--besm-light-gray)',
+      borderRadius: '6px',
+      padding: '8px 12px',
+      marginBottom: '8px',
+    },
+    removeBtn: {
+      backgroundColor: 'var(--besm-pink)',
+      color: '#fff',
+      border: 'none',
+      borderRadius: '4px',
+      padding: '6px 10px',
+      cursor: 'pointer',
+      fontFamily: "'Bangers', cursive",
+      letterSpacing: '0.5px',
+    },
     summaryGrid: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -214,6 +248,30 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       marginBottom: '4px',
       color: 'var(--besm-dark-text)',
     },
+  };
+
+  // Render helpers for stat adjustments: omit null/undefined and 0; add '+' for positives
+  const formatAdj = (label: string, v: number | null | undefined): string | null => {
+    if (v == null || v === 0) return null;
+    const sign = v > 0 ? '+' : '';
+    return `${label}: ${sign}${v}`;
+  };
+
+  const renderStatAdjustments = (s: any): string | null => {
+    const parts = [
+      formatAdj('Body', s.body_adj),
+      formatAdj('Mind', s.mind_adj),
+      formatAdj('Soul', s.soul_adj),
+    ].filter(Boolean) as string[];
+
+    if (parts.length) return parts.join(', ');
+
+    if (s.stat && s.value != null) {
+      const sign = s.value > 0 ? '+' : '';
+      const cp = s.points != null ? ` (${s.points} CP)` : '';
+      return `${s.stat}: ${sign}${s.value}${cp}`;
+    }
+    return null;
   };
 
   return (
@@ -275,6 +333,28 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             <p style={{ textTransform: 'uppercase' }}>{selectedSize?.name || 'Medium'}</p>
           </div>
         </div>
+        {!!appliedTemplates?.length && (
+          <div style={styles.appliedList}>
+            <h4 style={{ fontWeight: 'bold', marginBottom: '8px' }}>Applied Templates:</h4>
+            {appliedTemplates.map((t) => (
+              <div key={t.id} style={styles.appliedItem}>
+                <span style={{ fontFamily: "'Comic Neue', cursive" }}>
+                  <strong style={{ textTransform: 'capitalize' }}>{t.type}</strong>: {t.name}
+                </span>
+                {onRemoveAppliedTemplate && (
+                  <button
+                    type="button"
+                    style={styles.removeBtn}
+                    onClick={() => onRemoveAppliedTemplate(t.id)}
+                    title="Remove this applied template"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       
       <div style={styles.templatesGrid}>
@@ -355,16 +435,15 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                   {activeTab === 'race' ? 'Stat Adjustments' : 'Stats'}:
                 </h4>
                 <ul style={styles.detailList}>
-                  {selectedTemplate.stats.map((stat: any, index: number) => (
-                    <li key={index} style={styles.detailListItem}>
-                      {stat.body_adj !== undefined && `Body: ${stat.body_adj > 0 ? '+' : ''}${stat.body_adj}`}
-                      {stat.mind_adj !== undefined && `, Mind: ${stat.mind_adj > 0 ? '+' : ''}${stat.mind_adj}`}
-                      {stat.soul_adj !== undefined && `, Soul: ${stat.soul_adj > 0 ? '+' : ''}${stat.soul_adj}`}
-                      {stat.stat && (
-                        <>{stat.stat}: +{stat.value} ({stat.points} CP)</>
-                      )}
-                    </li>
-                  ))}
+                  {selectedTemplate.stats.map((stat: any, index: number) => {
+                    const text = renderStatAdjustments(stat);
+                    if (!text) return null;
+                    return (
+                      <li key={index} style={styles.detailListItem}>
+                        {text}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

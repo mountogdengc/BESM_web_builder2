@@ -4,6 +4,7 @@ import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibr
 import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
 import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
+import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -270,6 +271,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [isAfBuilderOpen, setIsAfBuilderOpen] = useState(false);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  // Companion builder modal state
+  const [isCompanionOpen, setIsCompanionOpen] = useState(false);
+  const [companionConfig, setCompanionConfig] = useState<CompanionConfig | undefined>(undefined);
 
   const formatAttributeDetails = (attribute: CharacterAttribute): string => {
     const parts: string[] = [];
@@ -375,7 +379,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     if (selectedAttribute) {
       const payload = {
         level: attributeLevel,
-        customInputs: Object.keys(customInputs).length > 0 ? customInputs : undefined,
+        customInputs: (() => {
+          // Merge companion config into custom inputs if present
+          const base = { ...customInputs };
+          if (selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && companionConfig) {
+            base.companionConfig = companionConfig;
+          }
+          return Object.keys(base).length > 0 ? base : undefined;
+        })(),
         enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined,
         limiters: currentLimiters.length > 0 ? currentLimiters : undefined,
         selectedOptions: selectedOptions.length > 0 ? selectedOptions : undefined,
@@ -394,6 +405,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setCurrentLimiters([]);
       setSelectedOptions([]);
       setAttributeNotes('');
+      setCompanionConfig(undefined);
     }
   };
   
@@ -519,9 +531,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     if (editingAttribute) {
       setCurrentEnhancements(editingAttribute.enhancements || []);
       setCurrentLimiters(editingAttribute.limiters || []);
+      // Preload companion config when editing a Companion attribute
+      const isCompanion = editingAttribute.template?.key === 'companion' || editingAttribute.template?.name?.toLowerCase() === 'companion';
+      if (isCompanion) {
+        const cfg = (editingAttribute.customInputs as any)?.companionConfig;
+        setCompanionConfig(cfg);
+      } else {
+        setCompanionConfig(undefined);
+      }
     } else {
       setCurrentEnhancements([]);
       setCurrentLimiters([]);
+      setCompanionConfig(undefined);
     }
   }, [editingAttribute]);
 
@@ -549,6 +570,24 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         currentLimiters={currentLimiters}
         onAddLimiter={handleAddLimiter}
       />
+
+      {/* Companion Builder Modal */}
+      {selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && (
+        <CompanionBuilderModal
+          open={isCompanionOpen}
+          onClose={() => setIsCompanionOpen(false)}
+          initial={companionConfig}
+          onSave={(cfg) => {
+            setCompanionConfig(cfg);
+            setIsCompanionOpen(false);
+            // Provide a handy summary in the notes if empty
+            if (!attributeNotes) {
+              const budget = cfg.level * 10;
+              setAttributeNotes(`Companion: ${cfg.name} • Level ${cfg.level} • Budget ${budget} CP`);
+            }
+          }}
+        />
+      )}
 
       <div style={styles.mainContent}>
         <div style={styles.leftPanel}>
@@ -602,6 +641,23 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 />
               </div>
 
+              {/* Show Companion editor for Companion attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
+                    onClick={() => setIsCompanionOpen(true)}
+                  >
+                    Edit Companion...
+                  </button>
+                  {companionConfig && (
+                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                      {companionConfig.name} • L{companionConfig.level} • Budget {companionConfig.level * 10} CP
+                    </span>
+                  )}
+                </div>
+              )}
+
               {renderCustomInputs()}
 
               {renderAttributeOptions()}
@@ -623,7 +679,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     <p style={{ marginTop: 6, whiteSpace: 'pre-wrap' }}>{editingAttribute.alternateForm.notes}</p>
                   )}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {editingAttribute.alternateForm.level}</span>
+                    {(() => {
+                      const enh = currentEnhancements?.length || 0;
+                      const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                      const eff = Math.max(1, attributeLevel - enh + lim);
+                      return (
+                        <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {attributeLevel} ({eff})</span>
+                      );
+                    })()}
                     <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Budget: {editingAttribute.alternateForm.budgetCP} CP</span>
                     <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Spent: {editingAttribute.alternateForm.spentCP} CP</span>
                     <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Remaining: {editingAttribute.alternateForm.remainingCP} CP</span>
@@ -792,17 +855,25 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               })()}
 
               {/* Alternate Form Builder Modal mount */}
-              {editingAttribute && (
-                <AlternateFormBuilderModal
-                  open={isAfBuilderOpen}
-                  onClose={() => setIsAfBuilderOpen(false)}
-                  attributeId={editingAttribute.id}
-                  level={attributeLevel}
-                  character={character}
-                  existingConfig={editingAttribute.alternateForm}
-                  onSave={(config) => onAttributeUpdate(editingAttribute.id, { alternateForm: config })}
-                />
-              )}
+              {editingAttribute && (() => {
+                const enh = currentEnhancements?.length || 0;
+                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                const eff = Math.max(1, attributeLevel - enh + lim);
+                const budgetOverride = eff * 5;
+                return (
+                  <AlternateFormBuilderModal
+                    open={isAfBuilderOpen}
+                    onClose={() => setIsAfBuilderOpen(false)}
+                    attributeId={editingAttribute.id}
+                    level={attributeLevel}
+                    effectiveLevel={eff}
+                    character={character}
+                    existingConfig={editingAttribute.alternateForm}
+                    budgetOverride={budgetOverride}
+                    onSave={(config) => onAttributeUpdate(editingAttribute.id, { alternateForm: config })}
+                  />
+                );
+              })()}
               
               <button
                 onClick={handleAddOrUpdateAttribute}
@@ -833,7 +904,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <span style={styles.attributeName}>{attr.template.name}</span>
                   <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
                 </div>
-                <div>Level: {attr.level}</div>
+                <div>{(() => { const enh = (attr.enhancements||[]).length; const lim = (attr.limiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0); const eff = Math.max(1, (attr.level||1) - enh + lim); return `Level: ${attr.level}${(enh||lim)?` (${eff})`:''}`; })()}</div>
                 <div>Cost: {attr.cpCost} CP</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--besm-drk-blue)', marginTop: '4px' }}>
                   {formatAttributeDetails(attr)}

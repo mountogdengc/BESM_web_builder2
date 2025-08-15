@@ -1,6 +1,6 @@
 import React, { useState, CSSProperties } from 'react';
-import { BesmCharacter, CharacterDefect, DefectTemplate } from '../../types/besm-character';
-import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
+import { BesmCharacter, CharacterDefect } from '../../types/besm-character';
+import { DEFECTS_LIBRARY, DefectTemplate } from '../../data/defectsLibrary';
 
 interface Step5DefectsProps {
   character: BesmCharacter;
@@ -178,6 +178,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '12px',
     boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
     borderLeft: '5px solid var(--besm-green)',
+    color: 'var(--besm-black)',
   },
   selectedCardHeader: {
     display: 'flex',
@@ -185,7 +186,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     marginBottom: '8px',
     fontWeight: 'bold',
-    color: 'var(--besm-drk-blue)',
+    color: 'var(--besm-black)',
   },
   removeButton: {
     background: 'none',
@@ -380,8 +381,8 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                   <button onClick={() => handleRemoveDefect(defect.id)} style={styles.removeButton}>×</button>
                 </div>
                 <div style={{ ...styles.itemHeader, justifyContent: 'flex-start', gap: '16px' }}>
-                  <span style={{ ...styles.itemCost, backgroundColor: 'var(--besm-blue)' }}>Rank {defect.rank}</span>
-                  <span style={styles.itemCost}>+{defect.cpRefund} CP</span>
+                  <span style={{ ...styles.itemCost, backgroundColor: 'var(--besm-blue)', color: 'var(--besm-black)' }}>Rank {defect.rank}</span>
+                  <span style={{ ...styles.itemCost, color: 'var(--besm-black)' }}>+{defect.cpRefund} CP</span>
                 </div>
               </div>
             ))}

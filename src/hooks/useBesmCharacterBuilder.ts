@@ -10,9 +10,12 @@ import {
   AlternateFormConfig,
   createEmptyBesmCharacter,
 } from '../types/besm-character';
-import { AttributeTemplate } from '../data/attributesLibrary';
+import { AttributeTemplate, getAttributeByKey, ATTRIBUTES_LIBRARY } from '../data/attributesLibrary';
 import { ClassTemplate } from '../data/classTemplatesLibrary';
-import { DefectTemplate } from '../data/defectsLibrary';
+import { RaceTemplate, getAllRaceTemplates } from '../data/raceTemplatesLibrary';
+import { LIMITERS_LIBRARY } from '../data/limitersLibrary';
+import { SizeTemplate } from '../data/sizeTemplatesLibrary';
+import { DefectTemplate, DEFECTS_LIBRARY } from '../data/defectsLibrary';
 
 interface CharacterWithMethods {
   character: BesmCharacter;
@@ -36,8 +39,12 @@ interface CharacterWithMethods {
   addDefect: (defect: DefectTemplate, rank?: number, customInputs?: Record<string, any>) => void;
   updateDefect: (id: string, updates: Partial<CharacterDefect>) => void;
   removeDefect: (id: string) => void;
+  applyRaceTemplate: (template: RaceTemplate) => void;
   applyClassTemplate: (template: ClassTemplate) => void;
   removeClassTemplate: () => void;
+  applySizeTemplate: (template: SizeTemplate) => void;
+  removeAppliedTemplate: (appliedId: string) => void;
+  removeTemplatesByNameAndType: (type: 'class'|'race'|'size', name: string) => void;
   calculateEffectiveLevel: (level: number, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], attributeName?: string) => number;
   computeAlternateFormBudget: (level: number) => number;
   saveAlternateFormConfig: (attributeId: string, config: AlternateFormConfig) => void;
@@ -61,18 +68,56 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       },
     };
   });
-
   const updateCharacter = useCallback((updates: Partial<BesmCharacter>) => {
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      ...updates
-    }));
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = { ...prev, ...updates } as BesmCharacter;
+      // Recompute CP totals whenever character changes (local calc to avoid order issues)
+      const statCostTotalLocal = (v: number) => (v <= 12 ? v * 2 : 24 + (v - 12) * 4);
+      const attributesCost = (next.attributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (next.defects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const statsCost = statCostTotalLocal(next.stats.body) + statCostTotalLocal(next.stats.mind) + statCostTotalLocal(next.stats.soul);
+      const spent = attributesCost - defectsRefund + statsCost;
+      next.totalPointsSpent = spent;
+      next.availableCP = next.totalCP - spent;
+      return next;
+    });
   }, []);
 
   // Alternate Form helpers
   const computeAlternateFormBudget = useCallback((level: number) => {
     return Math.max(0, level * 5);
   }, []);
+
+  // Save/attach an Alternate Form configuration to a specific attribute
+  const saveAlternateFormConfig = useCallback((attributeId: string, config: AlternateFormConfig) => {
+    setCharacter((prev: BesmCharacter) => {
+      const idx = prev.attributes.findIndex(a => a.id === attributeId);
+      if (idx === -1) return prev;
+      const attr = prev.attributes[idx];
+      const level = config.level ?? attr.level ?? 1;
+      const enhancementPicks = (attr.enhancements || []).length; // enhancements reduce effective level
+      const limiterPicks = (attr.limiters || []).reduce((sum, l) => sum + (l.assignments || 1), 0);
+      const effectiveLevel = Math.max(1, level - enhancementPicks + limiterPicks);
+      const normalizedConfig: AlternateFormConfig = {
+        ...config,
+        level,
+        budgetCP: computeAlternateFormBudget(effectiveLevel),
+        spentCP: config.spentCP ?? 0,
+        remainingCP: Math.max(0, computeAlternateFormBudget(effectiveLevel) - (config.spentCP ?? 0)),
+      };
+      const attributes = [...prev.attributes];
+      attributes[idx] = { ...attr, alternateForm: normalizedConfig } as any;
+      const next: BesmCharacter = { ...prev, attributes } as BesmCharacter;
+      const statCostTotalLocal = (v: number) => (v <= 12 ? v * 2 : 24 + (v - 12) * 4);
+      const attributesCost = (next.attributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (next.defects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const statsCost = statCostTotalLocal(next.stats.body) + statCostTotalLocal(next.stats.mind) + statCostTotalLocal(next.stats.soul);
+      const spent = attributesCost - defectsRefund + statsCost;
+      next.totalPointsSpent = spent;
+      next.availableCP = next.totalCP - spent;
+      return next;
+    });
+  }, [computeAlternateFormBudget]);
 
   const goToStep = useCallback((step: number) => {
     setCurrentStep(Math.max(1, Math.min(step, 7))); // Ensure step is between 1 and 7
@@ -90,6 +135,19 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     const costPerLevel = template.cost_per_level || 2;
     return costPerLevel * level;
   }, []);
+
+  // Stat cost per official formula: 2/pt up to 12 inclusive; after 12 cost 4/pt
+  const statCostTotal = useCallback((value: number) => {
+    if (value <= 0) return 0;
+    return value <= 12 ? value * 2 : 24 + (value - 12) * 4;
+  }, []);
+
+  const computeTotalPointsSpent = useCallback((state: BesmCharacter) => {
+    const attributesCost = state.attributes.reduce((total: number, attr: CharacterAttribute) => total + (attr.cpCost || 0), 0);
+    const defectsRefund = state.defects.reduce((total: number, defect: CharacterDefect) => total + (defect.cpRefund || 0), 0);
+    const statsCost = statCostTotal(state.stats.body) + statCostTotal(state.stats.mind) + statCostTotal(state.stats.soul);
+    return attributesCost - defectsRefund + statsCost;
+  }, [statCostTotal]);
 
   const calculateEffectiveLevel = useCallback((level: number, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = [], attributeName?: string) => {
     const enhancementPicks = enhancements.reduce((total, enhancement) => total + (enhancement.template?.picks || 0), 0);
@@ -125,10 +183,13 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       selectedOptions: selectedOptions || [],
     };
 
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      attributes: [...prev.attributes, newAttribute],
-    }));
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = { ...prev, attributes: [...prev.attributes, newAttribute] };
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
   }, [calculateAttributeCost]);
 
   const updateAttribute = useCallback((id: string, updates: Partial<CharacterAttribute>) => {
@@ -165,40 +226,23 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         cpCost: newCpCost
       };
       
-      return {
-        ...prev,
-        attributes,
-      };
+      const next: BesmCharacter = { ...prev, attributes } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
     });
-  }, [calculateAttributeCost, addToast, calculateEffectiveLevel]);
+  }, [calculateAttributeCost, addToast, calculateEffectiveLevel, computeTotalPointsSpent]);
 
-  const saveAlternateFormConfig = useCallback((attributeId: string, config: AlternateFormConfig) => {
-    setCharacter((prev: BesmCharacter) => {
-      const idx = prev.attributes.findIndex(a => a.id === attributeId);
-      if (idx === -1) return prev;
-      const attr = prev.attributes[idx];
-      const level = config.level ?? attr.level;
-      const normalizedConfig: AlternateFormConfig = {
-        ...config,
-        level,
-        budgetCP: computeAlternateFormBudget(level),
-        spentCP: config.spentCP ?? 0,
-        remainingCP: Math.max(0, computeAlternateFormBudget(level) - (config.spentCP ?? 0)),
-      };
-      const attributes = [...prev.attributes];
-      attributes[idx] = {
-        ...attr,
-        alternateForm: normalizedConfig,
-      };
-      return { ...prev, attributes };
-    });
-  }, [computeAlternateFormBudget]);
 
   const removeAttribute = useCallback((id: string) => {
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      attributes: prev.attributes.filter((attr: CharacterAttribute) => attr.id !== id)
-    }));
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = { ...prev, attributes: prev.attributes.filter((attr: CharacterAttribute) => attr.id !== id) } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
   }, []);
 
   const clearTemplates = useCallback(() => {
@@ -225,10 +269,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
   }, [character.attributes]);
 
   const getTotalPointsSpent = useCallback((): number => {
-    const attributesCost = character.attributes.reduce((total: number, attr: CharacterAttribute) => total + attr.cpCost, 0);
-    const defectsRefund = character.defects.reduce((total: number, defect: CharacterDefect) => total + defect.cpRefund, 0);
-    return attributesCost - defectsRefund;
-  }, [character.attributes, character.defects]);
+    return computeTotalPointsSpent(character);
+  }, [character, computeTotalPointsSpent]);
 
   const getAvailableCP = useCallback(() => character.availableCP, [character.availableCP]);
 
@@ -251,13 +293,24 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
   }, [character, getTotalPointsSpent]);
 
   const updateStat = useCallback((stat: keyof BesmCharacter['stats'], value: number) => {
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        [stat]: value
-      }
-    }));
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = {
+        ...prev,
+        stats: {
+          ...prev.stats,
+          [stat]: value,
+        },
+      } as BesmCharacter;
+      // Recompute locally
+      const statCostTotalLocal = (v: number) => (v <= 12 ? v * 2 : 24 + (v - 12) * 4);
+      const attributesCost = (next.attributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (next.defects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const statsCost = statCostTotalLocal(next.stats.body) + statCostTotalLocal(next.stats.mind) + statCostTotalLocal(next.stats.soul);
+      const spent = attributesCost - defectsRefund + statsCost;
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
   }, []);
 
   const addDefect = useCallback((template: DefectTemplate, rank = 1, customInputs = {}) => {
@@ -272,11 +325,13 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       customInputs: customInputs || {},
     };
     
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      defects: [...prev.defects, newDefect],
-      availableCP: prev.availableCP + newDefect.cpRefund
-    }));
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = { ...prev, defects: [...prev.defects, newDefect] } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
   }, []);
 
   const updateDefect = useCallback((id: string, updates: Partial<CharacterDefect>) => {
@@ -296,31 +351,59 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         cpRefund: newCpRefund,
       };
       
-      return {
-        ...prev,
-        defects: updatedDefects
-      };
+      const next: BesmCharacter = { ...prev, defects: updatedDefects } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
     });
-  }, []);
+  }, [computeTotalPointsSpent]);
 
   const removeDefect = useCallback((id: string) => {
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      defects: prev.defects.filter((d: CharacterDefect) => d.id !== id),
-    }));
-  }, []);
+    setCharacter((prev: BesmCharacter) => {
+      const next: BesmCharacter = { ...prev, defects: prev.defects.filter((d: CharacterDefect) => d.id !== id) } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
+
+  // (removed) Legacy CP-neutral template helpers; replaced with cost/refund-aware versions
 
   const applyClassTemplate = useCallback((template: ClassTemplate) => {
-    setCharacter((prev: BesmCharacter) => ({
-      ...prev,
-      templates: {
-        ...prev.templates,
-        class: template
-      },
-      characterClass: template,
-      class: template
-    }));
-  }, []);
+    setCharacter((prev: BesmCharacter) => {
+      // Apply stat adjustments
+      const statsApplied = (template.stats || []).reduce((acc, s) => {
+        const statKey = (s.stat || '').toLowerCase() as 'body' | 'mind' | 'soul';
+        if (statKey in acc) acc[statKey] = Math.max(0, acc[statKey] + (s.value || 0));
+        return acc;
+      }, { ...prev.stats });
+
+      // Apply attributes and defects (with CP)
+      const addedAttrs = (template.attributes || []).map(a => ({ key: a.key, custom_name: a.custom_name, level: a.level, options: a.options, user_input: a.user_input, points: a.points } as any));
+      const attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'class');
+      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'class');
+
+      // Track applied template for removal
+      const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
+      const addedDefectIds = defects.slice(prev.defects.length).map(d => d.id);
+      const appliedId = uuidv4();
+      const appliedTemplates = [...(prev.appliedTemplates || []), { id: appliedId, type: 'class', key: template.name, name: template.name, addedAttributeIds, addedDefectIds, statsDelta: { body: (template.stats||[]).reduce((n,s)=> n + ((s.stat||'').toLowerCase()==='body'? (s.value||0):0),0), mind: (template.stats||[]).reduce((n,s)=> n + ((s.stat||'').toLowerCase()==='mind'? (s.value||0):0),0), soul: (template.stats||[]).reduce((n,s)=> n + ((s.stat||'').toLowerCase()==='soul'? (s.value||0):0),0) } }];
+
+      const next: BesmCharacter = {
+        ...prev,
+        stats: statsApplied,
+        attributes,
+        defects,
+        appliedTemplates,
+      } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
 
   const removeClassTemplate = useCallback(() => {
     setCharacter((prev: BesmCharacter) => ({
@@ -333,6 +416,296 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       class: undefined
     }));
   }, []);
+
+  const applyRaceTemplate = useCallback((template: RaceTemplate) => {
+    setCharacter((prev: BesmCharacter) => {
+      // Stats adjustments
+      const statsApplied = (template.stats || []).reduce((acc, s) => {
+        const body = s.body_adj ?? 0;
+        const mind = s.mind_adj ?? 0;
+        const soul = s.soul_adj ?? 0;
+        return {
+          body: Math.max(0, acc.body + body),
+          mind: Math.max(0, acc.mind + mind),
+          soul: Math.max(0, acc.soul + soul),
+        };
+      }, { ...prev.stats });
+
+      const addedAttrs = (template.attributes || []).map(a => ({ key: a.key, custom_name: a.custom_name, level: a.level, options: a.options, user_input: a.user_input, points: a.points } as any));
+      let attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'race');
+      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'race');
+
+      const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
+      const addedDefectIds = defects.slice(prev.defects.length).map(d => d.id);
+      const appliedId = uuidv4();
+      const statsDelta = template.stats?.reduce((acc, s) => ({ body: acc.body + (s.body_adj||0), mind: acc.mind + (s.mind_adj||0), soul: acc.soul + (s.soul_adj||0) }), { body:0, mind:0, soul:0 }) || { body:0, mind:0, soul:0 };
+      const appliedTemplates = [...(prev.appliedTemplates || []), { id: appliedId, type: 'race', key: template.race_name, name: template.race_name, addedAttributeIds, addedDefectIds, statsDelta }];
+
+      // If this is WEREWOLF - BASE FORM, auto-wire the "WEREWOLF - WOLF FORM" as Alternate Form config
+      if (template.race_name === 'WEREWOLF - BASE FORM') {
+        const wolf = (getAllRaceTemplates() || []).find(r => r.race_name === 'WEREWOLF - WOLF FORM');
+        if (wolf) {
+          // Find the newly-added Alternate Form attribute among the attributes we just added
+          const newAttrs = attributes.slice(prev.attributes.length);
+          const altAttr = newAttrs.find(a => (a.template?.name || a.template?.key || a.notes || a.template)?.toString()?.toLowerCase().includes('alternate form')) || newAttrs.find(a => (a as any).template?.key === 'alternate_form');
+          if (altAttr) {
+            const level = altAttr.level || 1;
+            // Ensure Delay +1 and Concentration +2 limiters are present by default
+            const existingKeys = new Set((altAttr.limiters || []).map((l: any) => l.template?.key));
+            const delayT = LIMITERS_LIBRARY.find(l => l.key === 'delay');
+            const concT = LIMITERS_LIBRARY.find(l => l.key === 'concentration');
+            const toAdd: AttributeLimiter[] = [] as any;
+            if (delayT && !existingKeys.has('delay')) {
+              toAdd.push({ id: uuidv4(), template: delayT, assignments: 1, notes: '' });
+            }
+            if (concT && !existingKeys.has('concentration')) {
+              toAdd.push({ id: uuidv4(), template: concT, assignments: 2, notes: '' });
+            }
+            const updatedLimiters = [...(altAttr.limiters || []), ...toAdd];
+            const enhPicks = (altAttr.enhancements || []).length;
+            const limPicks = updatedLimiters.reduce((sum: number, l: any) => sum + (l.assignments || 1), 0);
+            const effLevel = Math.max(1, level - enhPicks + limPicks);
+            const statDelta = (wolf.stats || []).reduce((acc, s: any) => ({
+              body: acc.body + (s.body_adj ?? 0),
+              mind: acc.mind + (s.mind_adj ?? 0),
+              soul: acc.soul + (s.soul_adj ?? 0),
+            }), { body: 0, mind: 0, soul: 0 });
+            // Pre-populate form attributes/defects from Wolf Form template
+            const wolfAttrs = (wolf.attributes || [])
+              .filter((a: any) => {
+                const key = (a.key || '').toLowerCase();
+                const name = (a.custom_name || '').toLowerCase();
+                if (key === 'metamorphosis' || key === 'alternate_form') return false;
+                if (name.includes('metamorphosis') || name.includes('alternate form')) return false;
+                return true;
+              })
+              .map((a: any) => {
+                // Resolve attribute template by key or custom_name
+                const rawKey = (a.key || '').trim();
+                let tpl = rawKey ? getAttributeByKey(rawKey) : undefined;
+                if (!tpl && a.custom_name) {
+                  const nameLower = a.custom_name.toLowerCase();
+                  tpl = ATTRIBUTES_LIBRARY.find(at => at.name.toLowerCase() === nameLower)
+                    || getAttributeByKey(nameLower.replace(/\s+/g, '_'))
+                    || getAttributeByKey(nameLower.replace(/\s+/g, '-'))
+                    || getAttributeByKey(nameLower || '');
+                }
+                const template = (tpl as AttributeTemplate) || ({
+                  id: rawKey || (a.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
+                  name: a.custom_name || rawKey,
+                  key: rawKey || (a.custom_name || ''),
+                  category: 'special',
+                  description: '',
+                  source: 'Template',
+                  baseCost: 0,
+                  hasLevels: true,
+                  levels: {},
+                } as unknown as AttributeTemplate);
+                // Always compute cost from the Attributes library template; ignore template-provided points
+                const cpCostA = calculateAttributeCost(template, a.level ?? 1);
+                return {
+                  id: uuidv4(),
+                  template,
+                  level: a.level ?? 1,
+                  cpCost: cpCostA,
+                  notes: a.user_description || '',
+                  source: 'race',
+                  isCustom: false,
+                  customInputs: {},
+                  enhancements: [],
+                  defects: [],
+                  limiters: [],
+                  selectedOptions: a.options || [],
+                } as CharacterAttribute;
+              });
+            const wolfDefects = (wolf.defects || []).map((d: any) => {
+              const rawKey = (d.key || '').trim();
+              const nameLower = (d.custom_name || '').toLowerCase();
+              const defectTpl = rawKey ? DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === rawKey.toLowerCase())
+                : DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
+              const rank = d.rank ?? 1;
+              const perRankRefund = defectTpl?.cp_refund ?? (d.cp_refund ?? 0);
+              const cpRefund = perRankRefund * rank;
+              return {
+                id: uuidv4(),
+                template: defectTpl || ({
+                  id: rawKey || (d.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
+                  name: d.custom_name || rawKey,
+                  key: rawKey || d.custom_name,
+                  description: d.user_description || '',
+                  cp_refund: perRankRefund,
+                  category: 'general',
+                  source: 'Template',
+                } as unknown as any),
+                rank,
+                cpRefund,
+                notes: '',
+                source: 'race',
+                customInputs: {},
+              } as CharacterDefect;
+            });
+            // Pre-compute spends from preloaded attributes/defects
+            const attrsSpend = (wolfAttrs || []).reduce((sum: number, wa: any) => sum + (wa.cpCost || 0), 0);
+            const defectsRefund = (wolfDefects || []).reduce((sum: number, wd: any) => sum + (wd.cpRefund || 0), 0);
+            const budget = computeAlternateFormBudget(effLevel);
+            const initialSpent = Math.max(0, attrsSpend - defectsRefund);
+            const config: AlternateFormConfig = {
+              id: uuidv4(),
+              name: 'Wolf',
+              notes: 'Auto-wired from race template',
+              level,
+              budgetCP: budget,
+              formAttributes: wolfAttrs,
+              formDefects: wolfDefects,
+              reducedBaseAttributes: [],
+              boughtOffBaseDefects: [],
+              statDeltas: statDelta,
+              spentCP: initialSpent,
+              remainingCP: Math.max(0, budget - initialSpent),
+            } as AlternateFormConfig;
+
+            // Attach limiters and config to attribute
+            attributes = attributes.map(a => a.id === altAttr.id ? ({ ...a, limiters: updatedLimiters, alternateForm: config }) as any : a);
+          }
+        }
+      }
+
+      const next: BesmCharacter = { ...prev, stats: statsApplied, attributes, defects, appliedTemplates } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
+
+  const applySizeTemplate = useCallback((template: SizeTemplate) => {
+    setCharacter((prev: BesmCharacter) => {
+      const addedAttrs = (template.attributes || []).map(a => ({ key: a.key, custom_name: a.custom_name, level: a.level, options: a.options, user_input: a.user_input, points: a.points } as any));
+      const attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'size');
+      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'size');
+      const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
+      const addedDefectIds = defects.slice(prev.defects.length).map(d => d.id);
+      const appliedId = uuidv4();
+      const appliedTemplates = [...(prev.appliedTemplates || []), { id: appliedId, type: 'size', key: template.key, name: template.name, addedAttributeIds, addedDefectIds, statsDelta: { body:0, mind:0, soul:0 } }];
+      const next: BesmCharacter = { ...prev, attributes, defects, appliedTemplates, size: template as any, sizeModifiers: template.modifiers } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
+
+  // Helpers to add templates with cost/refund
+  const addTemplateAttributesWithCost = useCallback((prev: BesmCharacter, entries: Array<{ key: string; custom_name?: string; level: number; options?: string[]; user_input?: string | null; points?: number }>, source: 'race' | 'class' | 'size'): CharacterAttribute[] => {
+    const created: CharacterAttribute[] = [];
+    for (const e of entries) {
+      // Try to resolve the attribute template robustly by key or name
+      const rawKey = (e.key || '').trim();
+      let tpl = rawKey ? (getAttributeByKey(rawKey) as AttributeTemplate | undefined) : undefined;
+      if (!tpl && e.custom_name) {
+        const nameLower = e.custom_name.toLowerCase();
+        // Try by exact name match first
+        tpl = ATTRIBUTES_LIBRARY.find(a => a.name.toLowerCase() === nameLower);
+        // Try common key normalizations
+        if (!tpl) tpl = getAttributeByKey(nameLower.replace(/\s+/g, '_')) as AttributeTemplate | undefined;
+        if (!tpl) tpl = getAttributeByKey(nameLower.replace(/\s+/g, '-')) as AttributeTemplate | undefined;
+        if (!tpl) tpl = getAttributeByKey(nameLower) as AttributeTemplate | undefined;
+      }
+      const template = tpl || ({
+        id: e.key || (e.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
+        name: e.custom_name || e.key,
+        key: e.key || (e.custom_name || ''),
+        category: 'special',
+        description: '',
+        source: 'Template',
+        baseCost: 0,
+        hasLevels: true,
+        levels: {},
+      } as unknown as AttributeTemplate);
+      const cpCost = typeof e.points === 'number' && e.points >= 0 ? e.points : calculateAttributeCost(template, e.level ?? 1);
+      created.push({
+        id: uuidv4(),
+        template,
+        level: e.level ?? 1,
+        cpCost,
+        notes: e.user_input || '',
+        source,
+        isCustom: false,
+        customInputs: {},
+        enhancements: [],
+        defects: [],
+        limiters: [],
+        selectedOptions: (e as any).options || [],
+      });
+    }
+    return [...prev.attributes, ...created];
+  }, [calculateAttributeCost]);
+
+  const addTemplateDefectsWithRefund = useCallback((prev: BesmCharacter, entries: Array<{ custom_name: string; key: string; rank: number; user_description?: string | null; cp_refund?: number }>, source: 'race' | 'class' | 'size'): CharacterDefect[] => {
+    const created: CharacterDefect[] = entries.map((d) => ({
+      id: uuidv4(),
+      template: {
+        id: d.key || d.custom_name.toLowerCase().replace(/\s+/g, '-'),
+        name: d.custom_name || d.key,
+        key: d.key || d.custom_name,
+        description: d.user_description || '',
+        cp_refund: d.cp_refund ?? 0,
+        category: 'general',
+        source: 'Template',
+      } as unknown as any,
+      rank: d.rank ?? 1,
+      cpRefund: (d.cp_refund ?? 0) * (d.rank ?? 1),
+      notes: '',
+      source,
+      customInputs: {},
+    }));
+    return [...prev.defects, ...created];
+  }, []);
+
+  const removeAppliedTemplate = useCallback((appliedId: string) => {
+    setCharacter((prev: BesmCharacter) => {
+      const applied = (prev.appliedTemplates || []).find(t => t.id === appliedId);
+      if (!applied) return prev;
+      const attributes = prev.attributes.filter(a => !applied.addedAttributeIds.includes(a.id));
+      const defects = prev.defects.filter(d => !applied.addedDefectIds.includes(d.id));
+      const stats = {
+        body: Math.max(0, prev.stats.body - applied.statsDelta.body),
+        mind: Math.max(0, prev.stats.mind - applied.statsDelta.mind),
+        soul: Math.max(0, prev.stats.soul - applied.statsDelta.soul),
+      };
+      const appliedTemplates = (prev.appliedTemplates || []).filter(t => t.id !== appliedId);
+      const next: BesmCharacter = { ...prev, attributes, defects, stats, appliedTemplates } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
+
+  const removeTemplatesByNameAndType = useCallback((type: 'class'|'race'|'size', name: string) => {
+    setCharacter((prev: BesmCharacter) => {
+      const toRemove = (prev.appliedTemplates || []).filter(t => t.type === type && t.name === name);
+      if (toRemove.length === 0) return prev;
+      let next: BesmCharacter = { ...prev } as BesmCharacter;
+      for (const applied of toRemove) {
+        next = {
+          ...next,
+          attributes: next.attributes.filter(a => !applied.addedAttributeIds.includes(a.id)),
+          defects: next.defects.filter(d => !applied.addedDefectIds.includes(d.id)),
+          stats: {
+            body: Math.max(0, next.stats.body - applied.statsDelta.body),
+            mind: Math.max(0, next.stats.mind - applied.statsDelta.mind),
+            soul: Math.max(0, next.stats.soul - applied.statsDelta.soul),
+          },
+          appliedTemplates: (next.appliedTemplates || []).filter(t => t.id !== applied.id),
+        } as BesmCharacter;
+      }
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      return next;
+    });
+  }, [computeTotalPointsSpent]);
 
   const resetCharacter = useCallback(() => {
     setCharacter(createEmptyBesmCharacter());
@@ -360,8 +733,12 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     addDefect,
     updateDefect,
     removeDefect,
+    applyRaceTemplate,
     applyClassTemplate,
     removeClassTemplate,
+    applySizeTemplate,
+    removeAppliedTemplate,
+    removeTemplatesByNameAndType,
     calculateEffectiveLevel,
     computeAlternateFormBudget,
     saveAlternateFormConfig,

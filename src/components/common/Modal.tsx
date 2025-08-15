@@ -36,12 +36,14 @@ export const Modal: React.FC<ModalProps> = ({
       document.addEventListener('keydown', handleEsc);
       document.addEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
+      document.body.classList.add('modal-open'); // Disable interactions behind modal and adjust z-index stacking
     }
 
     return () => {
       document.removeEventListener('keydown', handleEsc);
       document.removeEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = 'auto'; // Restore scrolling when modal is closed
+      document.body.classList.remove('modal-open');
     };
   }, [isOpen, onClose]);
 
@@ -49,6 +51,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
+      className="modal-overlay-high-priority"
       style={{
         position: 'fixed',
         top: 0,
@@ -59,7 +62,6 @@ export const Modal: React.FC<ModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 1000,
       }}
     >
       <div

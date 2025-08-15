@@ -39,14 +39,14 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   };
 
   const benchmarks = [
-    { powerLevel: 'Sub-Human', minCP: 0, maxCP: 24, maxStat: 2, attributeLevels: '1 / 6', combatValues: '10 / 40', hpEp: '2 / 4', damageMultiplier: '2 / 4' },
-    { powerLevel: 'Human', minCP: 25, maxCP: 49, maxStat: 3, attributeLevels: '2 / 7', combatValues: '30 / 60', hpEp: '3 / 6', damageMultiplier: '3 / 6' },
-    { powerLevel: 'Adventurer', minCP: 50, maxCP: 74, maxStat: 4, attributeLevels: '3 / 8', combatValues: '40 / 80', hpEp: '4 / 8', damageMultiplier: '4 / 8' },
-    { powerLevel: 'Heroic', minCP: 75, maxCP: 99, maxStat: 5, attributeLevels: '4 / 9', combatValues: '50 / 100', hpEp: '4 / 9', damageMultiplier: '5 / 10' },
-    { powerLevel: 'Mythical', minCP: 100, maxCP: 149, maxStat: 6, attributeLevels: '5 / 10', combatValues: '60 / 120', hpEp: '5 / 10', damageMultiplier: '5 / 11' },
-    { powerLevel: 'Superhuman', minCP: 150, maxCP: 199, maxStat: 7, attributeLevels: '6 / 12', combatValues: '70 / 140', hpEp: '5 / 11', damageMultiplier: '6 / 12' },
-    { powerLevel: 'Superpowered', minCP: 200, maxCP: 249, maxStat: 8, attributeLevels: '7 / 12+', combatValues: '80 / 160', hpEp: '6 / 12', damageMultiplier: '6 / 14+' },
-    { powerLevel: 'Godlike', minCP: 250, maxCP: Infinity, maxStat: 10, attributeLevels: '8 / 12+', combatValues: '100 / 200+', hpEp: '6 / 14+', damageMultiplier: '8 / 14+' },
+    { powerLevel: 'Sub-Human',   minCP: 0,   maxCP: 24,  maxStat: 5,   attributeLevels: '2',    combatValues: '1 / 6',   hpEp: '10 / 40',   damageMultiplier: '2 / 4' },
+    { powerLevel: 'Human',       minCP: 25,  maxCP: 49,  maxStat: 7,   attributeLevels: '3',    combatValues: '2 / 7',   hpEp: '30 / 60',   damageMultiplier: '3 / 6' },
+    { powerLevel: 'Adventurer',  minCP: 50,  maxCP: 74,  maxStat: 9,   attributeLevels: '4',    combatValues: '3 / 8',   hpEp: '40 / 80',   damageMultiplier: '4 / 8' },
+    { powerLevel: 'Heroic',      minCP: 75,  maxCP: 99,  maxStat: 10,  attributeLevels: '5',    combatValues: '4 / 9',   hpEp: '50 / 100',  damageMultiplier: '4 / 9' },
+    { powerLevel: 'Mythical',    minCP: 100, maxCP: 149, maxStat: 12,  attributeLevels: '6',    combatValues: '5 / 10',  hpEp: '60 / 120',  damageMultiplier: '5 / 10' },
+    { powerLevel: 'Superhuman',  minCP: 150, maxCP: 199, maxStat: '12+', attributeLevels: '7-8', combatValues: '6 / 12',  hpEp: '70 / 140',  damageMultiplier: '5 / 11' },
+    { powerLevel: 'Superpowered',minCP: 200, maxCP: 249, maxStat: '12+', attributeLevels: '8-9', combatValues: '7 / 12+', hpEp: '80 / 160',  damageMultiplier: '6 / 12' },
+    { powerLevel: 'Godlike',     minCP: 250, maxCP: Infinity, maxStat: '12+', attributeLevels: '10+', combatValues: '8 / 12+', hpEp: '100 / 200+', damageMultiplier: '6 / 14+' },
   ];
 
   const currentBenchmark = benchmarks.find(b => cpValue >= b.minCP && cpValue <= b.maxCP) || benchmarks[benchmarks.length - 1];
@@ -335,19 +335,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       </div>
       
-      <div style={styles.section}>
-        <h3 style={{...styles.label, marginBottom: '12px' }}>BESM Character Creation Guide</h3>
-        <div style={styles.guideBox}>
-          <p><strong>Character Points (CP)</strong> are the currency used to build your character in BESM 4th Edition.</p>
-          <ul style={{ listStyle: 'disc', paddingLeft: '20px', marginTop: '8px' }}>
-            <li>Stats (Body, Mind, Soul) cost 3 CP per level</li>
-            <li>Attributes (positive traits) cost CP based on their level</li>
-            <li>Defects (negative traits) give you back CP</li>
-            <li>Skills cost 1 CP per level</li>
-          </ul>
-          <p style={{ marginTop: '12px' }}>Start by defining your character concept, then allocate CP to stats, attributes, and skills in the following steps.</p>
-        </div>
-      </div>
+      {/* Guide section removed per user request */}
     </div>
   );
 };

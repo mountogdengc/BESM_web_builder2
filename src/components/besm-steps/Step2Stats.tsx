@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { ExtendedBesmCharacter } from '../../hooks/useBesmCharacterBuilder';
-import { CharacterDefect } from '../../types/besm-character';
+import { BesmCharacter } from '../../types/besm-character';
 
 interface Step2StatsProps {
-  character: ExtendedBesmCharacter;
+  character: BesmCharacter;
   onStatChange: (stat: 'body' | 'mind' | 'soul', value: number) => void;
 }
 
@@ -427,9 +426,9 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
           <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Defense Combat Value (DCV)</span><span style={styles.derivedValue}>{derivedValues.DCV}</span></div>
           <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Shock Value (SV)</span><span style={styles.derivedValue}>{derivedValues.SV}</span></div>
           <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Damage Multiplier (DM)</span><span style={styles.derivedValue}>{derivedValues.DM}x</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sanity Points (SP)</span><span style={styles.derivedValue}>{derivedValues.SP}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sanity Points (SaP)</span><span style={styles.derivedValue}>{derivedValues.SP}</span></div>
           <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Combat Value (SCV)</span><span style={styles.derivedValue}>{derivedValues.SCV}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Opinion Points (SOP)</span><span style={styles.derivedValue}>{derivedValues.SOP}</span></div>
+          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Points (SoP)</span><span style={styles.derivedValue}>{derivedValues.SOP}</span></div>
         </div>
 
         <div style={styles.derivedValues}>

@@ -1,4 +1,4 @@
-import { useBesmCharacterBuilder, ExtendedBesmCharacter, type CharacterStats } from '../hooks/useBesmCharacterBuilder';
+import { useBesmCharacterBuilder } from '../hooks/useBesmCharacterBuilder';
 import type { BesmCharacter, CharacterDefect } from '../types/besm-character';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
@@ -12,26 +12,14 @@ import { Step7FinalTouches } from './besm-steps/Step7FinalTouches';
 export function CharacterBuilder() {
   // Initialize the character builder
   // Define default character values that match ExtendedBesmCharacter
-  const defaultCharacter: Partial<ExtendedBesmCharacter> = {
+  const defaultCharacter: Partial<BesmCharacter> = {
     name: '',
     description: '',
     level: 1,
     currentStep: 1,
     availableCP: 20,
     totalCP: 20,
-    stats: {
-      body: 5,
-      mind: 5,
-      soul: 5,
-      health: 0,
-      energyPoints: 0,
-      attack: 0,
-      defense: 0,
-      damage: 0,
-      armor: 0,
-      experience: 0,
-      movement: 0,
-    },
+    stats: { body: 0, mind: 0, soul: 0 },
     templates: {
       class: null,
       race: null,
@@ -56,6 +44,7 @@ export function CharacterBuilder() {
     prevStep,
     goToStep,
     updateCharacter,
+    updateStat,
     resetCharacter,
     addAttribute,
     updateAttribute,
@@ -64,7 +53,10 @@ export function CharacterBuilder() {
     updateDefect,
     removeDefect,
     applyClassTemplate,
+    applyRaceTemplate,
+    applySizeTemplate,
     removeClassTemplate,
+    removeAppliedTemplate,
     setCharacterPoints,
   } = useBesmCharacterBuilder(defaultCharacter);
 
@@ -91,30 +83,16 @@ export function CharacterBuilder() {
     
     // Create a new update object without the stats property
     const { stats, ...restUpdates } = updates;
-    const extendedUpdates: Partial<ExtendedBesmCharacter> = { ...restUpdates } as Partial<ExtendedBesmCharacter>;
+    const extendedUpdates: Partial<BesmCharacter> = { ...restUpdates } as Partial<BesmCharacter>;
     
     // If stats are being updated, handle them separately
     if (stats) {
       const currentStats = character.stats;
-      
-      // Create a new stats object with all required properties
-      const updatedStats: CharacterStats = {
-        // Preserve existing stats
-        ...currentStats,
-        // Update with new values if provided
+      const updatedStats = {
         body: stats.body ?? currentStats.body,
         mind: stats.mind ?? currentStats.mind,
         soul: stats.soul ?? currentStats.soul,
-        // Ensure all required stats have default values if missing
-        health: currentStats.health ?? 0,
-        energyPoints: currentStats.energyPoints ?? 0,
-        attack: currentStats.attack ?? 0,
-        defense: currentStats.defense ?? 0,
-        damage: currentStats.damage ?? 0,
-        armor: currentStats.armor ?? 0,
-        experience: currentStats.experience ?? 0,
-        movement: currentStats.movement ?? 0
-      };
+      } as BesmCharacter['stats'];
       
       // Add the stats to the updates
       extendedUpdates.stats = updatedStats;
@@ -125,13 +103,8 @@ export function CharacterBuilder() {
   };
 
   const handleStatChange = (stat: 'body' | 'mind' | 'soul', value: number) => {
-    // Update the stat using the safe update function
-    safeUpdateCharacter({
-      stats: {
-        ...character.stats,
-        [stat]: value
-      }
-    });
+    // Use hook's updateStat so CP recalculates immediately
+    updateStat(stat, value);
   };
 
   const handleClassTemplateChange = (template: any) => {
@@ -139,6 +112,23 @@ export function CharacterBuilder() {
       applyClassTemplate(template);
     } else {
       removeClassTemplate();
+    }
+  };
+
+  const handleRaceTemplateChange = (template: any) => {
+    if (template) {
+      applyRaceTemplate(template);
+    } else {
+      // Clearing race template handled via clearTemplates if needed later
+      updateCharacter({ templates: { ...character.templates, race: null }, race: undefined });
+    }
+  };
+
+  const handleSizeTemplateChange = (template: any) => {
+    if (template) {
+      applySizeTemplate(template);
+    } else {
+      updateCharacter({ templates: { ...character.templates, size: null }, size: undefined, sizeModifiers: undefined });
     }
   };
 
@@ -172,7 +162,7 @@ export function CharacterBuilder() {
   };
 
   const handleDefectUpdate = (defect: CharacterDefect) => {
-    updateDefect(defect.id, { level: defect.rank });
+    updateDefect(defect.id, { rank: defect.rank });
   };
 
   const handleDefectRemove = (id: string) => {
@@ -202,8 +192,10 @@ export function CharacterBuilder() {
         return (
           <Step3Templates
             onClassTemplateChange={handleClassTemplateChange}
-            onRaceTemplateChange={() => {}}
-            onSizeTemplateChange={() => {}}
+            onRaceTemplateChange={handleRaceTemplateChange}
+            onSizeTemplateChange={handleSizeTemplateChange}
+            appliedTemplates={character.appliedTemplates || []}
+            onRemoveAppliedTemplate={removeAppliedTemplate}
           />
         );
       case 4:

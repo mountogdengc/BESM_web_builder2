@@ -54,6 +54,8 @@ export interface BesmCharacter {
     damage: number;
     armorRating: number;
   };
+  // Applied templates tracking for add/remove
+  appliedTemplates?: AppliedTemplate[];
   
   // Personal Details
   baseOfOperations?: string;
@@ -68,6 +70,18 @@ export interface BesmCharacter {
   background?: string;
   personality?: string;
   notes?: string;
+}
+
+export interface AppliedTemplate {
+  id: string; // unique per application
+  type: 'class' | 'race' | 'size';
+  key?: string; // optional key identifier
+  name: string; // display name
+  // Record what was added so we can remove
+  addedAttributeIds: string[];
+  addedDefectIds: string[];
+  statsDelta: { body: number; mind: number; soul: number };
+  pointsSpentStats?: number; // CP spent on stats from this template
 }
 
 export interface AttributeEnhancement {
@@ -174,9 +188,9 @@ export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
     totalCP: totalCP,
     availableCP: totalCP,
     stats: {
-      body: 5,
-      mind: 5,
-      soul: 5,
+      body: 0,
+      mind: 0,
+      soul: 0,
     },
     templates: {
       class: null,
@@ -193,11 +207,11 @@ export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
     defects: [],
     skills: [],
     derivedValues: {
-      healthPoints: 25,
-      energyPoints: 25,
-      attackCombatValue: 5,
-      defenseCombatValue: 5,
-      damage: 5,
+      healthPoints: 0,
+      energyPoints: 0,
+      attackCombatValue: 0,
+      defenseCombatValue: 0,
+      damage: 0,
       armorRating: 0,
     },
     baseOfOperations: '',

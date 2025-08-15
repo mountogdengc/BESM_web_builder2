@@ -23,6 +23,8 @@ interface AlternateFormBuilderModalProps {
   attributeId?: string;
   // The current AF level to compute budget
   level: number;
+  // Effective level of the AF after enhancements/limiters; display and budget should reflect this
+  effectiveLevel?: number;
   // Base character (used for Reductions/Buy-offs pickers)
   character: BesmCharacter;
   // Existing config if editing
@@ -42,6 +44,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
   onClose,
   attributeId,
   level,
+  effectiveLevel,
   character,
   existingConfig,
   computeBudget,
@@ -90,11 +93,32 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
     return { statDeltaCost: Math.max(0, diff), statDeltaRefund: Math.max(0, -diff) };
   }, [character, statDeltas]);
 
-  // Placeholder cost calculator: sum cpCost on form attributes, subtract cpRefund on form defects, add stat delta cost.
+  // Spent = attribute costs (from library) + stat delta cost - defect refunds (from library)
   const spentCP = useMemo(() => {
-    const attrCost = formAttributes.reduce((t, a) => t + (a.cpCost || 0), 0);
-    const defectRefund = formDefects.reduce((t, d) => t + (d.cpRefund || 0), 0);
-    // In a full implementation, also apply reductions and buy-offs; omitted in scaffold.
+    const attrCost = formAttributes.reduce((t, a) => {
+      const lvl = Math.max(1, a.level || 1);
+      const key = (a.template?.key || '').toLowerCase();
+      const nameL = (a.template?.name || '').toLowerCase();
+      const libT = ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === key)
+        || ATTRIBUTES_LIBRARY.find(t => (t.name || '').toLowerCase() === nameL)
+        || ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'_'))
+        || ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'-'));
+      const per = libT?.cost_per_level ?? a.template?.cost_per_level ?? 0;
+      const cost = a.cpCost && a.cpCost > 0 ? a.cpCost : per * lvl;
+      return t + cost;
+    }, 0);
+    const defectRefund = formDefects.reduce((t, d) => {
+      const rank = Math.max(1, d.rank || 1);
+      const key = (d.template?.key || '').toLowerCase();
+      const nameL = (d.template?.name || '').toLowerCase();
+      const libD = DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === key)
+        || DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameL)
+        || DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'_'))
+        || DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'-'));
+      const per = libD?.cp_refund ?? d.template?.cp_refund ?? 0;
+      const refund = d.cpRefund && d.cpRefund > 0 ? d.cpRefund : per * rank;
+      return t + refund;
+    }, 0);
     return Math.max(0, attrCost + statDeltaCost - defectRefund);
   }, [formAttributes, formDefects, statDeltaCost]);
 
@@ -105,15 +129,56 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
 
   const remainingCP = Math.max(0, totalBudgetCP - spentCP);
 
+  // Display values: if no form items are loaded yet but existingConfig has totals, show those to avoid 0 flash
+  const hasLoadedItems = (formAttributes?.length || 0) > 0 || (formDefects?.length || 0) > 0;
+  const budgetDisplay = hasLoadedItems ? totalBudgetCP : (existingConfig?.budgetCP ?? totalBudgetCP);
+  const spentDisplay = hasLoadedItems ? spentCP : (existingConfig?.spentCP ?? spentCP);
+  const remainingDisplay = hasLoadedItems ? remainingCP : (existingConfig?.remainingCP ?? remainingCP);
+
   useEffect(() => {
-    if (!open) {
+    if (open && existingConfig) {
+      // Sync current config into local state when opening, recomputing any missing costs
+      setName(existingConfig.name || '');
+      setNotes(existingConfig.notes || '');
+      const syncedAttrs = (existingConfig.formAttributes || []).map(a => {
+        const levelSafe = Math.max(1, a.level || 1);
+        const key = (a.template?.key || '').toLowerCase();
+        const nameL = (a.template?.name || '').toLowerCase();
+        const libT = ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === key)
+          || ATTRIBUTES_LIBRARY.find(t => (t.name || '').toLowerCase() === nameL)
+          || ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'_'))
+          || ATTRIBUTES_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'-'));
+        const per = (libT?.cost_per_level ?? a.template?.cost_per_level ?? 0);
+        const cpCost = a.cpCost && a.cpCost > 0 ? a.cpCost : per * levelSafe;
+        return { ...a, level: levelSafe, cpCost } as CharacterAttribute;
+      });
+      const syncedDefects = (existingConfig.formDefects || []).map(d => {
+        const rankSafe = Math.max(1, d.rank || 1);
+        const key = (d.template?.key || '').toLowerCase();
+        const nameL = (d.template?.name || '').toLowerCase();
+        const libD = DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === key)
+          || DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameL)
+          || DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'_'))
+          || DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === nameL.replace(/\s+/g,'-'));
+        const perRank = libD?.cp_refund ?? d.template?.cp_refund ?? 0;
+        const cpRefund = perRank * rankSafe;
+        return { ...d, rank: rankSafe, cpRefund } as CharacterDefect;
+      });
+      setFormAttributes(syncedAttrs);
+      setFormDefects(syncedDefects);
+      setStatDeltas(existingConfig.statDeltas || { body: 0, mind: 0, soul: 0 });
+      setReducedBaseAttributes(existingConfig.reducedBaseAttributes || []);
+      setBoughtOffBaseDefects(existingConfig.boughtOffBaseDefects || []);
+    }
+    if (!open && !existingConfig) {
       // Reset when closing if there is no existing config
-      if (!existingConfig) {
-        setName('');
-        setNotes('');
-        setFormAttributes([]);
-        setFormDefects([]);
-      }
+      setName('');
+      setNotes('');
+      setFormAttributes([]);
+      setFormDefects([]);
+      setStatDeltas({ body: 0, mind: 0, soul: 0 });
+      setReducedBaseAttributes([]);
+      setBoughtOffBaseDefects([]);
     }
   }, [open, existingConfig]);
 
@@ -331,9 +396,10 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
         <div style={headerStyle}>
           <h3 style={{ margin: 0, color: 'var(--besm-black)' }}>Alternate Form Builder</h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={pillStyle}>Level: {level}</span>
-            <span style={pillStyle}>Budget: {totalBudgetCP} CP</span>
-            <span style={pillStyle}>Remaining: {remainingCP} CP</span>
+            <span style={pillStyle}>Level: {level}{typeof effectiveLevel === 'number' ? ` (${effectiveLevel})` : ''}</span>
+            <span style={pillStyle}>Budget: {budgetDisplay} CP</span>
+            <span style={pillStyle}>Spent: {spentDisplay} CP</span>
+            <span style={pillStyle}>Remaining: {remainingDisplay} CP</span>
           </div>
         </div>
 
@@ -509,9 +575,9 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
             <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>ACV</div><div style={{ fontWeight: 700 }}>{derivedPreview.acv}</div></div>
             <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>DCV</div><div style={{ fontWeight: 700 }}>{derivedPreview.dcv}</div></div>
             <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>DM</div><div style={{ fontWeight: 700 }}>{derivedPreview.dm}x</div></div>
-            <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sp}</div></div>
+            <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SaP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sp}</div></div>
             <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SCV</div><div style={{ fontWeight: 700 }}>{derivedPreview.scv}</div></div>
-            <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SOP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sop}</div></div>
+            <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SoP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sop}</div></div>
           </div>
           <div style={{ marginTop: 8, fontSize: 12, color: 'var(--besm-dark-text)' }}>Stat Delta Cost: {statDeltaCost} CP</div>
         </div>
