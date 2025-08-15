@@ -68,6 +68,8 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
   const [reducedBaseAttributes, setReducedBaseAttributes] = useState<AlternateFormAttributeReduction[]>(existingConfig?.reducedBaseAttributes || []);
   const [boughtOffBaseDefects, setBoughtOffBaseDefects] = useState<AlternateFormDefectBuyoff[]>(existingConfig?.boughtOffBaseDefects || []);
 
+  // Removed internal focus/edit button; no ref needed
+
   const budgetCP = useMemo(() => {
     if (typeof budgetOverride === 'number') return budgetOverride;
     if (computeBudget) return computeBudget(level);
@@ -257,6 +259,36 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
     fontWeight: 600,
   };
 
+  // Circular stepper styles to match BESM theme (similar to Companion modal)
+  const circleBase: React.CSSProperties = {
+    width: 36,
+    height: 36,
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: 800,
+    border: '2px solid black',
+    userSelect: 'none',
+  };
+  const circlePink: React.CSSProperties = {
+    ...circleBase,
+    background: 'var(--besm-pink)',
+    color: '#fff',
+    cursor: 'pointer',
+  };
+  const circlePinkLight: React.CSSProperties = {
+    ...circleBase,
+    background: 'var(--besm-light-pink-bg, #ffd1e6)',
+    color: 'var(--besm-pink)',
+    cursor: 'pointer',
+  };
+  const circleBlue: React.CSSProperties = {
+    ...circleBase,
+    background: 'var(--besm-blue, #0b74ff)',
+    color: '#fff',
+  };
+
   const handleAddFormAttribute = (template: AttributeTemplate) => {
     // Minimal add: level 1, cpCost = cost_per_level * 1
     const level = 1;
@@ -294,8 +326,8 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
 
   // Effective level: enhancements decrease by 1 each; limiters increase by 1 each. Min 1.
   const calculateEffectiveLevel = (attr: CharacterAttribute) => {
-    const enhancementPicks = (attr.enhancements || []).length;
-    const limiterPicks = (attr.limiters || []).reduce((sum, l) => sum + (l.assignments || 1), 0);
+    const enhancementPicks = (attr.enhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
+    const limiterPicks = (attr.limiters || []).reduce((s, l) => s + ((l.template?.picks || 1) * (l.assignments || 1)), 0);
     return Math.max(1, (attr.level || 1) - enhancementPicks + limiterPicks);
   };
 
@@ -433,10 +465,10 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
             {(['body','mind','soul'] as const).map((key) => (
               <div key={key} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 10 }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, color: 'var(--besm-black)' }}>{key.toUpperCase()}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button onClick={() => setStatDeltas(s => ({ ...s, [key]: s[key] - 1 }))} style={{ padding: '4px 8px' }}>-</button>
-                  <input type="number" value={statDeltas[key]} onChange={(e) => setStatDeltas(s => ({ ...s, [key]: parseInt(e.target.value || '0', 10) }))} style={{ width: 70, textAlign: 'center' }} />
-                  <button onClick={() => setStatDeltas(s => ({ ...s, [key]: s[key] + 1 }))} style={{ padding: '4px 8px' }}>+</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <button type="button" onClick={() => setStatDeltas(s => ({ ...s, [key]: (s[key] as number) - 1 }))} style={circlePinkLight}>-</button>
+                  <div style={circleBlue}>{statDeltas[key]}</div>
+                  <button type="button" onClick={() => setStatDeltas(s => ({ ...s, [key]: (s[key] as number) + 1 }))} style={circlePink}>+</button>
                 </div>
               </div>
             ))}

@@ -268,7 +268,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
   const [attributeNotes, setAttributeNotes] = useState('');
+  // Alternate Form builder modal state (for both new selection and editing)
   const [isAfBuilderOpen, setIsAfBuilderOpen] = useState(false);
+  const [afDraft, setAfDraft] = useState<AlternateFormConfig | undefined>(undefined);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   // Companion builder modal state
@@ -385,6 +387,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           if (selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && companionConfig) {
             base.companionConfig = companionConfig;
           }
+          // Stash Alternate Form draft in customInputs when adding new Alternate Form
+          if (selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && afDraft) {
+            (base as any).alternateFormDraft = afDraft;
+          }
           return Object.keys(base).length > 0 ? base : undefined;
         })(),
         enhancements: currentEnhancements.length > 0 ? currentEnhancements : undefined,
@@ -406,6 +412,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setSelectedOptions([]);
       setAttributeNotes('');
       setCompanionConfig(undefined);
+      setAfDraft(undefined);
     }
   };
   
@@ -658,6 +665,23 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
+              {/* Show Alternate Form editor button for Alternate Form attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'white', borderColor: 'black', color: 'var(--besm-black)' }}
+                    onClick={() => setIsAfBuilderOpen(true)}
+                  >
+                    EDIT FORM...
+                  </button>
+                  {afDraft && (
+                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                      {afDraft.name || 'Form'} • L{attributeLevel} • Budget {Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s:any,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5} CP
+                    </span>
+                  )}
+                </div>
+              )}
+
               {renderCustomInputs()}
 
               {renderAttributeOptions()}
@@ -710,15 +734,6 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               )}
 
               <div style={styles.enhancementButtons}>
-                {/* Show Alternate Form builder button when editing an Alternate Form attribute */}
-                {editingAttribute && (editingAttribute.template.name.toLowerCase() === 'alternate form' || editingAttribute.template.key === 'alternate_form') && (
-                  <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
-                    onClick={() => setIsAfBuilderOpen(true)}
-                  >
-                    Build Alternate Form
-                  </button>
-                )}
                 <button 
                   style={styles.enhancementButton}
                   onClick={handleOpenEnhancementModal}
@@ -854,23 +869,36 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 return null;
               })()}
 
-              {/* Alternate Form Builder Modal mount */}
-              {editingAttribute && (() => {
+              {/* Alternate Form Builder Modal mount for both new selection and editing */}
+              {(() => {
+                // Only mount when the selected or editing attribute is Alternate Form
+                const isSelectedAF = selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form');
+                const isEditingAF = editingAttribute && (editingAttribute.template.key === 'alternate_form' || editingAttribute.template.name.toLowerCase() === 'alternate form');
+                if (!isSelectedAF && !isEditingAF) return null;
                 const enh = currentEnhancements?.length || 0;
-                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                 const eff = Math.max(1, attributeLevel - enh + lim);
                 const budgetOverride = eff * 5;
+                const existingConfig = isEditingAF ? editingAttribute!.alternateForm : afDraft;
+                const attributeId = isEditingAF ? editingAttribute!.id : 'new';
+                const handleSave = (config: AlternateFormConfig) => {
+                  if (isEditingAF) {
+                    onAttributeUpdate(editingAttribute!.id, { alternateForm: config });
+                  } else {
+                    setAfDraft(config);
+                  }
+                };
                 return (
                   <AlternateFormBuilderModal
                     open={isAfBuilderOpen}
                     onClose={() => setIsAfBuilderOpen(false)}
-                    attributeId={editingAttribute.id}
+                    attributeId={attributeId}
                     level={attributeLevel}
                     effectiveLevel={eff}
                     character={character}
-                    existingConfig={editingAttribute.alternateForm}
+                    existingConfig={existingConfig}
                     budgetOverride={budgetOverride}
-                    onSave={(config) => onAttributeUpdate(editingAttribute.id, { alternateForm: config })}
+                    onSave={handleSave}
                   />
                 );
               })()}
