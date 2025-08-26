@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { EnhancementTemplate, AttributeTemplate, AttributeEnhancement } from '../../types/besm-character';
-import { ENHANCEMENTS_LIBRARY } from '../../data/enhancementsLibrary';
+import { AttributeEnhancement } from '../../types/besm-character';
+import { ENHANCEMENTS_LIBRARY, EnhancementTemplate } from '../../data/enhancementsLibrary';
+import { AttributeTemplate } from '../../data/attributesLibrary';
 import { v4 as uuidv4 } from 'uuid';
 
 interface EnhancementsModalProps {
@@ -48,7 +49,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
 
   // Filter enhancements that are compatible with the current attribute
   const compatibleEnhancements = ENHANCEMENTS_LIBRARY.filter(enhancement => 
-    enhancement.compatible_with.includes(attribute.id)
+    enhancement.compatible_with.length === 0 || enhancement.compatible_with.includes(attribute.key)
   );
 
   // Filter enhancements based on search term
@@ -59,6 +60,9 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
     
     return name.includes(search) || description.includes(search);
   });
+
+  // Sort filtered enhancements alphabetically by name for display
+  const sortedFilteredEnhancements = [...filteredEnhancements].sort((a, b) => a.name.localeCompare(b.name));
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -247,9 +251,9 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
           style={styles.searchInput}
         />
         
-        {filteredEnhancements.length > 0 ? (
+        {sortedFilteredEnhancements.length > 0 ? (
           <div style={styles.enhancementsList}>
-            {filteredEnhancements.map(enhancement => {
+            {sortedFilteredEnhancements.map(enhancement => {
               const isAdded = isEnhancementAdded(enhancement.key);
               const isSelected = selectedEnhancement?.key === enhancement.key;
               

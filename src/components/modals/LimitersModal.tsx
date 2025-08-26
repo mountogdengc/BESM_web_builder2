@@ -61,6 +61,9 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
     return name.includes(search) || description.includes(search);
   });
 
+  // Sort filtered limiters alphabetically by name for display
+  const sortedFilteredLimiters = [...filteredLimiters].sort((a, b) => a.name.localeCompare(b.name));
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
   };
@@ -218,7 +221,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
           style={searchStyles}
         />
 
-        {filteredLimiters.length === 0 ? (
+        {sortedFilteredLimiters.length === 0 ? (
           <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
             {compatibleLimiters.length === 0 
               ? `No limiters are compatible with ${attribute.name}`
@@ -227,7 +230,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
           </div>
         ) : (
           <div style={limiterListStyles}>
-            {filteredLimiters.map((limiter) => (
+            {sortedFilteredLimiters.map((limiter) => (
               <div
                 key={limiter.key}
                 style={

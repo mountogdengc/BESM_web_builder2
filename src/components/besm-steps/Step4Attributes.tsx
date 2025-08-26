@@ -5,6 +5,7 @@ import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
 import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
 import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
+import ItemBuilderModal, { ItemConfig } from '../modals/ItemBuilderModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -276,23 +277,26 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Companion builder modal state
   const [isCompanionOpen, setIsCompanionOpen] = useState(false);
   const [companionConfig, setCompanionConfig] = useState<CompanionConfig | undefined>(undefined);
+  // Item builder modal state
+  const [isItemOpen, setIsItemOpen] = useState(false);
+  const [itemConfig, setItemConfig] = useState<ItemConfig | undefined>(undefined);
 
   const formatAttributeDetails = (attribute: CharacterAttribute): string => {
     const parts: string[] = [];
 
-    if (attribute.selectedOptions && attribute.selectedOptions.length > 0) {
-      parts.push(attribute.selectedOptions.join(', '));
-    }
+    // Build sections
+    const enhancementsSection: string[] = ([...(attribute.enhancements || [])]
+      .sort((a, b) => a.template.name.localeCompare(b.template.name))
+      .map(e => `${e.template.name} -${e.template.picks || 1}`));
+    const limitersSection: string[] = ([...(attribute.limiters || [])]
+      .sort((a, b) => a.template.name.localeCompare(b.template.name))
+      .map(l => `${l.template.name} +${l.assignments ?? (l.template.picks ?? 1)}`));
+    const techniquesSection: string[] = (attribute.selectedOptions && attribute.selectedOptions.length > 0)
+      ? [`Techniques: ${attribute.selectedOptions.join(', ')}`]
+      : [];
 
-    if (attribute.enhancements && attribute.enhancements.length > 0) {
-      const enhancementStrings = attribute.enhancements.map(e => `${e.template.name} -${e.template.picks || 1}`);
-      parts.push(...enhancementStrings);
-    }
-
-    if (attribute.limiters && attribute.limiters.length > 0) {
-      const limiterStrings = attribute.limiters.map(l => `${l.template.name} +${l.assignments ?? (l.template.picks ?? 1)}`);
-      parts.push(...limiterStrings);
-    }
+    // Always list techniques/options first, then enhancements, then limiters
+    parts.push(...(techniquesSection.length ? techniquesSection : []), ...enhancementsSection, ...limitersSection);
 
     if (parts.length === 0) {
       return '';
@@ -387,6 +391,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           if (selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && companionConfig) {
             base.companionConfig = companionConfig;
           }
+          // Merge item config into custom inputs for Item attribute
+          if (selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && itemConfig) {
+            (base as any).itemConfig = itemConfig;
+          }
           // Stash Alternate Form draft in customInputs when adding new Alternate Form
           if (selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && afDraft) {
             (base as any).alternateFormDraft = afDraft;
@@ -412,6 +420,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setSelectedOptions([]);
       setAttributeNotes('');
       setCompanionConfig(undefined);
+      setItemConfig(undefined);
       setAfDraft(undefined);
     }
   };
@@ -480,6 +489,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   const calculateAttributeCost = () => {
     if (!selectedAttribute) return 0;
+    // Special case: Item attribute cost = floor(item points / 2), minimum 0
+    if (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') {
+      const points = (customInputs as any)?.itemConfig?.spentCP ?? itemConfig?.spentCP ?? 0;
+      return Math.max(0, Math.floor((Number(points) || 0) / 2));
+    }
     
     // According to BESM rules: Enhancements and Limiters do NOT change cost
     // Cost is always based on the actual attribute level
@@ -546,10 +560,19 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       } else {
         setCompanionConfig(undefined);
       }
+      // Preload item config when editing an Item attribute
+      const isItem = editingAttribute.template?.key === 'items' || editingAttribute.template?.name?.toLowerCase() === 'item';
+      if (isItem) {
+        const icfg = (editingAttribute.customInputs as any)?.itemConfig as ItemConfig | undefined;
+        setItemConfig(icfg);
+      } else {
+        setItemConfig(undefined);
+      }
     } else {
       setCurrentEnhancements([]);
       setCurrentLimiters([]);
       setCompanionConfig(undefined);
+      setItemConfig(undefined);
     }
   }, [editingAttribute]);
 
@@ -591,6 +614,23 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             if (!attributeNotes) {
               const budget = cfg.level * 10;
               setAttributeNotes(`Companion: ${cfg.name} • Level ${cfg.level} • Budget ${budget} CP`);
+            }
+          }}
+        />
+      )}
+
+      {/* Item Builder Modal */}
+      {selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && (
+        <ItemBuilderModal
+          open={isItemOpen}
+          onClose={() => setIsItemOpen(false)}
+          initial={itemConfig}
+          onSave={(cfg) => {
+            setItemConfig(cfg);
+            setIsItemOpen(false);
+            if (!attributeNotes) {
+              const cost = Math.max(0, Math.floor((cfg.spentCP || 0) / 2));
+              setAttributeNotes(`Item: ${cfg.name} • Points ${cfg.spentCP || 0} • Attribute Cost ${cost} CP`);
             }
           }}
         />
@@ -662,6 +702,30 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                       {companionConfig.name} • L{companionConfig.level} • Budget {companionConfig.level * 10} CP
                     </span>
                   )}
+                </div>
+              )}
+
+              {/* Show Item editor for Item attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
+                    onClick={() => setIsItemOpen(true)}
+                  >
+                    Edit Item...
+                  </button>
+                  {(() => {
+                    const cfg = (customInputs as any)?.itemConfig ?? itemConfig;
+                    const pts = cfg?.spentCP;
+                    if (pts == null) return null;
+                    const count = Array.isArray(cfg?.attributes) ? cfg!.attributes!.length : 0;
+                    const cost = Math.max(0, Math.floor((Number(pts) || 0) / 2));
+                    return (
+                      <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Items {count} • Points {pts} • Attribute Cost {cost} CP
+                      </span>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -753,7 +817,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{marginTop: '16px', padding: '12px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '8px'}}>
                   <h4 style={{fontWeight: 'bold', marginBottom: '8px'}}>Selected Enhancements:</h4>
                   <ul style={{listStyle: 'none', padding: '0'}}>
-                    {currentEnhancements.map(enhancement => (
+                    {[...currentEnhancements]
+                      .sort((a, b) => a.template.name.localeCompare(b.template.name))
+                      .map(enhancement => (
                       <li key={enhancement.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
                         <div style={{display: 'flex', justifyContent: 'space-between'}}>
                           <span style={{fontWeight: 'bold'}}>{enhancement.template.name}</span>
@@ -787,7 +853,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{marginTop: '16px', padding: '12px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '8px'}}>
                   <h4 style={{fontWeight: 'bold', marginBottom: '8px'}}>Selected Limiters:</h4>
                   <ul style={{listStyle: 'none', padding: '0'}}>
-                    {currentLimiters.map(limiter => (
+                    {[...currentLimiters]
+                      .sort((a, b) => a.template.name.localeCompare(b.template.name))
+                      .map(limiter => (
                       <li key={limiter.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
                         <div style={{display: 'flex', justifyContent: 'space-between'}}>
                           <span style={{fontWeight: 'bold'}}>{limiter.template.name}</span>

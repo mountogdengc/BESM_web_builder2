@@ -458,6 +458,56 @@ export const ENHANCEMENTS_LIBRARY: EnhancementTemplate[] = [
     "source": "BESM4e",
     "picks": 1,
     "max_selections": 6
+  },
+  {
+    "name": "Major Category",
+    "key": "major_category",
+    "description": "Broadens Dynamic Powers to a Major Category (for example, Weather, Truth, or Manufacturing). This Enhancement represents a wider scope of influence than a Minor Category and reduces effective level by its picks per BESM rules.",
+    "compatible_with": [
+      "dynamic_powers"
+    ],
+    "source": "BESM4e",
+    "picks": 1
+  },
+  {
+    "name": "Primal Category",
+    "key": "primal_category",
+    "description": "Elevates Dynamic Powers to a Primal Category (for example, Time, Death, or Magic). This Enhancement represents the broadest, most fundamental concepts and reduces effective level by its picks per BESM rules.",
+    "compatible_with": [
+      "dynamic_powers"
+    ],
+    "source": "BESM4e",
+    "picks": 2
+  },
+  {
+    "name": "Significant Power",
+    "key": "significant_power",
+    "description": "The organisation to which the character is connected has significantly more influence within the game setting rather than just one with moderate power. In a high school comedy game, for example, the school’s autocratic student council might wield significant power (while in most settings it would be a completely trivial organisation and wouldn’t need the Connected Attribute).",
+    "compatible_with": [
+      "connected"
+    ],
+    "source": "BESM4e",
+    "picks": 1
+  },
+  {
+    "name": "Great Power",
+    "key": "great_power",
+    "description": "Counts as 2 Enhancements (Attribute effectiveness reduced by 2 Levels). The organisation to which the character is connected has an important and diverse role within the game setting and provides the character with much larger advantages than one with only moderate power. For example, a criminal organisation like the Yakuza could be considered to have great power in a modern-day urban Japan setting but merely moderate power in a game about mystical demonologists.",
+    "compatible_with": [
+      "connected"
+    ],
+    "source": "BESM4e",
+    "picks": 2
+  },
+  {
+    "name": "Quick Change",
+    "key": "quick_change",
+    "description": "Rather than requiring several seconds, the character can change states nearly instantaneously and may attempt to do so as part of a defence roll against an incoming attack. This Enhancement grants the character minor edge on the defence roll and success indicates the character changed states instead of evading the attack (which may avoid or reduce damage, depending on the state and nature of the attack).",
+    "compatible_with": [
+      "change_state"
+    ],
+    "source": "BESM4e",
+    "picks": 1
   }
 ];
 

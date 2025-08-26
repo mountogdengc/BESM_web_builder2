@@ -62,6 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        zIndex: 9999,
       }}
     >
       <div
@@ -77,6 +78,7 @@ export const Modal: React.FC<ModalProps> = ({
           position: 'relative',
           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
           fontFamily: 'var(--font-main)',
+          zIndex: 10000,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
