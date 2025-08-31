@@ -1,4 +1,5 @@
 import { useBesmCharacterBuilder } from '../hooks/useBesmCharacterBuilder';
+import { useState } from 'react';
 import type { BesmCharacter, CharacterDefect } from '../types/besm-character';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
@@ -15,8 +16,6 @@ export function CharacterBuilder() {
   const defaultCharacter: Partial<BesmCharacter> = {
     name: '',
     description: '',
-    level: 1,
-    currentStep: 1,
     availableCP: 20,
     totalCP: 20,
     stats: { body: 0, mind: 0, soul: 0 },
@@ -26,8 +25,8 @@ export function CharacterBuilder() {
       size: null,
     },
     characterClass: null,
-    race: null,
-    size: null,
+    race: undefined,
+    size: undefined,
     attributes: [],
     skills: [],
     defects: [],
@@ -59,6 +58,9 @@ export function CharacterBuilder() {
     removeAppliedTemplate,
     setCharacterPoints,
   } = useBesmCharacterBuilder(defaultCharacter);
+
+  // Advisory Power Level CP (from Step 1 selector), used for persistent indicators
+  const [powerLevelCP, setPowerLevelCP] = useState<number>(80);
 
   // Type guard to check if an object is a valid BesmCharacter update
   const isBesmCharacterUpdate = (updates: any): updates is Partial<BesmCharacter> => {
@@ -149,7 +151,7 @@ export function CharacterBuilder() {
     linkElement.click();
   };
 
-  const handleAttributeUpdate = (id: string, updates: { level: number; customInputs?: Record<string, any>; enhancements?: any[]; limiters?: any[] }) => {
+  const handleAttributeUpdate = (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: any[]; limiters?: any[] }) => {
     updateAttribute(id, updates);
   };
 
@@ -179,6 +181,7 @@ export function CharacterBuilder() {
             character={character}
             onCharacterChange={safeUpdateCharacter}
             onCharacterPointsChange={setCharacterPoints}
+            onPowerLevelCPChange={setPowerLevelCP}
           />
         );
       case 2:
@@ -250,6 +253,8 @@ export function CharacterBuilder() {
           onGoToStep={goToStep}
           onStepChange={goToStep}
           canProceed={true}
+          character={character}
+          powerLevelCP={powerLevelCP}
         />
         <div className="cp-display" style={{ marginTop: '16px', padding: '8px', backgroundColor: 'var(--besm-purple)', color: 'white', borderRadius: '8px', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}>
           CP: {character.availableCP} / {character.totalCP}

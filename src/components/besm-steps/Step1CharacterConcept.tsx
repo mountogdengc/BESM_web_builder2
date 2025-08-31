@@ -5,16 +5,18 @@ interface Step1CharacterConceptProps {
   character: BesmCharacter;
   onCharacterChange: (updates: Partial<BesmCharacter>) => void;
   onCharacterPointsChange: (totalCP: number) => void;
+  onPowerLevelCPChange?: (cp: number) => void; // lift advisory selection to parent
 }
 
 export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   character,
   onCharacterChange,
-  onCharacterPointsChange
+  onCharacterPointsChange,
+  onPowerLevelCPChange,
 }) => {
-  const [cpValue, setCpValue] = useState(character.totalCP || 80);
-  const [earnedCP, setEarnedCP] = useState(0);
-  const [cpInput, setCpInput] = useState('');
+
+  const [cpValue, setCpValue] = useState(80); // Advisory-only: benchmark selector
+  const [earnedCP, setEarnedCP] = useState<number>(character.totalCP || 0);
   const [showBenchmarks, setShowBenchmarks] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -23,19 +25,17 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   };
 
   const handleCPChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    // Power Level is advisory only; do not change character CP
     const newCP = parseInt(e.target.value);
     setCpValue(newCP);
-    onCharacterPointsChange(newCP + earnedCP);
+    onPowerLevelCPChange?.(newCP);
   };
 
-  const handleAddCP = () => {
-    const cpToAdd = parseInt(cpInput, 10);
-    if (!isNaN(cpToAdd) && cpToAdd > 0) {
-      const newEarnedCP = earnedCP + cpToAdd;
-      setEarnedCP(newEarnedCP);
-      onCharacterPointsChange(cpValue + newEarnedCP);
-      setCpInput('');
-    }
+  const handleEarnedCPDirectChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseInt(e.target.value, 10);
+    const newEarned = isNaN(val) ? 0 : Math.max(0, val);
+    setEarnedCP(newEarned);
+    onCharacterPointsChange(newEarned);
   };
 
   const benchmarks = [
@@ -50,6 +50,59 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   ];
 
   const currentBenchmark = benchmarks.find(b => cpValue >= b.minCP && cpValue <= b.maxCP) || benchmarks[benchmarks.length - 1];
+
+  // Helpers to parse benchmark ranges
+  const parseSingleOrRange = (value: string | number): { min: number; max: number } => {
+    if (typeof value === 'number') {
+      if (Number.isFinite(value)) return { min: value, max: value };
+      return { min: 0, max: Number.POSITIVE_INFINITY };
+    }
+    const v = String(value).trim();
+    if (v.includes('-')) {
+      const [a, b] = v.split('-').map(s => s.trim());
+      const min = parseInt(a, 10);
+      const max = b.includes('+') ? Number.POSITIVE_INFINITY : parseInt(b, 10);
+      return { min: isNaN(min) ? 0 : min, max: isNaN(max) ? Number.POSITIVE_INFINITY : max };
+    }
+    if (v.includes('+')) {
+      const min = parseInt(v, 10);
+      return { min: isNaN(min) ? 0 : min, max: Number.POSITIVE_INFINITY };
+    }
+    const n = parseInt(v, 10);
+    if (isNaN(n)) return { min: 0, max: Number.POSITIVE_INFINITY };
+    return { min: n, max: n };
+  };
+
+  const parseSlashRange = (value: string): { min: number; max: number } => {
+    const [a, b] = value.split('/').map(s => s.trim());
+    const min = parseInt(a, 10);
+    const max = (b || '').includes('+') ? Number.POSITIVE_INFINITY : parseInt(b || '0', 10);
+    return { min: isNaN(min) ? 0 : min, max: isNaN(max) ? Number.POSITIVE_INFINITY : max };
+  };
+
+  const clampStatus = (val: number, range: { min: number; max: number }): 'below' | 'within' | 'above' => {
+    if (val < range.min) return 'below';
+    if (val > range.max) return 'above';
+    return 'within';
+  };
+
+  // Compute live values from character
+  const totalCP = character.totalCP ?? 0;
+  const maxStatActual = Math.max(character.stats?.body ?? 0, character.stats?.mind ?? 0, character.stats?.soul ?? 0);
+  const maxAttrLevelActual = (character.attributes || []).reduce((m, a) => Math.max(m, a.level || 0), 0);
+  const acv = character.derivedValues?.attackCombatValue ?? 0;
+  const dcv = character.derivedValues?.defenseCombatValue ?? 0;
+  const hp = character.derivedValues?.healthPoints ?? 0;
+  const ep = character.derivedValues?.energyPoints ?? 0;
+  const dmg = character.derivedValues?.damage ?? 0;
+
+  // Build ranges from current benchmark
+  const cpRange = { min: currentBenchmark.minCP, max: Number.isFinite(currentBenchmark.maxCP) ? currentBenchmark.maxCP : Number.POSITIVE_INFINITY };
+  const statRange = parseSingleOrRange(currentBenchmark.maxStat);
+  const attrLvlRange = parseSingleOrRange(currentBenchmark.attributeLevels);
+  const cvRange = parseSlashRange(currentBenchmark.combatValues);
+  const hpEpRange = parseSlashRange(currentBenchmark.hpEp);
+  const dmgRange = parseSlashRange(currentBenchmark.damageMultiplier);
 
   const styles: { [key: string]: React.CSSProperties } = {
     container: {
@@ -242,7 +295,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
       
       <div style={styles.section}>
         <div style={styles.formGroup}>
-          <label htmlFor="cp" style={styles.label}>Character Points (CP)</label>
+          <label htmlFor="cp" style={styles.label}>Power Level (Advisory Only)</label>
           <select
             id="cp"
             value={cpValue}
@@ -259,7 +312,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             <option value="250">250+ CP - Godlike (250+ CP)</option>
           </select>
           <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
-            Select the total Character Points for your character. This determines how powerful your character will be.
+            Choose a Power Level for guidance. It does not change your CP. Enter your total CP under Earned CP below.
           </p>
           
           <div style={styles.benchmarkInfo}>
@@ -305,30 +358,55 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
                 </div>
               )}
             </div>
-            
+
+            {/* Advisory indicators */}
+            <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+              {(() => {
+                const badge = (status: 'below'|'within'|'above') => {
+                  const bg = status === 'within' ? 'rgba(40,167,69,0.15)' : status === 'below' ? 'rgba(0,123,255,0.15)' : 'rgba(220,53,69,0.15)';
+                  const border = status === 'within' ? 'rgba(40,167,69,0.35)' : status === 'below' ? 'rgba(0,123,255,0.35)' : 'rgba(220,53,69,0.35)';
+                  const color = status === 'within' ? '#155724' : status === 'below' ? '#004085' : '#721c24';
+                  const label = status === 'within' ? 'Within' : status === 'below' ? 'Below' : 'Above';
+                  return <span style={{ padding: '2px 8px', borderRadius: 999, background: bg, color, border: `1px solid ${border}`, fontWeight: 700, fontSize: 12 }}>{label}</span>;
+                };
+                const row = (title: string, value: string | number, rangeText: string, status: 'below'|'within'|'above') => (
+                  <div key={title} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'white', border: '1px solid #eee', borderRadius: 6, padding: '6px 10px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}>{title}</span>
+                      <span style={{ fontSize: 12, color: '#555' }}>Your value: {value} • Guideline: {rangeText}</span>
+                    </div>
+                    {badge(status)}
+                  </div>
+                );
+                return (
+                  <>
+                    {row('Total CP', totalCP, `${cpRange.min} - ${Number.isFinite(cpRange.max) ? cpRange.max : cpRange.min + '+'}`, clampStatus(totalCP, cpRange))}
+                    {row('Max Stat', maxStatActual, `${statRange.min} - ${Number.isFinite(statRange.max) ? statRange.max : statRange.min + '+'}`, clampStatus(maxStatActual, statRange))}
+                    {row('Max Attribute Level', maxAttrLevelActual, `${attrLvlRange.min} - ${Number.isFinite(attrLvlRange.max) ? attrLvlRange.max : attrLvlRange.min + '+'}`, clampStatus(maxAttrLevelActual, attrLvlRange))}
+                    {row('Attack CV', acv, `${cvRange.min} - ${Number.isFinite(cvRange.max) ? cvRange.max : cvRange.min + '+'}`, clampStatus(acv, cvRange))}
+                    {row('Defense CV', dcv, `${cvRange.min} - ${Number.isFinite(cvRange.max) ? cvRange.max : cvRange.min + '+'}`, clampStatus(dcv, cvRange))}
+                    {row('Health Points (HP)', hp, `${hpEpRange.min} - ${Number.isFinite(hpEpRange.max) ? hpEpRange.max : hpEpRange.min + '+'}`, clampStatus(hp, hpEpRange))}
+                    {row('Energy Points (EP)', ep, `${hpEpRange.min} - ${Number.isFinite(hpEpRange.max) ? hpEpRange.max : hpEpRange.min + '+'}`, clampStatus(ep, hpEpRange))}
+                    {row('Damage', dmg, `${dmgRange.min} - ${Number.isFinite(dmgRange.max) ? dmgRange.max : dmgRange.min + '+'}`, clampStatus(dmg, dmgRange))}
+                  </>
+                );
+              })()}
+            </div>
+
             <div style={styles.cpSection}>
-              <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Earned CP</h4>
+              <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Earned CP (Sets Total CP)</h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
                   type="number"
                   style={{...styles.input, flex: 1}}
-                  value={cpInput}
-                  onChange={(e) => setCpInput(e.target.value)}
-                  placeholder="Add earned CP"
-                  min="1"
+                  value={earnedCP}
+                  onChange={handleEarnedCPDirectChange}
+                  placeholder="Enter total CP for this character"
+                  min="0"
                 />
-                <button
-                  onClick={handleAddCP}
-                  style={styles.addCpButton}
-                  disabled={!cpInput || isNaN(parseInt(cpInput, 10))}
-                >
-                  Add CP
-                </button>
               </div>
               <div style={{ marginTop: '8px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                <p>Starting CP: {cpValue}</p>
-                <p>Earned CP: {earnedCP}</p>
-                <p style={{ fontWeight: 'bold' }}>Total CP: {cpValue + earnedCP}</p>
+                <p style={{ fontWeight: 'bold' }}>Total CP: {earnedCP}</p>
               </div>
             </div>
           </div>
