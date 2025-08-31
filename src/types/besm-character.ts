@@ -119,6 +119,8 @@ export interface CharacterAttribute {
   selectedOptions?: string[];
   // If this attribute is an Alternate Form, it may carry a form configuration
   alternateForm?: AlternateFormConfig;
+  // If this attribute is Metamorphosis, it may carry a form configuration (same structure as AF)
+  metamorphosis?: AlternateFormConfig;
 }
 
 export interface CharacterDefect {

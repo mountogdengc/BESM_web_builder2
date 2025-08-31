@@ -170,7 +170,7 @@ export const ItemBuilderModal: React.FC<ItemBuilderModalProps> = ({ open, onClos
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right', minWidth: 260 }}>
           <div style={{ color: 'var(--besm-dark-text)', fontWeight: 700 }}>Item Points: {computedSpentCP}</div>
-          <div style={{ color: 'var(--besm-dark-text)' }}>Attribute Cost: {itemAttributeCost} CP (floor(points/2))</div>
+          <div style={{ color: 'var(--besm-dark-text)' }}>Attribute Cost: {itemAttributeCost} CP</div>
           <div style={{ marginTop: 6, background: '#eee', height: 8, borderRadius: 999, overflow: 'hidden' }}>
             <div style={{ width: `${Math.min(100, computedSpentCP)}%`, height: '100%', background: 'var(--besm-pink)' }} />
           </div>

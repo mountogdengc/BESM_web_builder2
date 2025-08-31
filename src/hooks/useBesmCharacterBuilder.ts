@@ -48,6 +48,9 @@ interface CharacterWithMethods {
   calculateEffectiveLevel: (level: number, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], attributeName?: string) => number;
   computeAlternateFormBudget: (level: number) => number;
   saveAlternateFormConfig: (attributeId: string, config: AlternateFormConfig) => void;
+  // Metamorphosis helpers
+  computeMetamorphosisBudget: (level: number) => number;
+  saveMetamorphosisConfig: (attributeId: string, config: AlternateFormConfig) => void;
   currentStep: number;
 }
 
@@ -118,6 +121,41 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       return next;
     });
   }, [computeAlternateFormBudget]);
+
+  // Metamorphosis helpers (mirrors Alternate Form budget/save logic)
+  const computeMetamorphosisBudget = useCallback((level: number) => {
+    return Math.max(0, level * 5);
+  }, []);
+
+  const saveMetamorphosisConfig = useCallback((attributeId: string, config: AlternateFormConfig) => {
+    setCharacter((prev: BesmCharacter) => {
+      const idx = prev.attributes.findIndex(a => a.id === attributeId);
+      if (idx === -1) return prev;
+      const attr = prev.attributes[idx];
+      const level = config.level ?? attr.level ?? 1;
+      const enhancementPicks = (attr.enhancements || []).length;
+      const limiterPicks = (attr.limiters || []).reduce((sum, l) => sum + (l.assignments || 1), 0);
+      const effectiveLevel = Math.max(1, level - enhancementPicks + limiterPicks);
+      const normalizedConfig: AlternateFormConfig = {
+        ...config,
+        level,
+        budgetCP: computeMetamorphosisBudget(effectiveLevel),
+        spentCP: config.spentCP ?? 0,
+        remainingCP: Math.max(0, computeMetamorphosisBudget(effectiveLevel) - (config.spentCP ?? 0)),
+      };
+      const attributes = [...prev.attributes];
+      attributes[idx] = { ...attr, metamorphosis: normalizedConfig } as any;
+      const next: BesmCharacter = { ...prev, attributes } as BesmCharacter;
+      const statCostTotalLocal = (v: number) => (v <= 12 ? v * 2 : 24 + (v - 12) * 4);
+      const attributesCost = (next.attributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (next.defects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const statsCost = statCostTotalLocal(next.stats.body) + statCostTotalLocal(next.stats.mind) + statCostTotalLocal(next.stats.soul);
+      const spent = attributesCost - defectsRefund + statsCost;
+      next.totalPointsSpent = spent;
+      next.availableCP = next.totalCP - spent;
+      return next;
+    });
+  }, [computeMetamorphosisBudget]);
 
   const goToStep = useCallback((step: number) => {
     setCurrentStep(Math.max(1, Math.min(step, 7))); // Ensure step is between 1 and 7
@@ -742,6 +780,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     calculateEffectiveLevel,
     computeAlternateFormBudget,
     saveAlternateFormConfig,
+    computeMetamorphosisBudget,
+    saveMetamorphosisConfig,
     currentStep,
   };
 };

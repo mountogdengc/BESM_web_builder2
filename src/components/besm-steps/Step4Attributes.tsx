@@ -4,6 +4,7 @@ import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibr
 import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
 import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
+import MetamorphosisBuilderModal from '../modals/MetamorphosisBuilderModal';
 import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
 import ItemBuilderModal, { ItemConfig } from '../modals/ItemBuilderModal';
 
@@ -272,6 +273,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Alternate Form builder modal state (for both new selection and editing)
   const [isAfBuilderOpen, setIsAfBuilderOpen] = useState(false);
   const [afDraft, setAfDraft] = useState<AlternateFormConfig | undefined>(undefined);
+  // Metamorphosis builder modal state (mirrors AF)
+  const [isMetaBuilderOpen, setIsMetaBuilderOpen] = useState(false);
+  const [metaDraft, setMetaDraft] = useState<AlternateFormConfig | undefined>(undefined);
   const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   // Companion builder modal state
@@ -398,6 +402,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           // Stash Alternate Form draft in customInputs when adding new Alternate Form
           if (selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && afDraft) {
             (base as any).alternateFormDraft = afDraft;
+          }
+          // Stash Metamorphosis draft in customInputs when adding new Metamorphosis
+          if (selectedAttribute && (selectedAttribute.key === 'metamorphosis' || selectedAttribute.name.toLowerCase() === 'metamorphosis') && metaDraft) {
+            (base as any).metamorphosisDraft = metaDraft;
           }
           return Object.keys(base).length > 0 ? base : undefined;
         })(),
@@ -746,6 +754,23 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
+              {/* Show Metamorphosis editor button for Metamorphosis attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'metamorphosis' || selectedAttribute.name.toLowerCase() === 'metamorphosis') && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'white', borderColor: 'black', color: 'var(--besm-black)' }}
+                    onClick={() => setIsMetaBuilderOpen(true)}
+                  >
+                    EDIT FORM...
+                  </button>
+                  {metaDraft && (
+                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                      {metaDraft.name || 'Form'} • L{attributeLevel} • Budget {Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s:any,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5} CP
+                    </span>
+                  )}
+                </div>
+              )}
+
               {renderCustomInputs()}
 
               {renderAttributeOptions()}
@@ -784,6 +809,45 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                       <div style={{ fontWeight: 600, marginBottom: 4 }}>Form Attributes</div>
                       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                         {editingAttribute.alternateForm.formAttributes.map(fa => (
+                          <li key={fa.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8, marginBottom: 6, background: 'white' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ fontWeight: 600 }}>{fa.template.name}</span>
+                              <span style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>L{fa.level} • {fa.cpCost} CP</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Metamorphosis summary if present on editing attribute */}
+              {editingAttribute?.metamorphosis && (
+                <div style={{ marginTop: '12px', padding: '10px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '6px' }}>
+                  <h4 style={{ margin: 0, marginBottom: '6px', fontWeight: 'bold' }}>Metamorphosis</h4>
+                  <div style={{ fontWeight: 600 }}>{editingAttribute.metamorphosis.name}</div>
+                  {editingAttribute.metamorphosis.notes && (
+                    <p style={{ marginTop: 6, whiteSpace: 'pre-wrap' }}>{editingAttribute.metamorphosis.notes}</p>
+                  )}
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                    {(() => {
+                      const enh = currentEnhancements?.length || 0;
+                      const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                      const eff = Math.max(1, attributeLevel - enh + lim);
+                      return (
+                        <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {attributeLevel} ({eff})</span>
+                      );
+                    })()}
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Budget: {editingAttribute.metamorphosis.budgetCP} CP</span>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Spent: {editingAttribute.metamorphosis.spentCP} CP</span>
+                    <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Remaining: {editingAttribute.metamorphosis.remainingCP} CP</span>
+                  </div>
+                  {editingAttribute.metamorphosis.formAttributes?.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>Form Attributes</div>
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                        {editingAttribute.metamorphosis.formAttributes.map(fa => (
                           <li key={fa.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8, marginBottom: 6, background: 'white' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                               <span style={{ fontWeight: 600 }}>{fa.template.name}</span>
@@ -960,6 +1024,40 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <AlternateFormBuilderModal
                     open={isAfBuilderOpen}
                     onClose={() => setIsAfBuilderOpen(false)}
+                    attributeId={attributeId}
+                    level={attributeLevel}
+                    effectiveLevel={eff}
+                    character={character}
+                    existingConfig={existingConfig}
+                    budgetOverride={budgetOverride}
+                    onSave={handleSave}
+                  />
+                );
+              })()}
+
+              {/* Metamorphosis Builder Modal mount for both new selection and editing */}
+              {(() => {
+                // Only mount when the selected or editing attribute is Metamorphosis
+                const isSelectedMeta = selectedAttribute && (selectedAttribute.key === 'metamorphosis' || selectedAttribute.name.toLowerCase() === 'metamorphosis');
+                const isEditingMeta = editingAttribute && (editingAttribute.template.key === 'metamorphosis' || editingAttribute.template.name.toLowerCase() === 'metamorphosis');
+                if (!isSelectedMeta && !isEditingMeta) return null;
+                const enh = currentEnhancements?.length || 0;
+                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                const eff = Math.max(1, attributeLevel - enh + lim);
+                const budgetOverride = eff * 5;
+                const existingConfig = isEditingMeta ? editingAttribute!.metamorphosis : metaDraft;
+                const attributeId = isEditingMeta ? editingAttribute!.id : 'new';
+                const handleSave = (config: AlternateFormConfig) => {
+                  if (isEditingMeta) {
+                    onAttributeUpdate(editingAttribute!.id, { metamorphosis: config });
+                  } else {
+                    setMetaDraft(config);
+                  }
+                };
+                return (
+                  <MetamorphosisBuilderModal
+                    open={isMetaBuilderOpen}
+                    onClose={() => setIsMetaBuilderOpen(false)}
                     attributeId={attributeId}
                     level={attributeLevel}
                     effectiveLevel={eff}
