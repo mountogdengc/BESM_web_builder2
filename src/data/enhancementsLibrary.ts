@@ -518,6 +518,17 @@ export const ENHANCEMENTS_LIBRARY: EnhancementTemplate[] = [
     ],
     "source": "BESM4e",
     "picks": 1
+  },
+  {
+    "name": "Synergistic",
+    "key": "synergistic",
+    "description": "Enhances Absorption to synergise with a broader set of defensive or energy-managing effects as defined with the GM (for example, clarifying order of operations with Armour/Force Field or how absorbed energy may be routed). This Enhancement reduces effective level by 1 per pick per BESM rules.",
+    "compatible_with": [
+      "absorption"
+    ],
+    "source": "BESM4e",
+    "picks": 1,
+    "max_selections": 3
   }
 ];
 

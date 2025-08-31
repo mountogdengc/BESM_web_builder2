@@ -61,7 +61,7 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
   const filteredRaces = useMemo(() => {
     const q = raceQuery.trim().toLowerCase();
     if (!q) return raceTemplates;
-    return raceTemplates.filter(r => (r.race_name || r.name || '').toLowerCase().includes(q));
+    return raceTemplates.filter(r => (r.race_name || '').toLowerCase().includes(q));
   }, [raceTemplates, raceQuery]);
 
   const budgetCP = useMemo(() => {
@@ -402,6 +402,18 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
             <span style={pillStyle}>Spent: {spentCP} CP</span>
             <span style={pillStyle}>Remaining: {remainingCP} CP</span>
           </div>
+        </div>
+
+        {/* Name */}
+        <div style={{ marginTop: 8 }}>
+          <label style={{ fontWeight: 700, color: 'var(--besm-black)' }}>Form Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g., Battle Form"
+            style={{ width: '100%', border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8 }}
+          />
         </div>
 
         {/* Race Template Loader */}

@@ -57,6 +57,7 @@ const styles: Record<string, CSSProperties> = {
     gridTemplateColumns: '1fr 1fr',
     gap: '24px',
     marginBottom: '24px',
+    height: 'auto',
   },
   leftPanel: {},
   rightPanel: {},
@@ -83,11 +84,12 @@ const styles: Record<string, CSSProperties> = {
     cursor: 'pointer',
   },
   attributesList: {
-    height: '450px',
+    height: '621px',
     overflowY: 'auto',
     border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
     backgroundColor: 'var(--besm-light-bg)',
+    boxSizing: 'border-box',
   },
   attributeItem: {
     padding: '12px',
@@ -123,10 +125,13 @@ const styles: Record<string, CSSProperties> = {
   },
   attributeDetails: {
     padding: '16px',
+    paddingBottom: '24px',
     border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
     backgroundColor: 'var(--besm-light-bg)',
-    minHeight: '450px',
+    height: '700px',
+    overflowY: 'auto',
+    boxSizing: 'border-box',
   },
   detailHeader: {
     fontFamily: 'var(--font-header)',
@@ -266,7 +271,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 }) => {
   const [attributes, setAttributes] = useState<ExtendedAttributeTemplate[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [humanFilter, setHumanFilter] = useState<'all' | 'human' | 'nonhuman'>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [availableSources, setAvailableSources] = useState<string[]>([]);
   const [selectedAttribute, setSelectedAttribute] = useState<ExtendedAttributeTemplate | null>(null);
   const [editingAttribute, setEditingAttribute] = useState<CharacterAttribute | null>(null);
   const [attributeLevel, setAttributeLevel] = useState(1);
@@ -293,6 +300,43 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     const parts: string[] = [];
 
     // Build sections
+    // Primary label: specific Gear text; Item/AF/Metamorph/Minions name from their modals
+    const primaryNames: string[] = (() => {
+      const out: string[] = [];
+      const key = attribute.template?.key || attribute.template?.name?.toLowerCase();
+      const nameLower = attribute.template?.name?.toLowerCase();
+      // Gear specific text
+      if (key === 'gear' || nameLower === 'gear') {
+        const txt = (attribute.customInputs as any)?.gearSpecific as string | undefined;
+        if (txt) out.push(txt);
+      }
+      // Item name from ItemBuilderModal
+      if (key === 'items' || nameLower === 'item') {
+        const itemName = (attribute.customInputs as any)?.itemConfig?.name as string | undefined;
+        if (itemName) out.push(itemName);
+      }
+      // Alternate Form name from saved attribute or draft while adding
+      if (key === 'alternate_form' || nameLower === 'alternate form') {
+        const afName = (attribute as any)?.alternateForm?.name || (attribute.customInputs as any)?.alternateFormDraft?.name;
+        if (afName) out.push(String(afName));
+      }
+      // Metamorphosis name from saved attribute or draft while adding
+      if (key === 'metamorphosis' || nameLower === 'metamorphosis') {
+        const metaName = (attribute as any)?.metamorphosis?.name || (attribute.customInputs as any)?.metamorphosisDraft?.name;
+        if (metaName) out.push(String(metaName));
+      }
+      // Minions name
+      if (key === 'minions' || nameLower === 'minions') {
+        const minionsName = (attribute as any)?.minions?.name || (attribute.customInputs as any)?.minionsConfig?.name;
+        if (minionsName) out.push(String(minionsName));
+      }
+      // Companion name
+      if (key === 'companion' || nameLower === 'companion') {
+        const companionName = (attribute.customInputs as any)?.companionConfig?.name;
+        if (companionName) out.push(String(companionName));
+      }
+      return out;
+    })();
     const enhancementsSection: string[] = ([...(attribute.enhancements || [])]
       .sort((a, b) => a.template.name.localeCompare(b.template.name))
       .map(e => `${e.template.name} -${e.template.picks || 1}`));
@@ -300,11 +344,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       .sort((a, b) => a.template.name.localeCompare(b.template.name))
       .map(l => `${l.template.name} +${l.assignments ?? (l.template.picks ?? 1)}`));
     const techniquesSection: string[] = (attribute.selectedOptions && attribute.selectedOptions.length > 0)
-      ? [`Techniques: ${attribute.selectedOptions.join(', ')}`]
+      ? [attribute.selectedOptions.join(', ')]
       : [];
 
-    // Always list techniques/options first, then enhancements, then limiters
-    parts.push(...(techniquesSection.length ? techniquesSection : []), ...enhancementsSection, ...limitersSection);
+    // Always list: primary names first, then techniques/options, then enhancements, then limiters
+    parts.push(...primaryNames, ...(techniquesSection.length ? techniquesSection : []), ...enhancementsSection, ...limitersSection);
 
     if (parts.length === 0) {
       return '';
@@ -323,15 +367,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
+    // Compute unique sources for source filter dropdown
+    const srcs = Array.from(new Set((ATTRIBUTES_LIBRARY || []).map(a => (a as any).source || 'BESM4e')))
+      .filter(Boolean)
+      .sort((a, b) => String(a).localeCompare(String(b)));
+    setAvailableSources(srcs as string[]);
   }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
   };
 
-  const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setFilterType(e.target.value);
-  };
+  // Category filter removed per request
 
   const handleAttributeSelect = (attribute: ExtendedAttributeTemplate, existingAttribute?: CharacterAttribute) => {
     setSelectedAttribute(attribute);
@@ -499,8 +546,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       const search = searchTerm.toLowerCase();
       const matchesSearch = name.includes(search) || description.includes(search);
 
-      if (filterType === 'all') return matchesSearch;
-      return matchesSearch && attribute.category.toLowerCase() === filterType;
+      // Human/Supernatural filter
+      const isHuman = (attribute as any).is_human_attribute ?? (attribute as any).isHumanAttribute ?? false;
+      const matchesHuman =
+        humanFilter === 'all' ||
+        (humanFilter === 'human' && !!isHuman) ||
+        (humanFilter === 'nonhuman' && !isHuman);
+
+      // Source filter
+      const src = (attribute as any).source || 'BESM4e';
+      const matchesSource = sourceFilter === 'all' || src === sourceFilter;
+
+      return matchesSearch && matchesHuman && matchesSource;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -700,11 +757,24 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               onChange={handleSearchChange}
               style={styles.searchInput}
             />
-            <select value={filterType} onChange={handleFilterChange} style={styles.filterSelect}>
-              <option value="all">All Attributes</option>
-              <option value="combat">Combat</option>
-              <option value="social">Social</option>
-              <option value="powers">Powers</option>
+            <select
+              value={humanFilter}
+              onChange={(e) => setHumanFilter(e.target.value as 'all' | 'human' | 'nonhuman')}
+              style={styles.filterSelect}
+            >
+              <option value="all">All (Human + Supernatural)</option>
+              <option value="human">Human Only</option>
+              <option value="nonhuman">Supernatural Only</option>
+            </select>
+            <select
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              style={styles.filterSelect}
+            >
+              <option value="all">All Sources</option>
+              {availableSources.map(src => (
+                <option key={src} value={src}>{src}</option>
+              ))}
             </select>
           </div>
           <div style={styles.attributesList}>
@@ -741,6 +811,20 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   style={styles.levelInput}
                 />
               </div>
+
+              {/* Specific Gear input for Gear attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'gear' || selectedAttribute.name.toLowerCase() === 'gear') && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Specific Gear</label>
+                  <input
+                    type="text"
+                    value={(customInputs as any)?.gearSpecific || ''}
+                    onChange={e => handleCustomInputChange('gearSpecific', e.target.value)}
+                    placeholder="e.g., Ninja Supplies, Lockpicks, Utility Belt"
+                    style={{ width: '100%', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px' }}
+                  />
+                </div>
+              )}
 
               {/* Show Companion editor for Companion attribute */}
               {selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && (
@@ -1159,7 +1243,15 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           <p style={styles.description}>No attributes selected yet.</p>
         ) : (
           <div style={styles.selectedAttributesGrid}>
-            {character.attributes.map(attr => (
+            {[...character.attributes]
+              .sort((a, b) => {
+                const nameCmp = a.template.name.localeCompare(b.template.name, undefined, { numeric: true, sensitivity: 'base' });
+                if (nameCmp !== 0) return nameCmp;
+                const aLvl = a.level ?? 0;
+                const bLvl = b.level ?? 0;
+                return aLvl - bLvl;
+              })
+              .map(attr => (
               <div key={attr.id} style={styles.selectedAttributeCard} onClick={() => handleAttributeSelect(attributes.find(a => a.id === attr.template.id)!, attr)}>
                 <div style={styles.selectedCardHeader}>
                   <span style={styles.attributeName}>{attr.template.name}</span>

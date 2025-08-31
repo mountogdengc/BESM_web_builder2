@@ -1,6 +1,6 @@
 import { useBesmCharacterBuilder } from '../hooks/useBesmCharacterBuilder';
 import { useState } from 'react';
-import type { BesmCharacter, CharacterDefect } from '../types/besm-character';
+import type { BesmCharacter, CharacterDefect, AlternateFormConfig, MinionsConfig } from '../types/besm-character';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
 import { Step1CharacterConcept } from './besm-steps/Step1CharacterConcept';
@@ -134,8 +134,16 @@ export function CharacterBuilder() {
     }
   };
 
-  const handleAttributeAdd = (attribute: any, level: number, customInputs?: Record<string, any>, enhancements?: any[], limiters?: any[]) => {
-    addAttribute(attribute, level, customInputs, enhancements, limiters);
+  const handleAttributeAdd = (
+    attribute: any,
+    level: number,
+    customInputs?: Record<string, any>,
+    enhancements?: any[],
+    limiters?: any[],
+    selectedOptions?: string[],
+    notes?: string
+  ) => {
+    addAttribute(attribute, level, customInputs, enhancements, limiters, selectedOptions, notes);
   };
   
   // Export character as JSON file
@@ -151,8 +159,21 @@ export function CharacterBuilder() {
     linkElement.click();
   };
 
-  const handleAttributeUpdate = (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: any[]; limiters?: any[] }) => {
-    updateAttribute(id, updates);
+  const handleAttributeUpdate = (
+    id: string,
+    updates: {
+      level?: number;
+      customInputs?: Record<string, any>;
+      enhancements?: any[];
+      limiters?: any[];
+      selectedOptions?: string[];
+      notes?: string;
+      alternateForm?: AlternateFormConfig;
+      metamorphosis?: AlternateFormConfig;
+      minions?: MinionsConfig;
+    }
+  ) => {
+    updateAttribute(id, updates as any);
   };
 
   const handleAttributeRemove = (id: string) => {

@@ -102,8 +102,9 @@ const styles: Record<string, CSSProperties> = {
     border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
     backgroundColor: 'var(--besm-light-bg)',
-    height: '450px',
+    height: '529px',
     overflowY: 'auto',
+    boxSizing: 'border-box',
   },
   detailHeader: {
     fontFamily: 'var(--font-header)',

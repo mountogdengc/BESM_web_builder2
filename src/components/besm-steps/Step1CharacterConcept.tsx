@@ -51,58 +51,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
 
   const currentBenchmark = benchmarks.find(b => cpValue >= b.minCP && cpValue <= b.maxCP) || benchmarks[benchmarks.length - 1];
 
-  // Helpers to parse benchmark ranges
-  const parseSingleOrRange = (value: string | number): { min: number; max: number } => {
-    if (typeof value === 'number') {
-      if (Number.isFinite(value)) return { min: value, max: value };
-      return { min: 0, max: Number.POSITIVE_INFINITY };
-    }
-    const v = String(value).trim();
-    if (v.includes('-')) {
-      const [a, b] = v.split('-').map(s => s.trim());
-      const min = parseInt(a, 10);
-      const max = b.includes('+') ? Number.POSITIVE_INFINITY : parseInt(b, 10);
-      return { min: isNaN(min) ? 0 : min, max: isNaN(max) ? Number.POSITIVE_INFINITY : max };
-    }
-    if (v.includes('+')) {
-      const min = parseInt(v, 10);
-      return { min: isNaN(min) ? 0 : min, max: Number.POSITIVE_INFINITY };
-    }
-    const n = parseInt(v, 10);
-    if (isNaN(n)) return { min: 0, max: Number.POSITIVE_INFINITY };
-    return { min: n, max: n };
-  };
-
-  const parseSlashRange = (value: string): { min: number; max: number } => {
-    const [a, b] = value.split('/').map(s => s.trim());
-    const min = parseInt(a, 10);
-    const max = (b || '').includes('+') ? Number.POSITIVE_INFINITY : parseInt(b || '0', 10);
-    return { min: isNaN(min) ? 0 : min, max: isNaN(max) ? Number.POSITIVE_INFINITY : max };
-  };
-
-  const clampStatus = (val: number, range: { min: number; max: number }): 'below' | 'within' | 'above' => {
-    if (val < range.min) return 'below';
-    if (val > range.max) return 'above';
-    return 'within';
-  };
-
-  // Compute live values from character
-  const totalCP = character.totalCP ?? 0;
-  const maxStatActual = Math.max(character.stats?.body ?? 0, character.stats?.mind ?? 0, character.stats?.soul ?? 0);
-  const maxAttrLevelActual = (character.attributes || []).reduce((m, a) => Math.max(m, a.level || 0), 0);
-  const acv = character.derivedValues?.attackCombatValue ?? 0;
-  const dcv = character.derivedValues?.defenseCombatValue ?? 0;
-  const hp = character.derivedValues?.healthPoints ?? 0;
-  const ep = character.derivedValues?.energyPoints ?? 0;
-  const dmg = character.derivedValues?.damage ?? 0;
-
-  // Build ranges from current benchmark
-  const cpRange = { min: currentBenchmark.minCP, max: Number.isFinite(currentBenchmark.maxCP) ? currentBenchmark.maxCP : Number.POSITIVE_INFINITY };
-  const statRange = parseSingleOrRange(currentBenchmark.maxStat);
-  const attrLvlRange = parseSingleOrRange(currentBenchmark.attributeLevels);
-  const cvRange = parseSlashRange(currentBenchmark.combatValues);
-  const hpEpRange = parseSlashRange(currentBenchmark.hpEp);
-  const dmgRange = parseSlashRange(currentBenchmark.damageMultiplier);
+  // (Indicators moved to StepNavigation; parsing helpers kept inline there.)
 
   const styles: { [key: string]: React.CSSProperties } = {
     container: {
@@ -359,39 +308,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               )}
             </div>
 
-            {/* Advisory indicators */}
-            <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
-              {(() => {
-                const badge = (status: 'below'|'within'|'above') => {
-                  const bg = status === 'within' ? 'rgba(40,167,69,0.15)' : status === 'below' ? 'rgba(0,123,255,0.15)' : 'rgba(220,53,69,0.15)';
-                  const border = status === 'within' ? 'rgba(40,167,69,0.35)' : status === 'below' ? 'rgba(0,123,255,0.35)' : 'rgba(220,53,69,0.35)';
-                  const color = status === 'within' ? '#155724' : status === 'below' ? '#004085' : '#721c24';
-                  const label = status === 'within' ? 'Within' : status === 'below' ? 'Below' : 'Above';
-                  return <span style={{ padding: '2px 8px', borderRadius: 999, background: bg, color, border: `1px solid ${border}`, fontWeight: 700, fontSize: 12 }}>{label}</span>;
-                };
-                const row = (title: string, value: string | number, rangeText: string, status: 'below'|'within'|'above') => (
-                  <div key={title} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'white', border: '1px solid #eee', borderRadius: 6, padding: '6px 10px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}>{title}</span>
-                      <span style={{ fontSize: 12, color: '#555' }}>Your value: {value} • Guideline: {rangeText}</span>
-                    </div>
-                    {badge(status)}
-                  </div>
-                );
-                return (
-                  <>
-                    {row('Total CP', totalCP, `${cpRange.min} - ${Number.isFinite(cpRange.max) ? cpRange.max : cpRange.min + '+'}`, clampStatus(totalCP, cpRange))}
-                    {row('Max Stat', maxStatActual, `${statRange.min} - ${Number.isFinite(statRange.max) ? statRange.max : statRange.min + '+'}`, clampStatus(maxStatActual, statRange))}
-                    {row('Max Attribute Level', maxAttrLevelActual, `${attrLvlRange.min} - ${Number.isFinite(attrLvlRange.max) ? attrLvlRange.max : attrLvlRange.min + '+'}`, clampStatus(maxAttrLevelActual, attrLvlRange))}
-                    {row('Attack CV', acv, `${cvRange.min} - ${Number.isFinite(cvRange.max) ? cvRange.max : cvRange.min + '+'}`, clampStatus(acv, cvRange))}
-                    {row('Defense CV', dcv, `${cvRange.min} - ${Number.isFinite(cvRange.max) ? cvRange.max : cvRange.min + '+'}`, clampStatus(dcv, cvRange))}
-                    {row('Health Points (HP)', hp, `${hpEpRange.min} - ${Number.isFinite(hpEpRange.max) ? hpEpRange.max : hpEpRange.min + '+'}`, clampStatus(hp, hpEpRange))}
-                    {row('Energy Points (EP)', ep, `${hpEpRange.min} - ${Number.isFinite(hpEpRange.max) ? hpEpRange.max : hpEpRange.min + '+'}`, clampStatus(ep, hpEpRange))}
-                    {row('Damage', dmg, `${dmgRange.min} - ${Number.isFinite(dmgRange.max) ? dmgRange.max : dmgRange.min + '+'}`, clampStatus(dmg, dmgRange))}
-                  </>
-                );
-              })()}
-            </div>
+            {/* Advisory indicators moved to persistent StepNavigation */}
 
             <div style={styles.cpSection}>
               <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Earned CP (Sets Total CP)</h4>

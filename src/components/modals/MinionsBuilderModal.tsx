@@ -283,6 +283,18 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
           </div>
         </div>
 
+        {/* Name */}
+        <div style={{ marginTop: 8 }}>
+          <label style={{ fontWeight: 700, color: 'var(--besm-black)' }}>Build Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g., Goblin Squad"
+            style={{ width: '100%', border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8 }}
+          />
+        </div>
+
         {/* Attributes */}
         <div style={{ marginTop: 16 }}>
           <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--besm-black)' }}>Add Minion Attributes</h4>

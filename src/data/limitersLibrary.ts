@@ -918,6 +918,15 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
       "5": "Mana replenishes at a rate of 1/day",
       "6": "Mana replenishes at a rate of 1/week"
     }
+  },
+  {
+    name: "Capped",
+    key: "capped",
+    description: "Absorption has a defined upper cap per round or per scene (GM adjudicates), limiting how much damage/energy can be absorbed before overflow applies normally. This Limiter increases effective level by 1 per pick per BESM rules.",
+    compatible_with: ["absorption"],
+    source: "BESM4e",
+    picks: 1,
+    max_selections: 3
   }
 ];
 
