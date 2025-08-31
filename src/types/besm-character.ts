@@ -121,6 +121,8 @@ export interface CharacterAttribute {
   alternateForm?: AlternateFormConfig;
   // If this attribute is Metamorphosis, it may carry a form configuration (same structure as AF)
   metamorphosis?: AlternateFormConfig;
+  // If this attribute is Minions, it may carry a minions configuration
+  minions?: MinionsConfig;
 }
 
 export interface CharacterDefect {
@@ -179,6 +181,27 @@ export interface AlternateFormConfig {
   // Derived at save time
   spentCP: number;
   remainingCP: number;
+}
+
+// Minions configuration (per-minion build template and budget)
+export interface MinionsConfig {
+  id: string;
+  name: string;
+  notes?: string;
+  iconUrl?: string;
+  level: number;                 // mirrors Minions attribute level (actual level)
+  perMinionBudgetCP: number;     // computed = floor(character.totalCP / 5)
+  minionAttributes: CharacterAttribute[]; // attributes each minion has
+  minionDefects: CharacterDefect[];       // defects each minion has
+  // Optional stat adjustments for each minion relative to base human average if desired (kept for parity)
+  statDeltas?: {
+    body: number;
+    mind: number;
+    soul: number;
+  };
+  // Derived at save time (per-minion spend)
+  spentCP: number;               // CP spent per minion build
+  remainingCP: number;           // remaining per minion
 }
 
 // Helper function to create an empty BESM character

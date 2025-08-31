@@ -1,5 +1,5 @@
 import React, { useState, useEffect, CSSProperties } from 'react';
-import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig } from '../../types/besm-character';
+import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig, MinionsConfig } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
@@ -7,6 +7,7 @@ import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
 import MetamorphosisBuilderModal from '../modals/MetamorphosisBuilderModal';
 import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
 import ItemBuilderModal, { ItemConfig } from '../modals/ItemBuilderModal';
+import MinionsBuilderModal from '../modals/MinionsBuilderModal';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -27,7 +28,7 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 interface Step4AttributesProps {
   character: BesmCharacter;
   onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[], notes?: string) => void;
-  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig }) => void;
+  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig, metamorphosis?: AlternateFormConfig, minions?: MinionsConfig }) => void;
   onAttributeRemove: (id: string) => void;
 }
 
@@ -284,6 +285,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Item builder modal state
   const [isItemOpen, setIsItemOpen] = useState(false);
   const [itemConfig, setItemConfig] = useState<ItemConfig | undefined>(undefined);
+  // Minions builder modal state
+  const [isMinionsOpen, setIsMinionsOpen] = useState(false);
+  const [minionsConfig, setMinionsConfig] = useState<MinionsConfig | undefined>(undefined);
 
   const formatAttributeDetails = (attribute: CharacterAttribute): string => {
     const parts: string[] = [];
@@ -399,6 +403,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           if (selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && itemConfig) {
             (base as any).itemConfig = itemConfig;
           }
+          // Stash Minions config in custom inputs for Minions attribute
+          if (selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && minionsConfig) {
+            (base as any).minionsConfig = minionsConfig;
+          }
           // Stash Alternate Form draft in customInputs when adding new Alternate Form
           if (selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && afDraft) {
             (base as any).alternateFormDraft = afDraft;
@@ -429,6 +437,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setAttributeNotes('');
       setCompanionConfig(undefined);
       setItemConfig(undefined);
+      setMinionsConfig(undefined);
       setAfDraft(undefined);
     }
   };
@@ -576,11 +585,20 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       } else {
         setItemConfig(undefined);
       }
+      // Preload minions config when editing a Minions attribute
+      const isMinions = editingAttribute.template?.key === 'minions' || editingAttribute.template?.name?.toLowerCase() === 'minions';
+      if (isMinions) {
+        const mcfg = (editingAttribute as any)?.minions ?? (editingAttribute.customInputs as any)?.minionsConfig;
+        setMinionsConfig(mcfg);
+      } else {
+        setMinionsConfig(undefined);
+      }
     } else {
       setCurrentEnhancements([]);
       setCurrentLimiters([]);
       setCompanionConfig(undefined);
       setItemConfig(undefined);
+      setMinionsConfig(undefined);
     }
   }, [editingAttribute]);
 
@@ -639,6 +657,34 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             if (!attributeNotes) {
               const cost = Math.max(0, Math.floor((cfg.spentCP || 0) / 2));
               setAttributeNotes(`Item: ${cfg.name} • Points ${cfg.spentCP || 0} • Attribute Cost ${cost} CP`);
+            }
+          }}
+        />
+      )}
+
+      {/* Minions Builder Modal */}
+      {selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && (
+        <MinionsBuilderModal
+          open={isMinionsOpen}
+          onClose={() => setIsMinionsOpen(false)}
+          attributeId={editingAttribute?.id}
+          level={attributeLevel}
+          effectiveLevel={(() => {
+            const enh = (currentEnhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
+            const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+            return Math.max(1, attributeLevel - enh + lim);
+          })()}
+          character={character}
+          existingConfig={minionsConfig}
+          onSave={(cfg) => {
+            setMinionsConfig(cfg);
+            setIsMinionsOpen(false);
+            // If editing an existing attribute, immediately persist via update so hook normalizes to attribute.minions
+            if (editingAttribute?.id) {
+              onAttributeUpdate(editingAttribute.id, { minions: cfg } as any);
+            }
+            if (!attributeNotes) {
+              setAttributeNotes(`Minions: ${cfg.name} • Per-Min Budget ${cfg.perMinionBudgetCP} CP • Spent ${cfg.spentCP} CP`);
             }
           }}
         />
@@ -731,6 +777,27 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     return (
                       <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
                         Items {count} • Points {pts} • Attribute Cost {cost} CP
+                      </span>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* Show Minions editor for Minions attribute */}
+              {selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                  <button
+                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
+                    onClick={() => setIsMinionsOpen(true)}
+                  >
+                    Edit Minions...
+                  </button>
+                  {(() => {
+                    const cfg = (customInputs as any)?.minionsConfig ?? minionsConfig;
+                    if (!cfg) return null;
+                    return (
+                      <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        {cfg.name} • Per-Min Budget {cfg.perMinionBudgetCP} CP • Spent {cfg.spentCP} CP
                       </span>
                     );
                   })()}

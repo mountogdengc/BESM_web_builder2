@@ -71,6 +71,16 @@ export const ENHANCEMENTS_LIBRARY: EnhancementTemplate[] = [
     "picks": 2
   },
   {
+    "name": "Multiform",
+    "key": "multiform",
+    "description": "The character can transform the subject into one of a range of different but related forms, provided that they are existing GM-approved Race Templates and their Template cost is aligned with the effective Attribute Level (1 Level lower). For example, a witch might know Metamorphosis \u2013 Multiform (Farm Animals) Level 3. She could give her victim any farm animal Template that was worth no more than 10 Character Points nor less than -10 Character Points (since the Attribute functions at Level 2 due to the Enhancement).",
+    "compatible_with": [
+      "metamorphosis"
+    ],
+    "source": "BESM4e",
+    "picks": 1
+  },
+  {
     "name": "Area",
     "key": "area",
     "description": "Area defines the radius of influence of the Attribute, which is usually centred on the character.",

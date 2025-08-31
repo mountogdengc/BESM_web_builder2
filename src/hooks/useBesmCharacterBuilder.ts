@@ -8,6 +8,7 @@ import {
   AttributeEnhancement,
   AttributeLimiter,
   AlternateFormConfig,
+  MinionsConfig,
   createEmptyBesmCharacter,
 } from '../types/besm-character';
 import { AttributeTemplate, getAttributeByKey, ATTRIBUTES_LIBRARY } from '../data/attributesLibrary';
@@ -51,6 +52,9 @@ interface CharacterWithMethods {
   // Metamorphosis helpers
   computeMetamorphosisBudget: (level: number) => number;
   saveMetamorphosisConfig: (attributeId: string, config: AlternateFormConfig) => void;
+  // Minions helpers
+  computeMinionsBudget: (totalCP: number) => number;
+  saveMinionsConfig: (attributeId: string, config: MinionsConfig) => void;
   currentStep: number;
 }
 
@@ -157,6 +161,46 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     });
   }, [computeMetamorphosisBudget]);
 
+  // Minions helpers
+  const computeMinionsBudget = useCallback((totalCP: number) => {
+    // Per BESM: each minion up to 1/5 of the character's total points
+    return Math.max(0, Math.floor((totalCP || 0) / 5));
+  }, []);
+
+  const saveMinionsConfig = useCallback((attributeId: string, config: MinionsConfig) => {
+    setCharacter((prev: BesmCharacter) => {
+      const idx = prev.attributes.findIndex(a => a.id === attributeId);
+      if (idx === -1) return prev;
+      const attr = prev.attributes[idx];
+      const level = config.level ?? attr.level ?? 1;
+      // Effective level doesn't affect per-minion budget; count of minions is from level
+      const perBudget = computeMinionsBudget(prev.totalCP);
+      // Normalize per-minion spends
+      const attrsCost = (config.minionAttributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (config.minionDefects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const spent = Math.max(0, attrsCost - defectsRefund);
+      const normalized: MinionsConfig = {
+        ...config,
+        level,
+        perMinionBudgetCP: perBudget,
+        spentCP: config.spentCP ?? spent,
+        remainingCP: Math.max(0, perBudget - (config.spentCP ?? spent)),
+      };
+      const attributes = [...prev.attributes];
+      attributes[idx] = { ...attr, minions: normalized } as any;
+      const next: BesmCharacter = { ...prev, attributes } as BesmCharacter;
+      // Recompute totals
+      const statCostTotalLocal = (v: number) => (v <= 12 ? v * 2 : 24 + (v - 12) * 4);
+      const attributesCost = (next.attributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefundCh = (next.defects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const statsCost = statCostTotalLocal(next.stats.body) + statCostTotalLocal(next.stats.mind) + statCostTotalLocal(next.stats.soul);
+      const totalSpent = attributesCost - defectsRefundCh + statsCost;
+      next.totalPointsSpent = totalSpent;
+      next.availableCP = next.totalCP - totalSpent;
+      return next;
+    });
+  }, [computeMinionsBudget]);
+
   const goToStep = useCallback((step: number) => {
     setCurrentStep(Math.max(1, Math.min(step, 7))); // Ensure step is between 1 and 7
   }, []);
@@ -205,7 +249,10 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
 
   const addAttribute = useCallback((template: AttributeTemplate, level = 1, customInputs = {}, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = [], selectedOptions: string[] = [], notes: string = '') => {
     const cpCost = calculateAttributeCost(template, level);
-    
+
+    // Prepare attribute and attach minions config if provided in custom inputs
+    let minionsFromInputs: MinionsConfig | undefined = (customInputs as any)?.minionsConfig;
+
     const newAttribute: CharacterAttribute = {
       id: uuidv4(),
       template,
@@ -219,16 +266,32 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       defects: [],
       limiters: limiters || [],
       selectedOptions: selectedOptions || [],
-    };
+    } as CharacterAttribute;
+
+    // If minions config provided, normalize and attach on creation
+    if (minionsFromInputs) {
+      const perBudget = computeMinionsBudget(character.totalCP);
+      const attrsCost = (minionsFromInputs.minionAttributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+      const defectsRefund = (minionsFromInputs.minionDefects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+      const spent = Math.max(0, attrsCost - defectsRefund);
+      const normalized: MinionsConfig = {
+        ...minionsFromInputs,
+        level,
+        perMinionBudgetCP: perBudget,
+        spentCP: minionsFromInputs.spentCP ?? spent,
+        remainingCP: Math.max(0, perBudget - (minionsFromInputs.spentCP ?? spent)),
+      };
+      (newAttribute as any).minions = normalized;
+    }
 
     setCharacter((prev: BesmCharacter) => {
-      const next: BesmCharacter = { ...prev, attributes: [...prev.attributes, newAttribute] };
+      const next: BesmCharacter = { ...prev, attributes: [...prev.attributes, newAttribute] } as BesmCharacter;
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
       return next;
     });
-  }, [calculateAttributeCost]);
+  }, [calculateAttributeCost, computeMinionsBudget, character.totalCP, computeTotalPointsSpent]);
 
   const updateAttribute = useCallback((id: string, updates: Partial<CharacterAttribute>) => {
     setCharacter((prev: BesmCharacter) => {
@@ -254,7 +317,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const newCpCost = calculateAttributeCost(currentAttribute.template, updatedLevel);
       
       const attributes = [...prev.attributes];
-      attributes[attributeIndex] = {
+      let nextAttr: CharacterAttribute = {
         ...currentAttribute,
         ...updates,
         level: updatedLevel,
@@ -262,7 +325,26 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         limiters: updatedLimiters,
         selectedOptions: updates.selectedOptions || currentAttribute.selectedOptions,
         cpCost: newCpCost
-      };
+      } as CharacterAttribute;
+
+      // Normalize and attach Minions config if provided via direct field or customInputs
+      const providedMinions: MinionsConfig | undefined = (updates as any).minions || (updates.customInputs as any)?.minionsConfig;
+      if (providedMinions) {
+        const perBudget = computeMinionsBudget(prev.totalCP);
+        const attrsCost = (providedMinions.minionAttributes || []).reduce((t, a) => t + (a.cpCost || 0), 0);
+        const defectsRefund = (providedMinions.minionDefects || []).reduce((t, d) => t + (d.cpRefund || 0), 0);
+        const spent = Math.max(0, attrsCost - defectsRefund);
+        const normalized: MinionsConfig = {
+          ...providedMinions,
+          level: updatedLevel,
+          perMinionBudgetCP: perBudget,
+          spentCP: providedMinions.spentCP ?? spent,
+          remainingCP: Math.max(0, perBudget - (providedMinions.spentCP ?? spent)),
+        };
+        (nextAttr as any).minions = normalized;
+      }
+
+      attributes[attributeIndex] = nextAttr;
       
       const next: BesmCharacter = { ...prev, attributes } as BesmCharacter;
       const spent = computeTotalPointsSpent(next);
@@ -270,7 +352,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       next.totalPointsSpent = spent;
       return next;
     });
-  }, [calculateAttributeCost, addToast, calculateEffectiveLevel, computeTotalPointsSpent]);
+  }, [calculateAttributeCost, addToast, calculateEffectiveLevel, computeTotalPointsSpent, computeMinionsBudget]);
 
 
   const removeAttribute = useCallback((id: string) => {
@@ -782,6 +864,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     saveAlternateFormConfig,
     computeMetamorphosisBudget,
     saveMetamorphosisConfig,
+    computeMinionsBudget,
+    saveMinionsConfig,
     currentStep,
   };
 };
