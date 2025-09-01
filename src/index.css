@@ -430,10 +430,10 @@ body.modal-open .step-navigation * {
 .panel-title {
     font-family: 'Comic Sans MS', 'Comic Sans', cursive;
     font-size: 1.5rem;
-    color: var(--besm-red);
+    color: var(--besm-dark-text); /* neutral dark */
     text-align: center;
     margin-bottom: 20px;
-    text-shadow: 2px 2px 0px var(--besm-yellow), 4px 4px 0px var(--besm-black);
+    text-shadow: none; /* remove flashy shadow */
 }
 
 .form-group {
@@ -618,8 +618,27 @@ border-top: 13px solid var(--besm-card-bg);
     animation: burst 2s infinite;
 }
 
+/* Attributes/Defects main content responsive grid */
+.attributes-main-content,
+.defects-main-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+/* Responsive description placement for Steps 4 & 5 */
+.desc-desktop { display: block; }
+.desc-mobile { display: none; }
+
 @media (max-width: 768px) {
-    .container {
+  .attributes-main-content,
+  .defects-main-content {
+    grid-template-columns: 1fr; /* stack: left then right */
+  }
+  body {
+      background-attachment: scroll; /* improve perf on mobile */
+  }
+  .container {
         padding: 10px;
     }
     .comic-panel {
@@ -631,14 +650,24 @@ border-top: 13px solid var(--besm-card-bg);
     }
     
     /* Step Navigation Mobile */
+    .step-navigation {
+        padding: 0.5rem 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .step-progress { padding: 0 0.5rem; }
     .step-indicators {
         gap: 0.25rem;
+        flex-wrap: nowrap;           /* keep in one row */
+        overflow-x: auto;            /* enable horizontal scroll */
+        -webkit-overflow-scrolling: touch;
     }
     
     .step-pill {
         min-width: 60px;
         max-width: 80px;
         padding: 0.25rem;
+        flex: 0 0 auto;              /* prevent stretching on mobile */
     }
     
     .step-pill .step-number {
@@ -652,13 +681,18 @@ border-top: 13px solid var(--besm-card-bg);
         font-size: 0.625rem;
         line-height: 1.1;
     }
-    
+
+    /* Content padding and overflow */
+    .step-content {
+        padding: 1rem;
+        overflow-x: auto;            /* avoid layout break on small screens */
+    }
+
     /* Stats Grid Mobile */
     .stats-grid {
         grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
         gap: 8px;
     }
-    
     .stat-box {
         padding: 8px;
         min-height: 70px;
@@ -681,15 +715,14 @@ border-top: 13px solid var(--besm-card-bg);
     
     /* Navigation Buttons Mobile */
     .nav-buttons {
-        flex-direction: column;
+        flex-direction: row;         /* buttons side-by-side */
+        align-items: stretch;
         gap: 0.5rem;
         padding: 0.75rem;
     }
     
     .nav-buttons .step-title {
-        order: -1;
-        margin: 0 0 0.5rem 0;
-        font-size: 0.875rem;
+        display: none;              /* hide middle title to free space for buttons */
     }
     
     .nav-button {
@@ -715,6 +748,12 @@ border-top: 13px solid var(--besm-card-bg);
     .speech-bubble {
         font-size: 0.875rem;
         padding: 12px;
+    }
+
+    /* Prevent iOS zoom on inputs */
+    input, select, textarea, .step-content input[type="text"], .step-content input[type="number"], .step-content select, .step-content textarea {
+        font-size: 16px;
+        line-height: 1.3;
     }
 }
 

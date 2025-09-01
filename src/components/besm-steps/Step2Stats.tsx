@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BesmCharacter } from '../../types/besm-character';
+import { BesmCharacter, CharacterDefect } from '../../types/besm-character';
 
 interface Step2StatsProps {
   character: BesmCharacter;
@@ -88,6 +88,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     statSliderContainer: {
       display: 'flex',
       alignItems: 'center',
+      justifyContent: 'center',
+      gap: '16px',
       marginBottom: '8px',
       marginTop: '8px'
     },
@@ -214,7 +216,6 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     return statValue < 12 ? statValue * 2 : 24 + (statValue - 12) * 4;
   };
 
-  const statCost = calculateCost(character.stats.body) + calculateCost(character.stats.mind) + calculateCost(character.stats.soul);
   const availableCP = character.totalCP - character.totalPointsSpent;
 
   const calculateDerivedValues = () => {
@@ -382,27 +383,32 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
             <div key={stat} style={styles.statControl}>
               <div style={styles.statHeader}>
                 <h3 style={styles.statName}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</h3>
-                <div style={styles.statValue}>{currentValue}</div>
               </div>
 
               <div style={styles.statDescription}>
                 <p style={{ margin: 0 }}>{statDescriptions[stat]}</p>
               </div>
 
-              <div style={{ ...styles.statSliderContainer, justifyContent: 'center' }}>
+              <div style={{ ...styles.statSliderContainer }}>
                 <button
                   style={{
                     ...styles.statButton,
                     ...(currentValue <= 0 ? styles.statButtonDisabled : {}),
                   }}
+                  aria-label={`Decrease ${stat}`}
                   onClick={() => onStatChange(stat, currentValue - 1)}
                   disabled={currentValue <= 0}
                 >
                   -
                 </button>
 
+                <div style={styles.statValue} aria-live="polite" aria-label={`${stat} value`}>
+                  {currentValue}
+                </div>
+
                 <button
-                  style={{...styles.statButton, margin: '0 40px'}}
+                  style={{ ...styles.statButton }}
+                  aria-label={`Increase ${stat}`}
                   onClick={() => onStatChange(stat, currentValue + 1)}
                 >
                   +

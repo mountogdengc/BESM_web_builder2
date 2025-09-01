@@ -144,7 +144,9 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
     },
     tableContainer: {
       marginTop: '12px',
-      overflowX: 'auto',
+      overflowX: 'auto',          // allow horizontal scroll
+      overflowY: 'hidden',        // avoid vertical scrollbar here
+      WebkitOverflowScrolling: 'touch' as any, // momentum scrolling on iOS
     },
     table: {
       minWidth: '100%',
@@ -200,7 +202,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
       <h2 style={styles.title}>Character Concept</h2>
       
       <div style={styles.section}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
           <div style={styles.formGroup}>
             <label htmlFor="playerName" style={styles.label}>Player Name</label>
             <input
@@ -227,7 +229,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
           <div style={styles.formGroup}>
             <label htmlFor="habitat" style={styles.label}>Homeworld / Habitat</label>
             <input
@@ -254,7 +256,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
           <div style={styles.formGroup}>
             <label htmlFor="height" style={styles.label}>Height</label>
             <input

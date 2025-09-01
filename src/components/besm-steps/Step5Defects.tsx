@@ -30,7 +30,6 @@ const styles: Record<string, CSSProperties> = {
   },
   mainContent: {
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
     gap: '24px',
     marginBottom: '24px',
   },
@@ -289,7 +288,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
         Select Defects for your character. Defects grant you extra Character Points (CP) to spend on Attributes or Skills. Total CP Refund from Defects: <strong>{totalCpRefund}</strong>
       </p>
 
-      <div style={styles.mainContent}>
+      <div className="defects-main-content" style={styles.mainContent}>
         <div style={styles.leftPanel}>
           <div style={styles.searchFilterContainer}>
             <input
@@ -328,7 +327,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
             <div style={styles.detailsPanel}>
               <h3 style={styles.detailHeader}>{selectedDefect.name}</h3>
               <p style={styles.costPerLevel}>CP Refund: {selectedDefect.cp_refund} per rank</p>
-              <p style={styles.description}>{selectedDefect.description}</p>
+              <p className="desc-desktop" style={styles.description}>{selectedDefect.description}</p>
 
               <div style={styles.levelSelector}>
                 <label style={styles.inputLabel}>Rank:</label>
@@ -344,6 +343,9 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                   Total CP Refund: {calculateDefectRefund()} CP
                 </span>
               </div>
+
+              {/* Mobile-only defect description placed after controls */}
+              <p className="desc-mobile" style={styles.description}>{selectedDefect.description}</p>
 
               <button
                 style={{

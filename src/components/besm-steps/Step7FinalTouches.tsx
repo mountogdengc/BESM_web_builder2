@@ -20,6 +20,7 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   const [background, setBackground] = useState(character.background || '');
   const [personality, setPersonality] = useState(character.personality || '');
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   
   const handleSaveChanges = () => {
     onCharacterChange({
@@ -444,6 +445,13 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character]);
 
+  // Detect mobile (iOS/Android) to switch away from iframe, which often fails with blob: URLs
+  useEffect(() => {
+    const ua = navigator.userAgent || '';
+    const mobile = /iPhone|iPad|iPod|Android/i.test(ua);
+    setIsMobile(mobile);
+  }, []);
+
   return (
     <div className="final-touches-step">
       <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Final Touches</h2>
@@ -453,11 +461,43 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         <div className="pdf-preview" style={{ marginBottom: '16px' }}>
           <h4 className="section-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Filled Sheet Preview</h4>
           <div style={{ border: '1px solid #e5e7eb', borderRadius: 4, overflow: 'hidden' }}>
-            <iframe
-              src={`${pdfPreviewUrl}#view=FitH`}
-              title="Filled Character Sheet Preview"
-              style={{ width: '100%', height: '80vh', border: 0 }}
-            />
+            {!isMobile ? (
+              <iframe
+                src={`${pdfPreviewUrl}#view=FitH`}
+                title="Filled Character Sheet Preview"
+                style={{ width: '100%', height: '80vh', border: 0 }}
+              />
+            ) : (
+              <div style={{ padding: 12 }}>
+                <object
+                  data={pdfPreviewUrl}
+                  type="application/pdf"
+                  aria-label="Filled Character Sheet PDF"
+                  style={{ width: '100%', height: '70vh' }}
+                >
+                  {/* Fallback content when object embed fails */}
+                </object>
+                <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    href={pdfPreviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="export-button"
+                    style={{ padding: '8px 12px', backgroundColor: '#0ea5e9', color: 'white', borderRadius: 4 }}
+                  >
+                    Open PDF in New Tab
+                  </a>
+                  <a
+                    href={pdfPreviewUrl}
+                    download={(character.name || 'character') + '-sheet.pdf'}
+                    className="export-button"
+                    style={{ padding: '8px 12px', backgroundColor: '#22c55e', color: 'white', borderRadius: 4 }}
+                  >
+                    Download PDF
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

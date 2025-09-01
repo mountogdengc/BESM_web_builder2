@@ -54,7 +54,6 @@ const styles: Record<string, CSSProperties> = {
   },
   mainContent: {
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
     gap: '24px',
     marginBottom: '24px',
     height: 'auto',
@@ -747,7 +746,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         />
       )}
 
-      <div style={styles.mainContent}>
+      <div className="attributes-main-content" style={styles.mainContent}>
         <div style={styles.leftPanel}>
           <div style={styles.searchFilterContainer}>
             <input
@@ -799,7 +798,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             <div style={styles.attributeDetails}>
               <h3 style={styles.detailHeader}>{selectedAttribute.name}</h3>
               <p style={styles.costPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</p>
-              <p style={styles.description}>{selectedAttribute.description}</p>
+              <p className="desc-desktop" style={styles.description}>{selectedAttribute.description}</p>
 
               <div style={styles.levelSelector}>
                 <label style={styles.inputLabel}>Level:</label>
@@ -925,6 +924,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               {renderCustomInputs()}
 
               {renderAttributeOptions()}
+
+              {/* Mobile-only attribute description placed after controls */}
+              <p className="desc-mobile" style={styles.description}>{selectedAttribute.description}</p>
 
               {/* Show attribute notes (preview) if any */}
               {attributeNotes && (
