@@ -75,6 +75,112 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       },
     };
   });
+
+  // Centralized derived values computation based on current character state
+  const calculateDerivedValuesFromState = useCallback((state: BesmCharacter) => {
+    const baseBody = state.stats.body || 0;
+    const baseMind = state.stats.mind || 0;
+    const baseSoul = state.stats.soul || 0;
+
+    let bodyMods = 0;
+    let mindMods = 0;
+    let soulMods = 0;
+
+    const derivedMods: { [key: string]: number } = { CV: 0, ACV: 0, DCV: 0, HP: 0, EP: 0, DM: 0, SV: 0, SP: 0, SCV: 0, SOP: 0 };
+    const multipliers: { [key: string]: number } = { CV: 1, ACV: 1, DCV: 1, HP: 1, EP: 1, DM: 1, SV: 1, SP: 1, SCV: 1, SOP: 1 };
+
+    // Process Attributes
+    (state.attributes || []).forEach(attr => {
+      const statMods = (attr as any)?.template?.stat_mods;
+      if (!statMods) return;
+      const level = attr.level || 1;
+
+      if ((statMods as any).dynamic && (attr as any)?.template?.key === 'augmented' && (attr.customInputs as any)?.stat_target) {
+        const target = (attr.customInputs as any).stat_target;
+        if (target === 'Body') bodyMods += level;
+        if (target === 'Mind') mindMods += level;
+        if (target === 'Soul') soulMods += level;
+      }
+
+      if ((statMods as any).base) {
+        bodyMods += (((statMods as any).base?.Body) || 0) * level;
+        mindMods += (((statMods as any).base?.Mind) || 0) * level;
+        soulMods += (((statMods as any).base?.Soul) || 0) * level;
+      }
+
+      if ((statMods as any).derived) {
+        for (const key in (statMods as any).derived) {
+          if (key in derivedMods) derivedMods[key] += (statMods as any).derived[key] * level;
+        }
+      }
+
+      if ((statMods as any).multipliers) {
+        for (const key in (statMods as any).multipliers) {
+          if (key in multipliers) multipliers[key] *= (statMods as any).multipliers[key];
+        }
+      }
+    });
+
+    // Process Defects multipliers
+    (state.defects || []).forEach((d: any) => {
+      const statMods = d?.template?.stat_mods;
+      if (statMods?.multipliers) {
+        for (const key in statMods.multipliers) {
+          if (key in multipliers) multipliers[key] *= (statMods.multipliers as any)[key];
+        }
+      }
+    });
+
+    // Final stats
+    const finalBody = Math.max(0, baseBody + bodyMods);
+    const finalMind = Math.max(0, baseMind + mindMods);
+    const finalSoul = Math.max(0, baseSoul + soulMods);
+
+    // Derived base
+    let cv = Math.floor((finalBody + finalMind + finalSoul) / 3);
+    let hp = (finalBody + finalSoul) * 5;
+    let ep = (finalMind + finalSoul) * 5;
+    let sv = finalBody * 2;
+    let dm = 5;
+    let sp = finalMind + finalSoul;
+    let sop = finalMind * 10;
+    let scv = Math.floor((finalMind + finalSoul) / 2);
+
+    // Apply direct modifiers
+    cv += derivedMods.CV;
+    let acv = cv + derivedMods.ACV;
+    let dcv = cv + derivedMods.DCV;
+    hp += derivedMods.HP;
+    ep += derivedMods.EP;
+    sv += derivedMods.SV;
+    dm += derivedMods.DM;
+    sp += derivedMods.SP;
+    sop += derivedMods.SOP;
+    scv += derivedMods.SCV;
+
+    // Apply multipliers
+    acv = Math.floor(acv * multipliers.ACV * multipliers.CV);
+    dcv = Math.floor(dcv * multipliers.DCV * multipliers.CV);
+    hp = Math.floor(hp * multipliers.HP);
+    ep = Math.floor(ep * multipliers.EP);
+    sv = Math.floor(sv * multipliers.SV);
+    dm = Math.floor(dm * multipliers.DM);
+    sp = Math.floor(sp * multipliers.SP);
+    sop = Math.floor(sop * multipliers.SOP);
+    scv = Math.floor(scv * multipliers.SCV);
+
+    // Armor rating is not computed here; preserve existing unless NaN
+    const armorRating = Number.isFinite(state.derivedValues?.armorRating) ? state.derivedValues.armorRating : 0;
+
+    return {
+      healthPoints: hp,
+      energyPoints: ep,
+      attackCombatValue: acv,
+      defenseCombatValue: dcv,
+      damage: dm,
+      armorRating,
+    } as BesmCharacter['derivedValues'];
+  }, []);
   const updateCharacter = useCallback((updates: Partial<BesmCharacter>) => {
     setCharacter((prev: BesmCharacter) => {
       const next: BesmCharacter = { ...prev, ...updates } as BesmCharacter;
@@ -86,6 +192,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = attributesCost - defectsRefund + statsCost;
       next.totalPointsSpent = spent;
       next.availableCP = next.totalCP - spent;
+      // Recompute derived values
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, []);
@@ -289,6 +397,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [calculateAttributeCost, computeMinionsBudget, character.totalCP, computeTotalPointsSpent]);
@@ -350,6 +459,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [calculateAttributeCost, addToast, calculateEffectiveLevel, computeTotalPointsSpent, computeMinionsBudget]);
@@ -361,6 +471,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, []);
@@ -429,6 +540,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = attributesCost - defectsRefund + statsCost;
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, []);
@@ -450,9 +562,10 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
-  }, []);
+  }, [computeTotalPointsSpent]);
 
   const updateDefect = useCallback((id: string, updates: Partial<CharacterDefect>) => {
     setCharacter((prev: BesmCharacter) => {
@@ -475,6 +588,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -485,6 +599,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -521,6 +636,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -694,6 +810,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -711,6 +828,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -798,6 +916,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);
@@ -823,6 +942,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
   }, [computeTotalPointsSpent]);

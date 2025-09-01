@@ -14,6 +14,9 @@ export interface BesmCharacter {
   name: string;
   identity: string;
   description: string;
+  // Player/GM info
+  playerName?: string;
+  gmName?: string;
   
   // Character Points
   totalCP: number;
@@ -64,6 +67,7 @@ export interface BesmCharacter {
   age?: number;
   height?: string;
   weight?: string;
+  habitat?: string; // Homeworld / Habitat
   hairColor?: string;
   eyeColor?: string;
   appearance?: string;
@@ -210,6 +214,8 @@ export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
     name: '',
     identity: '',
     description: '',
+    playerName: '',
+    gmName: '',
     totalCP: totalCP,
     availableCP: totalCP,
     stats: {
@@ -240,6 +246,10 @@ export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
       armorRating: 0,
     },
     baseOfOperations: '',
+    gender: '',
+    height: '',
+    weight: '',
+    habitat: '',
     background: '',
     notes: '',
   };

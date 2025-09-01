@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { PDFDocument } from 'pdf-lib';
+import React, { useEffect, useState } from 'react';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { BesmCharacter } from '../../types/besm-character';
 
 interface Step7FinalTouchesProps {
@@ -19,6 +19,7 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   const [appearance, setAppearance] = useState(character.appearance || '');
   const [background, setBackground] = useState(character.background || '');
   const [personality, setPersonality] = useState(character.personality || '');
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   
   const handleSaveChanges = () => {
     onCharacterChange({
@@ -138,45 +139,99 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
       const bytes = await res.arrayBuffer();
       const pdfDoc = await PDFDocument.load(bytes);
       const form = pdfDoc.getForm();
+      const helv = await pdfDoc.embedStandardFont(StandardFonts.Helvetica);
 
-      // Helper to set text fields safely
+      // Helpers to set text fields safely (with aliases) and log results
+      const entries: { field: string; value: string; ok: boolean }[] = [];
+      const logSet = (field: string, value: string, ok: boolean) => {
+        console.log(`[PDF Fill][Export] ${field} <= "${value}" => ${ok ? 'OK' : 'MISS'}`);
+        entries.push({ field, value, ok });
+      };
       const trySet = (name: string, value: string) => {
-        try { form.getTextField(name).setText(value); } catch {}
+        try { form.getTextField(name).setText(value); logSet(name, value, true); } catch { logSet(name, value, false); }
+      };
+      const trySetAny = (names: string[], value: string) => {
+        for (const n of names) {
+          try {
+            form.getTextField(n).setText(value);
+            logSet(n, value, true);
+            return true;
+          } catch {}
+        }
+        console.log(`[PDF Fill][Export] Aliases ${JSON.stringify(names)} all MISS for value "${value}"`);
+        return false;
       };
       
       // Top header fields
-      trySet('CHARACTER NAME', character.name || '');
-      trySet('PLAYER NAME', (character as any).playerName || '');
-      trySet('GM NAME', (character as any).gmName || '');
-      trySet('CHARACTER POINTS', String(character.totalCP ?? ''));
-      // Templates/basic identity (prefer templates.* if present)
-      const raceName = (character.templates?.race as any)?.name
+      trySetAny(['CHARACTER NAME', 'NAME'], character.name || '');
+      trySetAny(['PLAYER NAME', 'PLAYER'], (character as any).playerName || '');
+      trySetAny(['GM NAME', 'GAMEMASTER', 'GAME MASTER'], (character as any).gmName || '');
+      trySetAny(['CHARACTER POINTS', 'CP', 'TOTAL CP'], String(character.totalCP ?? ''));
+      // Templates/basic identity (prefer templates.* if present). Support multiple selections via appliedTemplates
+      const appliedClassNames: string[] = ((character as any).appliedTemplates || [])
+        .filter((t: any) => t.type === 'class' && t.name)
+        .map((t: any) => String(t.name));
+      const appliedRaceNames: string[] = ((character as any).appliedTemplates || [])
+        .filter((t: any) => t.type === 'race' && t.name)
+        .map((t: any) => String(t.name));
+      const uniq = (arr: string[]) => {
+        const seen = new Set<string>();
+        const out: string[] = [];
+        for (const s of arr) { const k = s.trim(); if (k && !seen.has(k.toLowerCase())) { seen.add(k.toLowerCase()); out.push(k); } }
+        return out;
+      };
+      const singleRaceName = (character.templates?.race as any)?.race_name
+        || (character.templates?.race as any)?.name
         || (typeof (character as any).race === 'string' ? (character as any).race : (character as any).race?.name)
         || '';
-      const className = (character.templates?.class as any)?.name
+      const singleClassName = (character.templates?.class as any)?.class_name
+        || (character.templates?.class as any)?.name
         || (typeof character.characterClass === 'string' ? character.characterClass : (character.characterClass as any)?.name)
         || '';
+      const raceName = uniq([singleRaceName, ...appliedRaceNames]).join(' ');
+      const className = uniq([singleClassName, ...appliedClassNames]).join(' ');
       const sizeName = (character.templates?.size as any)?.name
         || (typeof (character as any).size === 'string' ? (character as any).size : (character as any).size?.name)
-        || '';
-      trySet('RACE', raceName);
-      trySet('CLASS', className);
-      trySet('HABITAT', (character as any).habitat || '');
+        || 'MEDIUM';
+      // Race/Species aliases
+      trySetAny(['RACE', 'SPECIES', 'RACE/SPECIES', 'RACE - SPECIES'], raceName);
+      // Class/Occupation aliases
+      trySetAny(['CLASS', 'OCCUPATION', 'CLASS/OCCUPATION', 'CLASS OCCUPATION'], className);
+      // Habitat/Homeworld aliases
+      trySetAny(['HABITAT', 'HOMEWORLD', 'HOME WORLD', 'HOME PLANET'], (character as any).habitat || '');
+      // Gender, Height, Weight aliases
+      trySetAny(['GENDER', 'SEX'], (character as any).gender || '');
+      trySetAny(['HEIGHT'], (character as any).height || '');
+      trySetAny(['WEIGHT'], (character as any).weight || '');
       const sizeText = (character as any).sizeText
-        || [sizeName, (character as any).height, (character as any).weight].filter(Boolean).join(' ');
+        || [sizeName, (character as any).height, (character as any).weight, (character as any).gender]
+             .filter(Boolean)
+             .join(' / ');
       trySet('SIZE-HEIGHT-WEIGHT', sizeText);
       
-      // Core stats and derived
-      trySet('BODY', String(character.stats.body));
-      trySet('MIND', String(character.stats.mind));
-      trySet('SOUL', String(character.stats.soul));
-      trySet('HEALTH POINTS', String(character.derivedValues.healthPoints));
-      trySet('ENERGY POINTS', String(character.derivedValues.energyPoints));
-      trySet('ACV', String(character.derivedValues.attackCombatValue));
-      trySet('DCV', String(character.derivedValues.defenseCombatValue));
+      // Core stats and derived (try common aliases)
+      console.log('[PDF Fill][Export] Values:', {
+        body: character.stats.body,
+        mind: character.stats.mind,
+        soul: character.stats.soul,
+        hp: character.derivedValues.healthPoints,
+        ep: character.derivedValues.energyPoints,
+        acv: character.derivedValues.attackCombatValue,
+        dcv: character.derivedValues.defenseCombatValue,
+        damage: (character as any).derivedValues?.damageMultiplier ?? character.derivedValues.damage
+      });
+      trySetAny(['BODY', 'Body'], String(character.stats.body));
+      trySetAny(['MIND', 'Mind'], String(character.stats.mind));
+      trySetAny(['SOUL', 'Soul'], String(character.stats.soul));
+      trySetAny(['HEALTH POINTS', 'HEALTH', 'HP'], String(character.derivedValues.healthPoints));
+      trySetAny(['ENERGY POINTS', 'ENERGY', 'EP'], String(character.derivedValues.energyPoints));
+      trySetAny(['ACV', 'ATTACK COMBAT', 'ATTACK VALUE', 'ATTACK COMBAT VALUE'], String(character.derivedValues.attackCombatValue));
+      trySetAny(['DCV', 'DEFENSE COMBAT', 'DEFENCE COMBAT', 'DEFENSE VALUE', 'DEFENCE VALUE', 'DEFENSE COMBAT VALUE'], String(character.derivedValues.defenseCombatValue));
       // Damage Multiplier: map from derived damage value if multiplier not explicitly present
       const dmgMult = (character as any).derivedValues?.damageMultiplier ?? character.derivedValues.damage;
-      trySet('DAMAGE MULTIPLIER', String(dmgMult ?? ''));
+      trySetAny(['DAMAGE MULTIPLIER', 'DM', 'DAMAGE', 'DAMAGE MULT'], String(dmgMult ?? ''));
+
+      // collected entries available in console; not stored in state
       
       // Game notes: combine notes, background, personality
       const notesBlock = [character.notes, character.background, character.personality].filter(Boolean).join('\n\n');
@@ -215,12 +270,16 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
       }
 
       // Improve compatibility of filled fields in viewers
-      try { (form as any).updateFieldAppearances?.(); } catch {}
+      form.updateFieldAppearances(helv);
       // Optionally flatten so text is baked in and always visible
       try { form.flatten(); } catch {}
       const filled = await pdfDoc.save();
       const blob = new Blob([filled], { type: 'application/pdf' });
       const objectUrl = URL.createObjectURL(blob);
+
+      // Ensure appearances are updated and text flattened for visibility across viewers
+      try { form.updateFieldAppearances(helv); } catch {}
+      try { form.flatten(); } catch {}
 
       // Open printable viewer
       const printWin = window.open('', '_blank');
@@ -235,11 +294,175 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
     }
   };
 
+  const handleGeneratePdfPreview = async () => {
+    try {
+      const url = '/BESM4_character_sheets_corrected.pdf';
+      const res = await fetch(url);
+      const bytes = await res.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(bytes);
+      const form = pdfDoc.getForm();
+      const helv = await pdfDoc.embedStandardFont(StandardFonts.Helvetica);
+      
+      // Debug capture of field writes
+      const entries: { field: string; value: string; ok: boolean }[] = [];
+      const logSetPrev = (field: string, value: string, ok: boolean) => {
+        console.log(`[PDF Fill][Preview] ${field} <= "${value}" => ${ok ? 'OK' : 'MISS'}`);
+        entries.push({ field, value, ok });
+      };
+      const trySet = (name: string, value: string) => {
+        try { form.getTextField(name).setText(value); logSetPrev(name, value, true); } catch { logSetPrev(name, value, false); }
+      };
+      const trySetAny = (names: string[], value: string) => {
+        for (const n of names) {
+          try {
+            form.getTextField(n).setText(value);
+            logSetPrev(n, value, true);
+            return true;
+          } catch {}
+        }
+        console.log(`[PDF Fill][Preview] Aliases ${JSON.stringify(names)} all MISS for value "${value}"`);
+        return false;
+      };
+
+      // Top header fields
+      trySetAny(['CHARACTER NAME', 'NAME'], character.name || '');
+      trySetAny(['PLAYER NAME', 'PLAYER'], (character as any).playerName || '');
+      trySetAny(['GM NAME', 'GAMEMASTER', 'GAME MASTER'], (character as any).gmName || '');
+      trySetAny(['CHARACTER POINTS', 'CP', 'TOTAL CP'], String(character.totalCP ?? ''));
+      // Prefer templates.* first, then legacy fields; support multiple names via appliedTemplates
+      const appliedClassNamesPrev: string[] = ((character as any).appliedTemplates || [])
+        .filter((t: any) => t.type === 'class' && t.name)
+        .map((t: any) => String(t.name));
+      const appliedRaceNamesPrev: string[] = ((character as any).appliedTemplates || [])
+        .filter((t: any) => t.type === 'race' && t.name)
+        .map((t: any) => String(t.name));
+      const uniqPrev = (arr: string[]) => {
+        const seen = new Set<string>();
+        const out: string[] = [];
+        for (const s of arr) { const k = s.trim(); if (k && !seen.has(k.toLowerCase())) { seen.add(k.toLowerCase()); out.push(k); } }
+        return out;
+      };
+
+      const singleRaceNamePrev = (character.templates?.race as any)?.race_name
+        || (character.templates?.race as any)?.name
+        || (typeof (character as any).race === 'string' ? (character as any).race : (character as any).race?.name)
+        || '';
+      const singleClassNamePrev = (character.templates?.class as any)?.name
+        || (typeof character.characterClass === 'string' ? character.characterClass : (character.characterClass as any)?.name)
+        || '';
+      const raceName = uniqPrev([singleRaceNamePrev, ...appliedRaceNamesPrev]).join(' ');
+      const className = uniqPrev([singleClassNamePrev, ...appliedClassNamesPrev]).join(' ');
+      const sizeName = (character.templates?.size as any)?.name
+        || (typeof (character as any).size === 'string' ? (character as any).size : (character as any).size?.name)
+        || 'MEDIUM';
+      trySetAny(['RACE', 'SPECIES', 'RACE/SPECIES', 'RACE - SPECIES'], raceName);
+      trySetAny(['CLASS', 'OCCUPATION', 'CLASS/OCCUPATION', 'CLASS OCCUPATION'], className);
+      trySetAny(['HABITAT', 'HOMEWORLD', 'HOME WORLD', 'HOME PLANET'], (character as any).habitat || '');
+      trySetAny(['GENDER', 'SEX'], (character as any).gender || '');
+      trySetAny(['HEIGHT'], (character as any).height || '');
+      trySetAny(['WEIGHT'], (character as any).weight || '');
+      const sizeText = (character as any).sizeText
+        || [sizeName, (character as any).height, (character as any).weight, (character as any).gender]
+             .filter(Boolean)
+             .join(' / ');
+      trySet('SIZE-HEIGHT-WEIGHT', sizeText);
+
+      console.log('[PDF Fill][Preview] Values:', {
+        body: character.stats.body,
+        mind: character.stats.mind,
+        soul: character.stats.soul,
+        hp: character.derivedValues.healthPoints,
+        ep: character.derivedValues.energyPoints,
+        acv: character.derivedValues.attackCombatValue,
+        dcv: character.derivedValues.defenseCombatValue,
+        damage: (character as any).derivedValues?.damageMultiplier ?? character.derivedValues.damage
+      });
+      trySetAny(['BODY', 'Body'], String(character.stats.body));
+      trySetAny(['MIND', 'Mind'], String(character.stats.mind));
+      trySetAny(['SOUL', 'Soul'], String(character.stats.soul));
+      trySetAny(['HEALTH POINTS', 'HEALTH', 'HP'], String(character.derivedValues.healthPoints));
+      trySetAny(['ENERGY POINTS', 'ENERGY', 'EP'], String(character.derivedValues.energyPoints));
+      trySetAny(['ACV', 'ATTACK COMBAT', 'ATTACK VALUE', 'ATTACK COMBAT VALUE'], String(character.derivedValues.attackCombatValue));
+      trySetAny(['DCV', 'DEFENSE COMBAT', 'DEFENCE COMBAT', 'DEFENSE VALUE', 'DEFENCE VALUE', 'DEFENSE COMBAT VALUE'], String(character.derivedValues.defenseCombatValue));
+      const dmgMult = (character as any).derivedValues?.damageMultiplier ?? character.derivedValues.damage;
+      trySetAny(['DAMAGE MULTIPLIER', 'DM', 'DAMAGE', 'DAMAGE MULT'], String(dmgMult ?? ''));
+
+      const notesBlock = [character.notes, character.background, character.personality].filter(Boolean).join('\n\n');
+      trySet('GAME NOTES', notesBlock);
+
+      const attrs = character.attributes.slice(0, 20);
+      for (let i = 0; i < 20; i++) {
+        const a = attrs[i];
+        const name = a ? a.template.name : '';
+        const level = a ? String(a.level) : '';
+        const points = a ? String(a.cpCost) : '';
+        const idx = i.toString();
+        trySet(`ATTRIBUTE.${idx}`, name);
+        if (i === 19) {
+          trySet('LEVEL.19.0', level);
+          trySet('POINTS.19.0', points);
+        } else {
+          trySet(`LEVEL.${idx}`, level);
+          trySet(`POINTS.${idx}`, points);
+        }
+      }
+
+      const defects = character.defects.slice(0, 8);
+      for (let i = 0; i < 8; i++) {
+        const d = defects[i];
+        const dname = d ? d.template.name : '';
+        const drank = d ? String(d.rank) : '';
+        const dpoints = d ? String(d.cpRefund) : '';
+        const idx = i.toString();
+        trySet(`DEFECT.${idx}`, dname);
+        trySet(`RANK.${idx}`, drank);
+        trySet(`BP.${idx}`, dpoints);
+      }
+
+      form.updateFieldAppearances(helv);
+      try { form.flatten(); } catch {}
+      const filled = await pdfDoc.save();
+      const blob = new Blob([filled], { type: 'application/pdf' });
+      const objectUrl = URL.createObjectURL(blob);
+      setPdfPreviewUrl(prev => {
+        if (prev) URL.revokeObjectURL(prev);
+        return objectUrl;
+      });
+      // collected entries available in console; not stored in state
+    } catch (e) {
+      console.error('PDF preview generation failed', e);
+      alert('Could not generate PDF preview. Please ensure the PDF has form fields and try again.');
+    }
+  };
+
+  // Auto-generate preview when character changes and cleanup URL on unmount
+  useEffect(() => {
+    handleGeneratePdfPreview();
+    return () => {
+      if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [character]);
+
   return (
     <div className="final-touches-step">
       <h2 className="text-2xl font-bold mb-4" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Final Touches</h2>
-      
-      <div className="character-summary">
+
+      {/* Inline filled PDF preview displayed above action buttons */}
+      {pdfPreviewUrl && (
+        <div className="pdf-preview" style={{ marginBottom: '16px' }}>
+          <h4 className="section-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Filled Sheet Preview</h4>
+          <div style={{ border: '1px solid #e5e7eb', borderRadius: 4, overflow: 'hidden' }}>
+            <iframe
+              src={`${pdfPreviewUrl}#view=FitH`}
+              title="Filled Character Sheet Preview"
+              style={{ width: '100%', height: '80vh', border: 0 }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="character-summary" style={{ display: 'none' }}>
         <div className="character-header">
           <div className="character-identity">
             <h3 className="character-name" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>{character.name || 'Unnamed Character'}</h3>
@@ -355,7 +578,7 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         </div>
       </div>
       
-      <div className="character-details">
+      <div className="character-details" style={{ display: 'none' }}>
         <h4 className="section-title" style={{ fontFamily: "'Comic Sans MS', 'Comic Sans', cursive" }}>Character Details</h4>
         
         <div className="details-grid">
@@ -467,6 +690,7 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
           )}
         </div>
       </div>
+      
     </div>
   );
 };

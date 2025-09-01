@@ -200,6 +200,89 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
       <h2 style={styles.title}>Character Concept</h2>
       
       <div style={styles.section}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={styles.formGroup}>
+            <label htmlFor="playerName" style={styles.label}>Player Name</label>
+            <input
+              type="text"
+              id="playerName"
+              name="playerName"
+              value={(character as any).playerName || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder="Enter player's name"
+            />
+          </div>
+          <div style={styles.formGroup}>
+            <label htmlFor="gmName" style={styles.label}>Game Master Name</label>
+            <input
+              type="text"
+              id="gmName"
+              name="gmName"
+              value={(character as any).gmName || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder="Enter GM's name"
+            />
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={styles.formGroup}>
+            <label htmlFor="habitat" style={styles.label}>Homeworld / Habitat</label>
+            <input
+              type="text"
+              id="habitat"
+              name="habitat"
+              value={(character as any).habitat || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder="E.g., Earth, Mars Colony, Undersea Habitat"
+            />
+          </div>
+          <div style={styles.formGroup}>
+            <label htmlFor="gender" style={styles.label}>Gender</label>
+            <input
+              type="text"
+              id="gender"
+              name="gender"
+              value={(character as any).gender || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder="Enter gender"
+            />
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={styles.formGroup}>
+            <label htmlFor="height" style={styles.label}>Height</label>
+            <input
+              type="text"
+              id="height"
+              name="height"
+              value={(character as any).height || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder={'e.g., 5\'11" or 180 cm'}
+            />
+          </div>
+          <div style={styles.formGroup}>
+            <label htmlFor="weight" style={styles.label}>Weight</label>
+            <input
+              type="text"
+              id="weight"
+              name="weight"
+              value={(character as any).weight || ''}
+              onChange={handleInputChange}
+              style={styles.input}
+              placeholder="e.g., 170 lb or 77 kg"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div style={styles.section}>
         <div style={styles.formGroup}>
           <label htmlFor="name" style={styles.label}>Character Name</label>
           <input

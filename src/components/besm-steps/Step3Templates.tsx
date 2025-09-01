@@ -65,6 +65,37 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     setSizeTemplates(getAllSizeTemplates());
   }, []);
 
+  // Hydrate local selections from appliedTemplates when entering the step
+  // or when template libraries finish loading. This ensures summary and card
+  // highlighting persist after navigation.
+  useEffect(() => {
+    if (!appliedTemplates || appliedTemplates.length === 0) return;
+
+    const findByName = <T extends any>(list: T[], getName: (t: T) => string, name?: string | null) => {
+      if (!name) return null;
+      const target = name.trim().toLowerCase();
+      return list.find((t) => getName(t)?.toLowerCase() === target) || null;
+    };
+
+    const appliedClass = appliedTemplates.find((t) => t.type === 'class');
+    const appliedRace = appliedTemplates.find((t) => t.type === 'race');
+    const appliedSize = appliedTemplates.find((t) => t.type === 'size');
+
+    // Only set if not already selected (avoid overriding an in-progress change)
+    if (!selectedClass && classTemplates.length) {
+      const match = findByName(classTemplates, (t: any) => getTemplateName(t), appliedClass?.name);
+      if (match) setSelectedClass(match as ClassTemplate);
+    }
+    if (!selectedRace && raceTemplates.length) {
+      const match = findByName(raceTemplates, (t: any) => getTemplateName(t), appliedRace?.name);
+      if (match) setSelectedRace(match as RaceTemplate);
+    }
+    if (!selectedSize && sizeTemplates.length) {
+      const match = findByName(sizeTemplates, (t: any) => getTemplateName(t), appliedSize?.name);
+      if (match) setSelectedSize(match as SizeTemplate);
+    }
+  }, [appliedTemplates, classTemplates, raceTemplates, sizeTemplates, selectedClass, selectedRace, selectedSize]);
+
   const handleClassSelect = (template: ClassTemplate | null) => {
     setSelectedClass(template);
     onClassTemplateChange(template);
@@ -106,6 +137,28 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       return name.toLowerCase().includes(searchLower) || description.toLowerCase().includes(searchLower);
     });
   })();
+
+  // Fallback names from appliedTemplates for display when local selections are null
+  const appliedClassNames = (appliedTemplates || [])
+    .filter(t => t.type === 'class' && t.name)
+    .map(t => t.name.trim())
+    .filter(Boolean);
+  const appliedRaceNames = (appliedTemplates || [])
+    .filter(t => t.type === 'race' && t.name)
+    .map(t => t.name.trim())
+    .filter(Boolean);
+  const appliedSizeName = appliedTemplates?.find(t => t.type === 'size')?.name;
+  const joinDedupe = (arr: string[]) => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const n of arr) {
+      const k = n.toLowerCase();
+      if (!seen.has(k)) { seen.add(k); out.push(n); }
+    }
+    return out.join(' ');
+  };
+  const appliedClassJoined = joinDedupe(appliedClassNames);
+  const appliedRaceJoined = joinDedupe(appliedRaceNames);
 
   const styles: { [key: string]: React.CSSProperties } = {
     templatesStep: {
@@ -322,15 +375,15 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         <div style={styles.summaryGrid}>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Class:</h4>
-            <p>{selectedClass?.name || 'None'}</p>
+            <p>{selectedClass?.name || appliedClassJoined || 'None'}</p>
           </div>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Race:</h4>
-            <p>{(selectedRace as any)?.race_name || 'None'}</p>
+            <p>{(selectedRace as any)?.race_name || appliedRaceJoined || 'None'}</p>
           </div>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Size:</h4>
-            <p style={{ textTransform: 'uppercase' }}>{selectedSize?.name || 'Medium'}</p>
+            <p style={{ textTransform: 'uppercase' }}>{selectedSize?.name || appliedSizeName || 'Medium'}</p>
           </div>
         </div>
         {!!appliedTemplates?.length && (
