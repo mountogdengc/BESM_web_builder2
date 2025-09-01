@@ -103,7 +103,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 5,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Absorbs physical damage and converts it into HP or EP, up to 5 per level. Cannot stack with Armor or Conversion. Not effective against non-physical attacks or certain enhancements.",
+    description: "Turn incoming physical harm into staying power, drawing strength from impact. Primarily resists conventional blows. See official rules for limits and interactions. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Absorbs 5 damage" },
@@ -120,7 +120,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 4,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Allows the character to transform into a different form with different Attributes and Defects. The form is built from 5 CP per level and stacks with existing Attributes. Reductions refund additional points.",
+    description: "Adopt a distinct form that reflects a different suite of traits. Serves story and theme; coordinate details with your GM. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "5 CP for alternate form" },
@@ -137,7 +137,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Body",
     is_human_attribute: true,
-    description: "Provides different identities without changing Attributes. Cosmetic only. Examples include different physical appearances, clothing, social identity, etc.",
+    description: "Maintain separate personas for roleplay and access, without changing your core abilities. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "One alternate identity" },
@@ -154,7 +154,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Provides damage reduction of 5 per level against physical attacks. Can be enhanced/limited by damage type.",
+    description: "Tangible protection against harm through gear, hide, or force. Represents steady damage mitigation. See official rules for coverage. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Armour Rating = 5" },
@@ -176,7 +176,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Increases Attack Combat Value (ACV) by +1 per level regardless of weapon or unarmed status.",
+    description: "Refined offensive training that sharpens your strikes across styles and weapons. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+1 ACV" },
@@ -198,7 +198,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Boosts a chosen Stat (Body, Mind, or Soul) by +1 per level. Used to show the stat is derived from an external source.",
+    description: "A stat bolstered by external means—bio, tech, or mystical—without redefining who you are. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+1 to selected stat" },
@@ -238,7 +238,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Allows a character or item to carry more passengers or cargo internally. Common for vehicles or large characters.",
+    description: "Room within or aboard for passengers or cargo, common for vehicles and massive beings. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "1 person / 200 kg" },
@@ -260,7 +260,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 3,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Allows transformation into a different state of matter (liquid, gaseous, incorporeal, or energy) for varying durations. Useful for characters like spirits, elementals, or wizards.",
+    description: "Shift into liquid, gas, incorporeal, or energy for dramatic movement and access. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Liquid state, short duration" },
@@ -288,7 +288,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: "Mind",
     is_human_attribute: false,
-    description: "Grants either Precognition (future visions) or Postcognition (visions of the past). Chosen at creation. Scope is limited by the GM.",
+    description: "Glimpses beyond the now—insight into futures or echoes of the past. GM sets clarity. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "See a few seconds ahead / 1 minute past" },
@@ -305,7 +305,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Each level grants the character a special combat technique (e.g. Blind Fighting, Brutal, Reflection). Can be taken multiple times.",
+    description: "Signature tactics that express your combat style and flair. Choose distinctive maneuvers. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "One combat technique" },
@@ -339,7 +339,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 4,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Grants a loyal NPC Companion built with 10 CP per level. Examples: familiars, pets, bodyguards, sentient items, etc.",
+    description: "A loyal ally built to complement your role and story—familiar, partner, or guardian. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "10 CP Companion" },
@@ -356,7 +356,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Soul",
     is_human_attribute: true,
-    description: "Character has ties to a powerful organization (corporation, government, crime syndicate, etc.) and can access resources and privileges.",
+    description: "Institutional ties that open doors, grant access, or carry weight. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Associated (e.g. student rep, police officer)" },
@@ -385,7 +385,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Soul",
     is_human_attribute: true,
-    description: "Allows minor influence over environmental conditions (e.g., light, sound, temperature) in a 10-metre radius for 1 minute or dramatic scene.",
+    description: "Subtle influence over ambient conditions for mood, concealment, or advantage. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Influence over one environment" },
@@ -440,7 +440,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 3,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Grants temporary Character Points when damaged. CP can temporarily enhance existing Attributes. Cannot convert damage already blocked or absorbed.",
+    description: "Draw power from pain, momentarily fueling greater feats when struck. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "1 temporary CP per 10 damage" },
@@ -457,7 +457,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: "Mind",
     is_human_attribute: false,
-    description: "Enables access and understanding of nearby computer systems. Radius increases with level. Can be repurposed for organic data in alternate settings.",
+    description: "Sense and interface with data systems around you, interpreting signals as awareness. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Access tech in 10 cm radius" },
@@ -474,7 +474,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Increases Defence Combat Value across all combat styles and weapons. Represents general defensive skill or instinct.",
+    description: "Honed instincts and technique that keep you safe regardless of style. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+1 to Defence CV" },
@@ -491,7 +491,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 5,
     relevant_stat: "Soul",
     is_human_attribute: false,
-    description: "Allows travel to adjacent dimensions with varying degrees of difference from current reality, based on Attribute level.",
+    description: "Step between nearby realities with thematic resonance to your concept. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Insignificant changes" },
@@ -508,7 +508,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 10,
     relevant_stat: "Variable",
     is_human_attribute: false,
-    description: "Gives story-driven power over a specific concept, natural force, or influence. Choose a category type and define what your character controls. Must be discussed with the GM.",
+    description: "Broad narrative authority over a chosen domain; focus shifts with the story. Coordinate scope with your GM. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "Minimal control over area" },
@@ -611,7 +611,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Grants +2 ACV per level against specific opponent types. Bonus applies when attacking these enemies and stacks with other ACV bonuses.",
+    description: "Focused training that exploits a particular foe’s habits and tells. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+2 ACV vs. chosen enemy" },
@@ -661,7 +661,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Grants +2 DCV per level against specific opponent types. Bonus applies when defending against these enemies and stacks with other DCV bonuses.",
+    description: "Defensive preparation keyed to a known adversary’s methods. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+2 DCV vs. chosen enemy" },
@@ -711,7 +711,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Increases total Energy Points (EP) by 10 per level. Can be modified with Limiters to create a secondary conditional EP pool.",
+    description: "A deeper energy reserve that sustains your abilities or endurance. Source: BESM4e.",
     source: "BESM4e",
     levels: {
       1: { level: 1, description: "+10 EP" },
@@ -736,7 +736,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 1,
     "relevant_stat": "Soul",
-    "description": "Allows a character to attempt freeing others from supernatural control through a Soul + Exorcism roll. Can counter Mind Control and Soul-based Metamorphosis.",
+    "description": "Drive out malign influences through will, ritual, or faith. Source: BESM4e.",
     "source": "BESM4e",
     "levels": {
       "1": "+2 to Exorcism checks",
@@ -757,7 +757,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 4,
     "relevant_stat": null,
-    "description": "Grants additional actions per round equal to level. Useful for fast characters or tech-enhanced initiative.",
+    "description": "Act with exceptional tempo or parallel processing, enabling rapid sequences. Source: BESM4e.",
     "source": "BESM4e",
     "levels": {
         "1": "+1 action per round",
@@ -773,7 +773,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Extra Arms",
     "cost_per_level": 1,
     "relevant_stat": null,
-    "description": "Grants additional limbs usable for manipulation or holding items. Does not grant extra attacks.",
+    "description": "Additional manipulators that enhance handling and presence, not extra turns. Source: BESM4e.",
     "source": "BESM4e",
     "levels": {
         "1": "1 extra arm",
@@ -791,7 +791,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "cost_per_level": 1,
     "relevant_stat": "Variable",
     "is_human_attribute": true,
-    "description": "The character possesses various minor abilities or qualities that grant useful but secondary advantages. Can be personal, racial, or technological in nature. These are typically flavor or small utility traits.",
+    "description": "Minor edges and conveniences that flesh out your concept with color and utility. Source: BESM4e.",
     "source": "BESM4e",
     "levels": {
         "1": "1-2 Features",

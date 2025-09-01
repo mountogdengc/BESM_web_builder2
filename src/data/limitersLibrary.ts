@@ -13,7 +13,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Activation",
     key: "activation",
-    description: "The Attribute requires a high degree of concentration, such as chanting an incantation, focussing personal energies, loading individual shots, preparing ingredients, or programming a computer. The character cannot move or make defence rolls on the same round that they used or activated the Attribute. Activation is appropriate for Attributes that produce instantaneous effects, such as Healing or Weapon, and is also appropriate for ongoing Attributes like Armour or Flight – but only if they were assigned the Deplete, Detectable, Irreversible, or Recovery Limiters as well. Activation is not usually assigned to Attributes that can be kept on indefinitely without inconveniencing the user. Wearable Items are normally assumed to take an appropriate time to put on or remove, so do not assign Activation to Attributes embodied in such Items unless the individual Attributes requires further Activation once the Item is ready to use.",
+    description: "Requires focused preparation to ready the power; you pause to activate it. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -27,7 +27,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Deplete",
     key: "deplete",
-    description: "The character’s Energy Points are used to power a particular Attribute. The Energy Points will either be reduced after the Attributes use (for Attributes for immediate effects, such as Teleport and Weapon), or while the Attribute is being used (for Attributes that are ongoing, such as Flight and Undetectable). For more information on Energy Points and their use, see page 195.",
+    description: "Consumes personal reserves either during use or afterward. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -41,7 +41,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Maximum",
     key: "maximum",
-    description: "The Attribute has a maximum effective range or area of effect.",
+    description: "Capped reach or area; it never exceeds a set bound. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -55,7 +55,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Assisted",
     key: "assisted",
-    description: "The Attribute requires supporting individuals who must be present for its ongoing function or activation. These assistants cannot be just anyone nearby since they must fulfil some sort of special requirement appropriate to the Attribute. This could be assigned to represent a major magical ritual that requires an entire congregation of chanting acolytes or true believers or an Attribute built into an Item that requires human or animal power (such as Water Speed requiring rowers or a carriage requiring a horse).",
+    description: "Needs dedicated helpers or support to function. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -69,7 +69,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Backlash",
     key: "backlash",
-    description: "The character suffers an unfortunate side effect whenever the Attribute fails to work. If the character fails their appropriate Stat roll when using the Attribute or badly misses their target when attacking with a Weapon, the character is hit with the energy or essence that would have powered the Attribute’s use. The Backlash could be physical damage, memory loss, Stat drain, disorientation, or many other effects that make the character’s life more difficult. The player and GM should determine the game effect of the Backlash.",
+    description: "Failures kick back with unwanted side effects. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -83,7 +83,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Charges",
     key: "charges",
-    description: "The character can only use the specific Attribute occasionally. This may result from a need to recharge the Attribute (or a device), an incredible drain on the character’s internal reserves, a depletion of fuel for a mecha, or a different form of limitation. Charges are normally applied to Attributes with instantaneous effects, such as Jumping or Teleport, or those that have a finite duration per use. The Recovery Limiter (page 152) is usually assigned to Attributes with an ongoing effect, such as Armour or Flight.",
+    description: "Only a few uses before it must be refreshed or reloaded. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -97,7 +97,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Concentration",
     key: "concentration",
-    description: "The character must concentrate while using the ongoing Attribute (it does not apply to Attributes with an instantaneous effect). If the character’s concentration is interrupted voluntarily or by an outside event, the Attribute ceases to function.",
+    description: "Requires steady focus; interruptions end the effect. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -111,7 +111,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Consumable",
     key: "consumable",
-    description: "The Attribute requires some form of focus to use properly, which is destroyed when the Attribute is activated. This focus could be anything from candles and incense to a rocket launch gantry.",
+    description: "Consumes a focus or component on each use. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -125,7 +125,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Delay",
     key: "delay",
-    description: "The Attribute does not take effect immediately after its use but rather activates some time later. This latency period may provide the targets or other characters time to nullify or otherwise avoid the Attribute’s effect (GM’s discretion). For example, if a young boy is bitten by a vampire and will soon join the ranks of the undead (ie. the vampire used the Metamorphosis Attribute, page 106, with the Delay Limiter), his parents may still have time to take him to a local shrine to exorcise the evil (and thus countering the Metamorphosis before activation).",
+    description: "Takes effect later, leaving a window to intervene. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -139,7 +139,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Dependent",
     key: "dependent",
-    description: "The character cannot use this Attribute unless one or more other Attributes are used at the same time. Dependent is only a Limiter if this use is a significant disadvantage. For example, a character might have Armour that is Dependent upon Flight (the Armour ceases to function when the character is on the ground) but not Flight that is Dependent on Armour (since there is rarely a compelling reason to turn off the Armour Attribute). Dependent is also a valid if one Attribute requires the other to succeed, provided that a roll is required. For example, Mind Control might be Dependent on Metamorphosis – the character can only take control of people after they have transformed the targets. The player must justify the Dependent Limiter to the GM to avoid inappropriate combinations.",
+    description: "Relies on other abilities being active or succeeding. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -151,23 +151,9 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
     }
   },
   {
-    name: "Deplete",
-    key: "deplete",
-    description: "The use of the Attribute depletes the character's resources, such as Energy Points or Health Points. The character must rest for a number of hours equal to the Attribute's Level before regaining the resources.",
-    compatible_with: [],
-    source: "BESM4e",
-    picks: 1,
-    max_selections: 3,
-    assignments: {
-      "1": "Attributes with immediate effects burn 10 Energy Points for each use (or attempted use); ongoing Attributes burn 10 Energy Point each minute of use",
-      "2": "Attributes with immediate effects burn 20 Energy Points for each use (or attempted use); ongoing Attributes burn 5 Energy Point each round of use",
-      "3": "Attributes with immediate effects burn 30 Energy Points for each use (or attempted use); ongoing Attributes burn 20 Energy Point each round of use",
-    }
-  },
-  {
     name: "Detectable",
     key: "detectable",
-    description: "The use of the Attribute is obvious and easily noticed.",
+    description: "Obvious to observers via telltale signs. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -181,7 +167,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Object",
     key: "object",
-    description: "The Attribute is tied to a specific object that must be in the character's possession to function.",
+    description: "Bound to a particular item you must carry. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -195,7 +181,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Environmental",
     key: "environmental",
-    description: "The Attribute only functions in a specific environment.",
+    description: "Only works within certain environments. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1
@@ -203,7 +189,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Equipment",
     key: "equipment",
-    description: "The Attribute requires specific equipment to function.",
+    description: "Requires specific gear to operate. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1
@@ -211,7 +197,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Semi-Permanent",
     key: "semi_permanent",
-    description: "The effects of the Attribute are long-lasting but not permanent.",
+    description: "Lasts a long while but eventually fades. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1
@@ -219,7 +205,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Imbue",
     key: "imbue",
-    description: "Imbue is usually assigned with the Charges Limiter. The character does not use the Attribute themselves directly but instead grants its use to others for the duration of one dramatic scene. Imbue can represent blessings performed by the character for protection, inspirational speeches that encourage others, a special wish-granting ability, technical upgrades performed by the character, etc. This Limiter is often assigned to one of the following Attributes, though the GM may expand this list as desired: Armour, Augmented, Heightened Awareness, Immutable, Massive Damage, Melee Attack, Melee Defence, Mulligan, Ranged Attack, Ranged Defence, Resilient, and Special Movement.",
+    description: "Grant this ability to others for a short time. Source: BESM4e.",
     compatible_with: ["armour", "augmented", "heightened_awareness", "immutable", "massive_damage", "melee_attack", "melee_defence", "mulligan", "ranged_attack", "ranged_defence", "resilient", "special_movement"],
     source: "BESM4e",
     picks: 1,
@@ -233,7 +219,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Unique",
     key: "unique",
-    description: "This covers any and all possible Limiters that an Attribute might possess but are not detailed in the rules. This offers a near-endless number of restrictions and consequently the player and GM should discuss the ramifications of the Unique Limiter.",
+    description: "A bespoke restriction negotiated with the GM. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -247,7 +233,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Irreversible",
     key: "irreversible",
-    description: "This Limiter can only be taken in conjunction with Attributes that change the physical appearance or structure of the character, such as Alternate Form, Alternate Identity, Change State, Elasticity, or Undetectable. Once the character has transformed from their normal state, they cannot transform back to a prior form without meeting certain conditions. This might include a magical ritual, work by mechanics or lab technicians, consuming a specific substance, or simply the passage of time.",
+    description: "Once changed, returning requires special means or time. Source: BESM4e.",
     compatible_with: ["alternate_form", "alternate_identity", "change_state", "elasticity", "undetectable"],
     source: "BESM4e",
     picks: 1,
@@ -261,7 +247,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Unpredictable",
     key: "unpredictable",
-    description: "The character’s Attribute frequently does not function when desired and requires a successful Stat roll to use. If the Attribute does not have a “Relevant Stat” entry, use the character’s Soul Stat. At the GM’s and player’s discretion, Unpredictable can also represent an Attribute that does not always function in the manner desired. For example, a character with Plant Control might control the wrong plants, or a Force Field might not always appear in the correct place. For this alternative, the Stat roll determines if the Attribute operates properly with a failed roll indicating that it activates in an unexpected manner.",
+    description: "Sometimes misfires or behaves unexpectedly. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -275,7 +261,7 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
   {
     name: "Localised",
     key: "localised",
-    description: "Only part of the character’s body is affected by a specific Attribute. Localised is most commonly used for the following Attributes: Absorption, Alternate Form, Armour, Change State, Conversion, Resilient, Superstrength, and Undetectable. For example, a character might only receive Armour benefits against abdominal attacks, or possess the ability to turn their left arm invisible only, or have bionic legs with Superstrength, etc.\n\nLOCALISED ITEM ARMOUR\nCreating a vehicle Item that has Armour with one assignment of the Localised Limiter usually indicates that the character rides on top of the vehicle rather than inside it and consequently does not provide full Armour protection (e.g., motorcycles, small motorboats, ultralight aircraft).",
+    description: "Only affects a specific body part or section. Source: BESM4e.",
     compatible_with: ["absorption", "alternate_form", "armour", "change_state", "conversion", "resilient", "superstrength", "undetectable"],
     source: "BESM4e",
     picks: 1,
@@ -294,7 +280,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Both Directions",
     key: "both_directions",
-    description: "The Force Field blocks attacks in both directions, preventing the user from attacking while active.",
+    description: "Blocks both ways; protection also seals your own attacks. Source: BESM4e.",
     compatible_with: ["force_field"],
     source: "BESM4e",
     picks: 1
@@ -302,7 +288,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Gap",
     key: "gap",
-    description: "The Armour has one or more small, unprotected gaps that can be targeted by a called shot to either reduce its effectiveness by half (attacker suffers a minor obstacle on their roll) or ignore the Armour Rating completely (attacker suffers a major obstacle on their roll).",
+    description: "Has vulnerable openings that clever foes can exploit. Source: BESM4e.",
     compatible_with: ["armour"],
     source: "BESM4e",
     picks: 1
@@ -310,7 +296,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Glide",
     key: "glide",
-    description: "The character can only become airborne from a high place or moving start, and must dive or ride thermals to gain speed.",
+    description: "Airborne only with height or momentum; you ride currents, not launch. Source: BESM4e.",
     compatible_with: ["flight"],
     source: "BESM4e",
     picks: 1
@@ -318,7 +304,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Internal",
     key: "internal",
-    description: "The Force Field only functions within a specific building or location.",
+    description: "Only functions within a specific place or enclosure. Source: BESM4e.",
     compatible_with: ["force_field"],
     source: "BESM4e",
     picks: 1
@@ -326,7 +312,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Limited Use",
     key: "limited_use",
-    description: "Can only be used a certain number of times per day.",
+    description: "Only a few uses before it needs a new day or scene. Source: BESM4e.",
     compatible_with: ["ranged_attack", "regeneration"],
     source: "BESM4e",
     picks: 1
@@ -334,7 +320,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Maintain",
     key: "maintain",
-    description: "The character must maintain a minimum forward speed and use a smooth surface for takeoff/landing.",
+    description: "Requires forward speed and friendly surfaces to stay aloft. Source: BESM4e.",
     compatible_with: ["flight"],
     source: "BESM4e",
     picks: 1
@@ -342,7 +328,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Preparation",
     key: "preparation",
-    description: "You must prepare before using this ability.",
+    description: "Demands prep time or setup before use. Source: BESM4e.",
     compatible_with: ["ranged_attack", "flight"],
     source: "BESM4e",
     picks: 1
@@ -350,7 +336,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Road-Bound",
     key: "road_bound",
-    description: "Ground Speed only applies on smooth, flat terrain such as roads. Off-road movement is heavily reduced.",
+    description: "Shines on smooth roads; struggles off‑road. Source: BESM4e.",
     compatible_with: ["ground_speed"],
     source: "BESM4e",
     picks: 1
@@ -358,7 +344,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Situational",
     key: "situational",
-    description: "Only works under specific conditions.",
+    description: "Functions only when certain conditions are met. Source: BESM4e.",
     compatible_with: ["ranged_attack", "regeneration"],
     source: "BESM4e",
     picks: 1
@@ -366,7 +352,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Skim",
     key: "skim",
-    description: "The character can only hover or fly just above the ground or water surface.",
+    description: "Hovers skimming just above ground or water. Source: BESM4e.",
     compatible_with: ["flight"],
     source: "BESM4e",
     picks: 1
@@ -374,7 +360,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Spread",
     key: "spread",
-    description: "The character needs ample surrounding space to activate and use their flight effectively.",
+    description: "Needs open space to deploy and manoeuvre. Source: BESM4e.",
     compatible_with: ["flight"],
     source: "BESM4e",
     picks: 1
@@ -382,7 +368,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Alt-Munition",
     key: "alt_munition",
-    description: "This special type of Limiter is usually only assigned to Items. Some Weapons are designed to fire different types of ammunition for different purposes, such as a tank firing different types of shells from its single main gun. Since Weapon attacks are usually assigned Levels, Enhancements, and Limiters based on their ammunition type, each alternative ammo (which must have a lower Weapon Level than the primary ammunition type) is assigned the Alt-Munition Limiter. Rather than assignments like regular Limiters, tagging a Weapon ammunition type with Alt-Munition instead halves the Weapon Character Point cost. For example, a heavy tank (page 218) uses both sabot and HEAT ammo. Sabot shells are a Level 22 Weapon and HEAT shells are a Level 21 Weapon; consequently HEAT is designated as the Alt-Munition (since the Weapon Level is lower). Normally, a Level 21 Weapon costs 42 Character Points, but the Alt-Munition designation halves the HEAT ammo cost to only 21 Points instead. The Level 22 Weapon sabot still costs the regular 44 Character Points since it is the primary ammunition type.",
+    description: "Alternate ammunition profile for special purposes, typically on Items. Source: BESM4e.",
     compatible_with: ["weapon", "item"],
     source: "BESM4e",
     picks: 1
@@ -390,7 +376,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Ammo",
     key: "ammo",
-    description: "The Ammo Limiter – which is often assigned in conjunction with the Range Enhancement – represents the total ammunition typically carried by the character relative to the Weapon's rate of fire. When the Ammo is depleted, the character cannot use the Weapon again until the Ammo is replaced (which usually cannot occur until the current combat or dramatic scene is completed). Note that Ammo does not refer to the number of shots a Weapon can fire with a loaded projectile (which is one for a longbow, six for a revolver pistol, etc.) if additional ammunition is readily available and the Weapon can be reloaded easily to allow continued use. If a Weapon such as a crossbow or cannon has plenty of ammunition available but requires time to reload between shots, assign the Activation Limiter instead. One assignment of Ammo means the Weapon can fire 4-6 shots before ammunition runs out; two assignments means 2-3 shots; and three assignments means only 1 shot. Four assignments of Ammo represents a Weapon that is destroyed after a single use, such as a grenade or mine.",
+    description: "Limited carried ammunition; once spent, you’re done until resupplied. Source: BESM4e.",
     compatible_with: ["weapon"],
     source: "BESM4e",
     picks: 1
@@ -398,7 +384,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Backblast",
     key: "backblast",
-    description: "The Weapon produces some sort of Backblast or other side effect that affects people and objects directly behind the attacker (within 1-2 metres). An example is a rocket launcher that produces a hazardous backblast to anyone standing behind the gunner, with some spells or supernatural abilities potentially having similar risks. With one assignment, such Weapons inflict one-fifth their normal damage (round down) to people or objects caught in the Backblast. With two assignments, the attacking character is also unavoidably caught in their own Weapon Backblast. Backblast cannot normally be combined with a Weapon that has both the Area and Aura Enhancements.",
+    description: "Dangerous exhaust or rebound can harm those behind you — sometimes even you. Source: BESM4e.",
     compatible_with: ["weapon"],
     source: "BESM4e",
     picks: 1
@@ -406,7 +392,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Broad Category",
     key: "broad_category",
-    description: "The character's Attribute is restricted to a broad category of targets or subjects, defined when the Limiter is applied. Examples depend on the Attribute: for Mind Control or Telepathy, targets might be 'all humans and similar sapient beings', 'all non-sentient animals', or 'all machine intelligences'; for Transmutation, subjects might be 'metal', 'weapons', 'clothing', 'food', etc. The GM may restrict any categories that seem overly broad or too powerful.",
+    description: "Affects only a broad, defined class of targets or subjects. Source: BESM4e.",
     compatible_with: ["mind_control", "telepathy", "transmutation"],
     source: "BESM4e",
     picks: 1
@@ -414,7 +400,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Conditional",
     key: "conditional",
-    description: "Some characters need exposure to a particular substance or energy source in order to regenerate their Health or Energy Points. The speed of this Regeneration depends on the strength of exposure. The substance can be common, such as sunlight or positive emotions, but should not be something that is omnipresent under most practical circumstances (such as breathable air). The GM should rate the strength of exposure to a particular condition or substance using five degrees of intensity, each of which provides a different rate of regeneration: Extremely Weak (1 Point/Level per round), Weak (2 Points/Level per round), Average (3 Points/Level per round), Strong (4 Points/Level per round), or Extremely Strong (5 Points/Level per round). Characters should usually be able to find Average magnitude intensity substances easily. For example, if a character regenerates from sunlight, a sunny day would be sufficient. To continue that particular example, a Strong intensity might be the midday sun at the equator or unfiltered sunlight in space, while an Extremely strong intensity might be sunlight very close to a star (or during daytime on a planet near a star, such as Mercury). Similarly, Weak intensities should be common (indoor light through a window) and extremely weak should be very common (such as any exposure at all to solar radiation). Characters may also find themselves unable to regenerate when the substance is absent (such as at night or when underground). The default assumption is that the substance that triggers the Conditional Regeneration is easy to find (sunlight, noise, heat, an emotion, plants, etc.). If the substance is rare, also take the Environmental Limiter (page 150).",
+    description: "Recovery depends on exposure to a specific source or condition. Source: BESM4e.",
     compatible_with: ["regeneration"],
     source: "BESM4e",
     picks: 1
@@ -422,7 +408,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Emphasised",
     key: "emphasised",
-    description: "The Armour is focussed against a particular uncommon attack form such as fire, cold, acid, electricity, etc. It provides double Armour Rating protection against the particular attack form but only half protection against other sources of damage. A character can acquire both Emphasised Armour and ordinary Armour, even at different Levels, by assigning the Armour Attribute twice.",
+    description: "Tuned to an uncommon threat; less effective against everything else. Source: BESM4e.",
     compatible_with: ["armour"],
     source: "BESM4e",
     picks: 1
@@ -430,7 +416,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Exclusive",
     key: "exclusive",
-    description: "The Weapon has no effect on anyone beyond a small class of targets specified when the Weapon Attribute is assigned. One assignment limits the effect to a large target group (such as a common race or ethos), two assignments limits the effect to a small target group (such as a rare race or organisation) and three assignments limits the effect to a single individual (or to a singular position, such as the King of a specific country).",
+    description: "Only affects a narrowly specified target set; others are unaffected. Source: BESM4e.",
     compatible_with: ["weapon"],
     source: "BESM4e",
     picks: 1
@@ -438,7 +424,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Fieldless",
     key: "fieldless",
-    description: "This Limiter can only be assigned if the character or Item also has the Force Field Attribute. The Weapon cannot be used unless all Force Fields are turned off before using the attack. The Force Fields remain off until the character's first opportunity to act in the following combat round.",
+    description: "Cannot fire while any Force Fields are active; drop fields first. Source: BESM4e.",
     compatible_with: ["weapon", "item", "force_field"],
     source: "BESM4e",
     picks: 1
@@ -446,7 +432,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Focussed",
     key: "focussed",
-    description: "This Limiter restricts the character to telekinetically moving or sculpting one specific type of matter – such as air, earth, fire, metal, water, wood, etc. – that is selected during character creation. Context is provided below for each of these examples:\nAIR: The character can only move air (or other gases). A cubic metre of air masses about 1.3 kg. Enough air to fill a 3 metre by 3 metre by 3 metre (roughly 1,000 cubic feet) room masses 35 kg.\nEARTH: The character can only move dirt, rock, stone, sand, etc. and cannot affect treated metals such as iron or lead. A cubic metre of packed dirt masses about 2 tonnes; the same mass of concrete masses about 2.5 tonnes, while a cubic metre of solid granite masses about 2.8 tonnes.\nFIRE: The character can only affect flames of an existing fire, or can possibly start small ones (and manipulate them into larger ones, as appropriate) with their mind as well. Since fire does not have mass, the Level indicates the size of the flames that can be controlled and manipulated: small fires at Level 1 (like a candle or match flame), up to a large conflagrations that could encompass an apartment building at Level 6.\nMETAL: The character's Telekinesis only works on metal. This may be a mystical limitation, or it may be the character's Attribute is actually magnetic (or pseudo-magnetic if it works on most metals). A cubic metre of steel masses about 8 tonnes.\nWATER: The character can lift and move water. A cubic metre of water (1,000 litres) masses one tonne while a gallon of water (about 4 litres) masses about 4 kilograms.\nWOOD: The character's Attribute only works on wood (living or dead). This ability is usually mystical in origin and common to druids and woodland spirits. A cubic metre of wood masses just under a tonne.",
+    description: "Only manipulates a single chosen substance or element. Source: BESM4e.",
     compatible_with: ["telekinesis"],
     source: "BESM4e",
     picks: 1
@@ -454,7 +440,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Focussed Damage",
     key: "focussed_damage",
-    description: "Additional damage is only inflicted when the character uses one specific class of attacks. For example, it might represent a special talent with a type of weapon (such as guns, swords, bows, etc.), knowledge of a particular unarmed martial arts form, or ability with a particular offensive magical technique (such as fire spells).",
+    description: "Extra harm applies only with a specific attack style or method. Source: BESM4e.",
     compatible_with: ["massive_damage", "weapon"],
     source: "BESM4e",
     picks: 1
@@ -462,7 +448,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Hands",
     key: "hands",
-    description: "The Weapon requires two appropriately sized hands or equivalent appendages/devices to operate and wield properly and is typically not usable with only one hand (either due to extreme weight, size, awkwardness, or design).",
+    description: "Requires two hands or equivalents to use properly. Source: BESM4e.",
     compatible_with: ["weapon"],
     source: "BESM4e",
     picks: 1
@@ -470,173 +456,15 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Inaccurate",
     key: "inaccurate",
-    description: "The Weapon is extremely inaccurate and gives the character a minor obstacle (1 assignment) or major obstacle (2 assignments) on attack rolls (see page 189). Normally only assigned to Items.",
+    description: "Notoriously imprecise or unwieldy in use. Source: BESM4e.",
     compatible_with: ["weapon", "item"],
     source: "BESM4e",
     picks: 1
   },
   {
-    name: "Ingest",
-    key: "ingest",
-    description: "The Weapon – usually a poisonous liquid, powder, or plant – must actually be ingested by the target in order to have an effect. This Limiter is often associated with the Blight and Drain Enhancements, as well as the Toxic Limiter. The nature of the Weapon usually makes it incompatible with the Trap Enhancement.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Narrow Category",
-    key: "narrow_category",
-    description: "Counts as 2 Limiters (Attribute effectiveness increased by 2 Levels). The character's Attribute is restricted to a narrow category of targets, such as 'any reptile', 'any male', or 'any faeries'. The specific category is defined when the Limiter is applied.",
-    compatible_with: ["mind_control", "telepathy"],
-    source: "BESM4e",
-    picks: 2
-  },
-  {
-    name: "Narrow Category",
-    key: "narrow_category_summoning",
-    description: "The summoning is restricted to a narrow category of animals or creatures, such as mammals, insects, reptiles, amphibians, fish, avians, micro-demons, fae, etc.",
-    compatible_with: ["summon_creatures"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Non-Penetrating",
-    key: "non_penetrating",
-    description: "The Weapon has an inferior ability to penetrate existing Armour and Force Fields (with Armour Ratings of at least 5 AR) to inflict damage. Examples include unarmed attacks, shotgun blasts, hollow-point bullets, bated swords, caltrops, a storm of icicles, etc. The Armour Rating of Armour and Force Fields is increased by 10 against such Weapons each time Non-Penetrating is assigned. For example, two assignments of Non-Penetrating increase the target's chainmail Armour Rating by 20. This Limiter can only be assigned to Weapons that are somehow reduced in effectiveness by a target's Armour Rating, and consequently cannot be assigned to those with Enhancements such as Insidious and Quake.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Nonadjacent",
-    key: "nonadjacent",
-    description: "The character is only Undetectable at distances exceeding a few metres. At close range, the character can be perceived as normal or with a minor or major obstacle (page 182) to the Stat rolls of those nearby.",
-    compatible_with: ["undetectable"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Optimised",
-    key: "optimised",
-    description: "Counts as 2 Limiters (Attribute effectiveness increased by 2 Levels). Similar to the Emphasised Limiter with double Armour Rating protection but the Armour provides no protection against sources of damage other than the uncommon attack form.",
-    compatible_with: ["armour"],
-    source: "BESM4e",
-    picks: 2
-  },
-  {
-    name: "Single Category",
-    key: "single_category_mind_control",
-    description: "Counts as 4 Limiters (Attribute effectiveness increased by 4 Levels). The character's Mind Control is restricted to a single targetted group, such as members of the character's family, or mutants with a specific gene, or poodles.",
-    compatible_with: ["mind_control"],
-    source: "BESM4e",
-    picks: 4
-  },
-  {
-    name: "Single Category",
-    key: "single_category_summoning",
-    description: "Counts as 3 Limiters (Attribute effectiveness increased by 3 Levels). The summoning is restricted to a single category of animals or creatures, such as poodles, tigers, rats, fire ants, crocodiles, tree frogs, hammerhead sharks, eagles, blood imps, water pixies, etc.",
-    compatible_with: ["summon_creatures"],
-    source: "BESM4e",
-    picks: 3
-  },
-  {
-    name: "Single Category",
-    key: "single_category_telepathy",
-    description: "Counts as 4 Limiters (Attribute effectiveness increased by 4 Levels). The character's Telepathy is restricted to a single targetted group, such as family members, or mutants with a specific gene, or poodles.",
-    compatible_with: ["telepathy"],
-    source: "BESM4e",
-    picks: 4
-  },
-  {
-    name: "Specific Attribute (Transfer)",
-    key: "specific_attribute_transfer",
-    description: "Counts as 2 Limiters (Attribute effectiveness increased by 2 Levels). The character can only transfer one of their Attributes, the identity of which must be specified when this ability is assigned during character creation.",
-    compatible_with: ["transfer"],
-    source: "BESM4e",
-    picks: 2
-  },
-  {
-    name: "Specific Category",
-    key: "specific_category_mind_control",
-    description: "Counts as 3 Limiters (Attribute effectiveness increased by 3 Levels). The character's Mind Control is restricted to a specific category of targets, such as \"dogs\" or \"people obsessed with beauty\" or \"any being, but only on Sundays\".",
-    compatible_with: ["mind_control"],
-    source: "BESM4e",
-    picks: 3
-  },
-  {
-    name: "Specific Category",
-    key: "specific_category_summoning",
-    description: "Counts as 2 Limiters (Attribute effectiveness increased by 2 Levels). The summoning is restricted to a specific category of animals or creatures, such as dogs, cats, rodents, ants, bees, large reptiles, frogs, sharks, birds of prey, imps, pixies, etc.",
-    compatible_with: ["summon_creatures"],
-    source: "BESM4e",
-    picks: 2
-  },
-  {
-    name: "Specific Category",
-    key: "specific_category_telepathy",
-    description: "Counts as 3 Limiters (Attribute effectiveness increased by 3 Levels). The character's Telepathy is restricted to a specific category of targets, such as \"dogs\" or \"people obsessed with beauty\" or \"any being, but only on Sundays\".",
-    compatible_with: ["telepathy"],
-    source: "BESM4e",
-    picks: 3
-  },
-  {
-    name: "Stoppable",
-    key: "stoppable",
-    description: "Stoppable is only assigned to Weapons that also have the Range Enhancement. These Weapons fire projectiles or energy bolts that are sufficiently massive and slow enough to be shot down since the attack does not reach the target quickly. One assignment means the attack takes one round to reach its destination; two assignments means the attack takes 5 rounds; three assignments means the attack takes one minute; four assignments means the attack takes one hour. Thus, a cannon shell, bullet, or lightning bolt would usually not qualify since the projectiles travel incredibly quickly over a short distance, but a guided missile (fast, but travels a long distance) or fireball (short distance, but may travel slowly) might have Stoppable. Attacking the Stoppable projectile requires a successful attack with a major obstacle (page 182) on the attack roll. Furthermore, the defending Weapon attack must deliver at least 10 damage to the Stoppable projectile for each Level of the Stoppable Weapon or the projectile is not intercepted. For example, an attack must inflict at least 60 damage to a Level 6 Weapon with the Stoppable Enhancement in order to block/intercept/destroy it.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Targetted Damage",
-    key: "targetted_damage",
-    description: "Additional damage is only inflicted when the character attacks a specific type of foe. For example, it might represent a holy avenger who delivers extra damage against undead creatures, a galactic hunter who greatly understand the physiology of an alien species, an orphaned barbarian who likes to beat on members of the invading clan that killed their family and destroyed their village, or an android programmed to destroy competing AIs with great efficiency.",
-    compatible_with: ["massive_damage", "weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Toxic",
-    key: "toxic",
-    description: "The Weapon is a gas, toxin, biological agent, sound, radiation, or other harmful effect that only damages living things. One assignment means that targets who have the appropriate Resilient Attribute are completely immune to its effects. Two assignments means that a target who is expecting the attack can also render themselves immune for at least one round (usually enough time to escape) if they had prepared for the attack by taking a simple precaution such as holding one's breath or using a wet rag to resist a toxic gas.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Unique (Weapon Limiter)",
-    key: "unique_weapon_limiter",
-    description: "The attack has some other unspecified limitation, which is subject to GM approval. Examples could include a weapon that fires in a random direction, one that is extremely costly to operate, an attack that drains Heath Points from the user, etc. The number of Unique Limiter assignments required is determined by the GM based on the ineffectiveness of the Unique Weapon.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Unreliable",
-    key: "unreliable",
-    description: "Any time an Unreliable Weapon is used and the attack roll results in an unmodified (or \"natural\") 2, the attack fails to take place and the Weapon burns out, jams, overheats, or otherwise malfunctions. For two assignments, an unmodified roll of 2 or 3 produces the same results and for three assignments, unmodified rolls of 2, 3, or 4 also trigger the malfunction. The Weapon will not work again until some condition is fulfilled as determined by the GM. For example, repairing a technological weapon may require a skilled individual to make a successful average Mind Stat roll (Target Number 12). Other remedies might be appropriate for recovering different attacks, such as a supernatural monster whose breath weapon has \"burned out\" might have to eat a hearty meal first.",
-    compatible_with: ["weapon"],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Activation",
-    key: "activation",
-    description: "The ability requires time to prepare before use.",
-    compatible_with: ["ranged_attack", "flight", "force_field"],
-    source: "BESM4e",
-    picks: 1,
-    max_selections: 1,
-    assignments: {
-      "1": "Requires 1 round of preparation time before use.",
-      "2": "Requires 1 minute of preparation time before use.",
-      "3": "Requires 10 minutes of preparation time before use."
-    }
-  },
-  {
     name: "Charges (4-6/day)",
     key: "charges_1",
-    description: "Attribute can only be used occasionally (due to recharge, drain, fuel, etc.). Can use the Attribute four to six times a day (or session). (Usually for instantaneous/finite duration effects like Jumping/Teleport; ongoing effects typically use Recovery).",
+    description: "Limited uses: about 4–6 per day or session. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 1
@@ -644,7 +472,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Charges (2-3/day)",
     key: "charges_2",
-    description: "Attribute can only be used occasionally (due to recharge, drain, fuel, etc.). Can use the Attribute two or three times a day (or session). (Usually for instantaneous/finite duration effects like Jumping/Teleport; ongoing effects typically use Recovery).",
+    description: "Limited uses: about 2–3 per day or session. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 2
@@ -652,7 +480,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Charges (1/day)",
     key: "charges_3",
-    description: "Attribute can only be used occasionally (due to recharge, drain, fuel, etc.). Can use the Attribute once a day (or session). (Usually for instantaneous/finite duration effects like Jumping/Teleport; ongoing effects typically use Recovery).",
+    description: "Limited uses: about once per day or session. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 3
@@ -660,7 +488,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Concentration (Slight)",
     key: "concentration_1",
-    description: "Character must concentrate while using an ongoing Attribute (not instantaneous effects). Requires slight Concentration: Can perform other general actions but no combat actions or other Concentration Attributes. If concentration breaks, Attribute ceases.",
+    description: "Requires slight focus; general actions okay, combat is not. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 1
@@ -668,7 +496,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Concentration (Intense)",
     key: "concentration_2",
-    description: "Character must concentrate while using an ongoing Attribute (not instantaneous effects). Requires intense Concentration: Can move slowly and talk but no complex actions (including combat) or other Attributes. If concentration breaks, Attribute ceases.",
+    description: "Requires intense focus; only simple movement/speech. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 2
@@ -676,7 +504,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Concentration (Full)",
     key: "concentration_3",
-    description: "Character must concentrate while using an ongoing Attribute (not instantaneous effects). Requires full Concentration: Cannot do anything else; must remain still. If concentration breaks, Attribute ceases.",
+    description: "Requires full focus; do nothing else while active. Source: BESM4e.",
     compatible_with: ["various_attributes"],
     source: "BESM4e",
     picks: 1
@@ -732,7 +560,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Emotional",
     key: "emotional",
-    description: "The Attribute only manifests in situations where the character is experiencing a very strong emotional trigger that calls for the use of the Attribute. For example, a cleric with this Limiter might only be able to use the Healing Attribute on someone with whom the character had a strong emotional tie (such as a friend or family member). Similarly, a Weapon may only function if the character was striking to avenge a loved one, reverse a humiliation, or save the world.",
+    description: "Manifests only under strong emotional triggers or stakes. Source: BESM4e.",
     compatible_with: ["various_attributes", "weapon"],
     source: "BESM4e",
     picks: 1,
@@ -746,7 +574,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Environmental",
     key: "environmental",
-    description: "The Attribute only functions in a particular limited setting or condition. For example Weapon (Environmental: Water) can represent a torpedo, while Alternate Form (Environmental: Virtual Reality) could represent an avatar of the character whose existence is limited to a lifelike cyberspace realm. The environment can be common (one assignment), but should not be one characters will always encounter during the campaign. For example, “only in atmosphere” is not a valid setting unless much of the game action takes place in airless environments. This Limiter is also inappropriate if a limited environment is implicit in the Attribute, such as Water Speed being limited to travel through liquids. Environmental is useful for creating an internal Attribute such as a Weapon or Sixth Sense that are only usable within a specific structure or inside a large Item such as a starship.",
+    description: "Only works within a specified environment or condition. Source: BESM4e.",
     compatible_with: ["various_attributes", "weapon", "alternate_form", "item"],
     source: "BESM4e",
     picks: 1,
@@ -800,7 +628,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Permanent",
     key: "permanent",
-    description: "The Attribute is always functioning and the character cannot turn it off. This Limiter only applies to Attributes that would inconvenience the character if the Attribute is always active, such as Change State, Force Field, Nullify, Undetectable, etc. The player and GM should discuss the problems and limitations associated with an eternally active Attribute.",
+    description: "Always on and cannot be switched off; brings ongoing drawbacks. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -814,7 +642,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Recovery",
     key: "recovery",
-    description: "After the character uses the ongoing Attribute, they cannot use it again for a specific period of time. The longer the Attribute is used, the longer the rest period must be. For example, the muscles of a character with Superstrength may need time to recuperate after use, or an Item that grants Flight may need to be recharged between uses. Only under exceptional circumstances (and at a great sacrifice, as determined by the GM) can the character use the Attribute again before the waiting period has elapsed. This Limiter is usually incompatible with the Deplete and Charges Limiter.",
+    description: "Requires a cool-down period after use before working again. Source: BESM4e.",
     compatible_with: ["various_attributes", "item"],
     source: "BESM4e",
     picks: 1,
@@ -828,7 +656,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Semi-Permanent",
     key: "semi_permanent",
-    description: "The Attribute is always functioning, though the character can turn it off for short periods by expending Energy Points (and thus enjoy a normal life for brief periods). This Limiter only applies to Attributes that would inconvenience the character if the Attribute is always active, such as Change State, Force Field, Nullify, Undetectable, etc. The player and GM should discuss the problems and limitations associated with an eternally active Attribute.",
+    description: "Always on, but can be suppressed briefly at a cost. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1,
@@ -850,7 +678,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Ignore",
     key: "ignore",
-    description: "The Attribute does not register a specific substance (such as wood, metal, lead, salt, etc.), a specific colour (such as yellow, blue, green, etc.), or a specific condition (such as one emotion, shape, number, environment, target group, type of damage, Attribute, etc.) - which is known as the 'aspect'.",
+    description: "Ignores a chosen aspect (substance, color, or condition). Source: Multiverse.",
     compatible_with: ["various_attributes"],
     source: "Multiverse",
     picks: 1,
@@ -863,7 +691,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Acceleration",
     key: "acceleration",
-    description: "The base effect of many Attributes – such as Illusion, Metamorphosis, Transfer, and more – remain in effect for one minute or dramatic scene, as outlined in their descriptions. The Acceleration Limiter can be assigned, with GM permission, to shorten this effective time as most appropriate for the Attribute and player’s vision for the character.",
+    description: "Shortens how long an effect persists. Source: Multiverse.",
     compatible_with: ["various_attributes"],
     source: "Multiverse",
     picks: 1,
@@ -880,7 +708,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Haywire",
     key: "haywire",
-    description: "The character’s Attribute is unstable. Whenever the character encounters a specific substance or condition, the Attribute fluctuates wildly and cannot be easily controlled.",
+    description: "Becomes erratic when exposed to a specific trigger. Source: Multiverse.",
     compatible_with: ["various_attributes"],
     source: "Multiverse",
     picks: 1,
@@ -893,7 +721,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Timed",
     key: "timed",
-    description: "This Limiter can only be assigned to Attributes that are ongoing or permanent (not instantaneous) which are typically also incompatible with the Duration Enhancement.",
+    description: "Ongoing or permanent effects end after a set duration. Source: Multiverse.",
     compatible_with: ["various_attributes"],
     source: "Multiverse",
     picks: 1,
@@ -906,7 +734,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Replenishment",
     key: "replenishment",
-    description: "This is the defining Limiter for Mana Flux. Nearly every character with this Attribute should have at least 1 assignment of this Limiter and the majority will have 2–4 assignments (or more).",
+    description: "Defines how quickly Mana returns to the character. Source: Ikaris.",
     compatible_with: ["mana_flux"],
     source: "Ikaris",
     picks: 1,
@@ -922,7 +750,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
   {
     name: "Capped",
     key: "capped",
-    description: "Absorption has a defined upper cap per round or per scene (GM adjudicates), limiting how much damage/energy can be absorbed before overflow applies normally. This Limiter increases effective level by 1 per pick per BESM rules.",
+    description: "Absorption has an upper limit before overflow applies. Source: BESM4e.",
     compatible_with: ["absorption"],
     source: "BESM4e",
     picks: 1,
