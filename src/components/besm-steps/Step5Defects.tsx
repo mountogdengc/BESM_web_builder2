@@ -1,4 +1,4 @@
-import React, { useState, CSSProperties } from 'react';
+import React, { useState, CSSProperties, useMemo } from 'react';
 import { BesmCharacter, CharacterDefect } from '../../types/besm-character';
 import { DEFECTS_LIBRARY, DefectTemplate } from '../../data/defectsLibrary';
 
@@ -207,9 +207,17 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('All');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [selectedDefect, setSelectedDefect] = useState<DefectTemplate | null>(null);
   const [defectRank, setDefectRank] = useState(1);
   const [editingDefect, setEditingDefect] = useState<CharacterDefect | null>(null);
+
+  const availableSources = useMemo(() => {
+    const srcs = Array.from(new Set((DEFECTS_LIBRARY || []).map(d => d.source || 'BESM4e')))
+      .filter(Boolean)
+      .sort((a, b) => String(a).localeCompare(String(b)));
+    return srcs as string[];
+  }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -271,7 +279,8 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
   const filteredDefects = DEFECTS_LIBRARY.filter((defect) => {
     const searchTermMatch = defect.name.toLowerCase().includes(searchTerm.toLowerCase());
     const filterTypeMatch = filterType === 'All' || defect.rank_type === filterType;
-    return searchTermMatch && filterTypeMatch;
+    const matchesSource = sourceFilter === 'all' || defect.source === sourceFilter;
+    return searchTermMatch && filterTypeMatch && matchesSource;
   });
 
   const calculateDefectRefund = () => {
@@ -303,6 +312,16 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
               <option value="Lesser">Lesser</option>
               <option value="Greater">Greater</option>
               <option value="Serious">Serious</option>
+            </select>
+            <select
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              style={styles.filterSelect}
+            >
+              <option value="all">All Sources</option>
+              {availableSources.map(src => (
+                <option key={src} value={src}>{src}</option>
+              ))}
             </select>
           </div>
           <div style={styles.itemList}>

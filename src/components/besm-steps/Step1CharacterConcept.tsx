@@ -15,7 +15,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
   onPowerLevelCPChange,
 }) => {
 
-  const [cpValue, setCpValue] = useState(80); // Advisory-only: benchmark selector
+  const [cpValue, setCpValue] = useState(0); // Advisory-only: benchmark selector (default to 0)
   const [earnedCP, setEarnedCP] = useState<number>(character.totalCP || 0);
   const [showBenchmarks, setShowBenchmarks] = useState(false);
 
@@ -329,24 +329,24 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
       
       <div style={styles.section}>
         <div style={styles.formGroup}>
-          <label htmlFor="cp" style={styles.label}>Power Level (Advisory Only)</label>
+          <label htmlFor="cp" style={styles.label}>Power Level</label>
           <select
             id="cp"
             value={cpValue}
             onChange={handleCPChange}
             style={styles.select}
           >
-            <option value="0">0 CP - Sub-Human (0-24 CP)</option>
-            <option value="25">25 CP - Human (25-49 CP)</option>
-            <option value="50">50 CP - Adventurer (50-74 CP)</option>
-            <option value="75">75 CP - Heroic (75-99 CP)</option>
-            <option value="100">100 CP - Mythical (100-149 CP)</option>
-            <option value="150">150 CP - Superhuman (150-199 CP)</option>
-            <option value="200">200 CP - Superpowered (200-249 CP)</option>
-            <option value="250">250+ CP - Godlike (250+ CP)</option>
+            <option value="0">Sub-Human (0-24 CP)</option>
+            <option value="25">Human (25-49 CP)</option>
+            <option value="50">Adventurer (50-74 CP)</option>
+            <option value="75">Heroic (75-99 CP)</option>
+            <option value="100">Mythical (100-149 CP)</option>
+            <option value="150">Superhuman (150-199 CP)</option>
+            <option value="200">Superpowered (200-249 CP)</option>
+            <option value="250">Godlike (250+ CP)</option>
           </select>
           <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
-            Choose a Power Level for guidance. It does not change your CP. Enter your total CP under Earned CP below.
+            Choose a Power Level for guidance. It does not change your CP. Enter your total CP under Total CP below.
           </p>
           
           <div style={styles.benchmarkInfo}>
@@ -396,7 +396,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             {/* Advisory indicators moved to persistent StepNavigation */}
 
             <div style={styles.cpSection}>
-              <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Earned CP (Sets Total CP)</h4>
+              <h4 style={{...styles.label, fontSize: '1.1rem', marginBottom: '8px'}}>Total CP</h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
                   type="number"

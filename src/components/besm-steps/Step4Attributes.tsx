@@ -761,9 +761,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               onChange={(e) => setHumanFilter(e.target.value as 'all' | 'human' | 'nonhuman')}
               style={styles.filterSelect}
             >
-              <option value="all">All (Human + Supernatural)</option>
-              <option value="human">Human Only</option>
-              <option value="nonhuman">Supernatural Only</option>
+              <option value="all">All</option>
+              <option value="human">Human</option>
+              <option value="nonhuman">Supernatural</option>
             </select>
             <select
               value={sourceFilter}

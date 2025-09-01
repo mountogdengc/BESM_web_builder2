@@ -16,8 +16,8 @@ export function CharacterBuilder() {
   const defaultCharacter: Partial<BesmCharacter> = {
     name: '',
     description: '',
-    availableCP: 20,
-    totalCP: 20,
+    availableCP: 0,
+    totalCP: 0,
     stats: { body: 0, mind: 0, soul: 0 },
     templates: {
       class: null,
@@ -60,7 +60,7 @@ export function CharacterBuilder() {
   } = useBesmCharacterBuilder(defaultCharacter);
 
   // Advisory Power Level CP (from Step 1 selector), used for persistent indicators
-  const [powerLevelCP, setPowerLevelCP] = useState<number>(80);
+  const [powerLevelCP, setPowerLevelCP] = useState<number>(0);
 
   // Type guard to check if an object is a valid BesmCharacter update
   const isBesmCharacterUpdate = (updates: any): updates is Partial<BesmCharacter> => {

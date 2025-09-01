@@ -209,7 +209,7 @@ export interface MinionsConfig {
 }
 
 // Helper function to create an empty BESM character
-export function createEmptyBesmCharacter(totalCP: number = 80): BesmCharacter {
+export function createEmptyBesmCharacter(totalCP: number = 0): BesmCharacter {
   return {
     name: '',
     identity: '',

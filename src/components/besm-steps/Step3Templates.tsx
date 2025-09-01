@@ -160,6 +160,18 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   const appliedClassJoined = joinDedupe(appliedClassNames);
   const appliedRaceJoined = joinDedupe(appliedRaceNames);
 
+  // Helpers to work with applied templates for highlight/toggle
+  const isApplied = (type: 'class' | 'race', name: string) =>
+    (appliedTemplates || []).some(t => t.type === type && (t.name || '').toLowerCase() === name.toLowerCase());
+
+  const removeAppliedByName = (type: 'class' | 'race', name: string) => {
+    if (!onRemoveAppliedTemplate) return;
+    const matches = (appliedTemplates || [])
+      .filter(t => t.type === type && (t.name || '').toLowerCase() === name.toLowerCase());
+    const last = matches[matches.length - 1];
+    if (last) onRemoveAppliedTemplate(last.id);
+  };
+
   const styles: { [key: string]: React.CSSProperties } = {
     templatesStep: {
       maxWidth: '900px',
@@ -375,48 +387,27 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         <div style={styles.summaryGrid}>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Class:</h4>
-            <p>{selectedClass?.name || appliedClassJoined || 'None'}</p>
+            <p>{appliedClassJoined || 'None'}</p>
           </div>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Race:</h4>
-            <p>{(selectedRace as any)?.race_name || appliedRaceJoined || 'None'}</p>
+            <p>{appliedRaceJoined || 'None'}</p>
           </div>
           <div style={styles.summaryItem}>
             <h4 style={{ fontWeight: 'bold' }}>Size:</h4>
             <p style={{ textTransform: 'uppercase' }}>{selectedSize?.name || appliedSizeName || 'Medium'}</p>
           </div>
         </div>
-        {!!appliedTemplates?.length && (
-          <div style={styles.appliedList}>
-            <h4 style={{ fontWeight: 'bold', marginBottom: '8px' }}>Applied Templates:</h4>
-            {appliedTemplates.map((t) => (
-              <div key={t.id} style={styles.appliedItem}>
-                <span style={{ fontFamily: "'Comic Neue', cursive" }}>
-                  <strong style={{ textTransform: 'capitalize' }}>{t.type}</strong>: {t.name}
-                </span>
-                {onRemoveAppliedTemplate && (
-                  <button
-                    type="button"
-                    style={styles.removeBtn}
-                    onClick={() => onRemoveAppliedTemplate(t.id)}
-                    title="Remove this applied template"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Applied Templates list removed; removal now handled by clicking highlighted cards */}
       </div>
       
       <div style={styles.templatesGrid}>
         <div 
           style={{
             ...styles.templateCard,
-            ...(((activeTab === 'class' && !selectedClass) || 
-               (activeTab === 'race' && !selectedRace) ||
-               (activeTab === 'size' && !selectedSize)) 
+            ...(((activeTab === 'class' && appliedClassNames.length === 0) || 
+               (activeTab === 'race' && appliedRaceNames.length === 0) ||
+               (activeTab === 'size' && !selectedSize && !appliedSizeName)) 
               ? styles.templateCardSelected 
               : {}),
           }}
@@ -433,8 +424,8 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         {filteredTemplates.map(template => {
           const templateName = getTemplateName(template);
           const isSelected = 
-            (activeTab === 'class' && selectedClass === template) ||
-            (activeTab === 'race' && selectedRace === template) ||
+            (activeTab === 'class' && isApplied('class', templateName)) ||
+            (activeTab === 'race' && isApplied('race', templateName)) ||
             (activeTab === 'size' && selectedSize === template);
             
           return (
@@ -442,9 +433,17 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
               key={templateName}
               style={{...styles.templateCard, ...(isSelected ? styles.templateCardSelected : {})}}
               onClick={() => {
-                if (activeTab === 'class') handleClassSelect(template as ClassTemplate);
-                else if (activeTab === 'race') handleRaceSelect(template as RaceTemplate);
-                else handleSizeSelect(template as SizeTemplate);
+                if (activeTab === 'class') {
+                  isApplied('class', templateName)
+                    ? removeAppliedByName('class', templateName)
+                    : handleClassSelect(template as ClassTemplate);
+                } else if (activeTab === 'race') {
+                  isApplied('race', templateName)
+                    ? removeAppliedByName('race', templateName)
+                    : handleRaceSelect(template as RaceTemplate);
+                } else {
+                  handleSizeSelect(template as SizeTemplate);
+                }
               }}
             >
               <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>{templateName}</h3>
