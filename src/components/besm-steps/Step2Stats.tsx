@@ -359,7 +359,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
   }, [availableCP, character]);
 
   return (
-    <div style={styles.statsStep}>
+    <div style={styles.statsStep} className="step2-stats">
       <h2 style={{
         fontFamily: "'Permanent Marker', cursive",
         color: 'var(--besm-pink)',
@@ -426,28 +426,28 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       <div style={styles.derivedGrid}>
         <div style={styles.derivedValues}>
           <h3 style={styles.derivedHeader}>Derived Values</h3>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Health Points (HP)</span><span style={styles.derivedValue}>{derivedValues.HP}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Energy Points (EP)</span><span style={styles.derivedValue}>{derivedValues.EP}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Attack Combat Value (ACV)</span><span style={styles.derivedValue}>{derivedValues.ACV}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Defense Combat Value (DCV)</span><span style={styles.derivedValue}>{derivedValues.DCV}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Shock Value (SV)</span><span style={styles.derivedValue}>{derivedValues.SV}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Damage Multiplier (DM)</span><span style={styles.derivedValue}>{derivedValues.DM}x</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sanity Points (SaP)</span><span style={styles.derivedValue}>{derivedValues.SP}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Combat Value (SCV)</span><span style={styles.derivedValue}>{derivedValues.SCV}</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Social Points (SoP)</span><span style={styles.derivedValue}>{derivedValues.SOP}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Health Points (HP)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.HP}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Energy Points (EP)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.EP}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Attack Combat Value (ACV)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.ACV}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Defense Combat Value (DCV)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.DCV}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Shock Value (SV)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.SV}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Damage Multiplier (DM)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.DM}x</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Sanity Points (SaP)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.SP}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Social Combat Value (SCV)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.SCV}</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Social Points (SoP)</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.SOP}</span></div>
         </div>
 
         <div style={styles.derivedValues}>
           <h3 style={styles.derivedHeader}>Movement</h3>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Walk</span><span style={styles.derivedValue}>{derivedValues.movement.walk.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Jog</span><span style={styles.derivedValue}>{derivedValues.movement.jog.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Run</span><span style={styles.derivedValue}>{derivedValues.movement.run.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Sprint</span><span style={styles.derivedValue}>{derivedValues.movement.sprint.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Swim</span><span style={styles.derivedValue}>{derivedValues.movement.swim.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Crawl</span><span style={styles.derivedValue}>{derivedValues.movement.crawl.toFixed(1)} m/rd</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Standing High Jump</span><span style={styles.derivedValue}>{derivedValues.movement.standingHighJump.toFixed(2)} m</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Standing Long Jump</span><span style={styles.derivedValue}>{derivedValues.movement.standingLongJump.toFixed(2)} m</span></div>
-          <div style={styles.derivedValueBox}><span style={styles.derivedLabel}>Running Long Jump</span><span style={styles.derivedValue}>{derivedValues.movement.runningLongJump.toFixed(2)} m</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Walk</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.walk.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Jog</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.jog.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Run</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.run.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Sprint</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.sprint.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Swim</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.swim.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Crawl</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.crawl.toFixed(1)} m/rd</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Standing High Jump</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.standingHighJump.toFixed(2)} m</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Standing Long Jump</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.standingLongJump.toFixed(2)} m</span></div>
+          <div style={styles.derivedValueBox}><span className="derived-label" style={styles.derivedLabel}>Running Long Jump</span><span className="derived-value" style={styles.derivedValue}>{derivedValues.movement.runningLongJump.toFixed(2)} m</span></div>
         </div>
       </div>
     </div>

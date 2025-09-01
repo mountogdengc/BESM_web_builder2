@@ -258,6 +258,8 @@ body.modal-open .step-navigation * {
   background: white;
   margin-bottom: 0.5rem;
   transition: all 0.3s ease;
+  /* Reserve space for active ring so layout doesn't shift */
+  box-shadow: 0 0 0 3px transparent, 0 0 0 6px transparent;
 }
 
 .step-pill.active .step-number {
@@ -651,8 +653,9 @@ border-top: 13px solid var(--besm-card-bg);
     
     /* Step Navigation Mobile */
     .step-navigation {
-        padding: 0.5rem 0;
+        padding: 1rem 0 1rem; /* more vertical padding to avoid ring clipping on first/last */
         overflow-x: auto;
+        overflow-y: visible; /* ensure shadows/rings are not clipped vertically */
         -webkit-overflow-scrolling: touch;
     }
     .step-progress { padding: 0 0.5rem; }
@@ -660,6 +663,8 @@ border-top: 13px solid var(--besm-card-bg);
         gap: 0.25rem;
         flex-wrap: nowrap;           /* keep in one row */
         overflow-x: auto;            /* enable horizontal scroll */
+        overflow-y: visible;
+        padding-block: 6px;          /* space for active ring above/below */
         -webkit-overflow-scrolling: touch;
     }
     
@@ -668,6 +673,11 @@ border-top: 13px solid var(--besm-card-bg);
         max-width: 80px;
         padding: 0.25rem;
         flex: 0 0 auto;              /* prevent stretching on mobile */
+    }
+    
+    /* Ensure any active step nudges left on mobile for visibility (consistent with Step 1) */
+    .step-pill.active {
+        transform: translateX(-6px);
     }
     
     .step-pill .step-number {
@@ -686,6 +696,12 @@ border-top: 13px solid var(--besm-card-bg);
     .step-content {
         padding: 1rem;
         overflow-x: auto;            /* avoid layout break on small screens */
+        overflow-y: hidden;          /* clip input shadows inside panel */
+    }
+
+    /* Ensure common panels also clip overflowing input shadows */
+    .comic-panel, .speech-bubble {
+        overflow: hidden;
     }
 
     /* Stats Grid Mobile */
@@ -711,6 +727,15 @@ border-top: 13px solid var(--besm-card-bg);
         grid-template-columns: 1fr !important;
         gap: 12px;
         width: 100% !important;
+    }
+    
+    /* Step 2: shrink Derived Values/Movement typography on mobile */
+    .step2-stats .derived-label {
+        font-size: 0.95rem !important;
+    }
+    .step2-stats .derived-value {
+        font-size: 1.25rem !important;
+        letter-spacing: 0 !important;
     }
     
     /* Navigation Buttons Mobile */
@@ -755,6 +780,24 @@ border-top: 13px solid var(--besm-card-bg);
         font-size: 16px;
         line-height: 1.3;
     }
+
+    /* Reduce heavy borders/shadows on inputs inside step content to avoid visual overflow */
+    .step-content input[type="text"],
+    .step-content input[type="number"],
+    .step-content select,
+    .step-content textarea {
+        box-shadow: none;            /* remove extra outer glow */
+        border-width: 2px;           /* keep tidy borders */
+    }
+
+    /* Remove scale-up on focus (causes spilling) and use subtle focus ring */
+    .step-content input[type="text"]:focus,
+    .step-content input[type="number"]:focus,
+    .step-content select:focus,
+    .step-content textarea:focus {
+        transform: none;
+        box-shadow: 0 0 0 2px rgba(233, 58, 125, 0.25); /* subtle pink ring */
+    }
 }
 
 @media (max-width: 480px) {
@@ -762,6 +805,16 @@ border-top: 13px solid var(--besm-card-bg);
     .step-indicators {
         flex-direction: column;
         align-items: center;
+        overflow-y: visible;    /* ensure active ring not clipped */
+        padding-block: 8px;     /* extra vertical space for first/last */
+    }
+    
+    /* Extra-small: further tighten Step 2 labels/values */
+    .step2-stats .derived-label {
+        font-size: 0.85rem !important;
+    }
+    .step2-stats .derived-value {
+        font-size: 1.1rem !important;
     }
     
     .step-pill {
