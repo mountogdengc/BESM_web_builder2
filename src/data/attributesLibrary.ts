@@ -55,6 +55,7 @@ const createBaseAttribute = (legacy: any, category: AttributeCategory = 'special
     category: finalCategory,
     description: legacy.description || '',
     source: legacy.source || 'BESM4e',
+    sourcesRefs: legacy.sourcesRefs,
     baseCost,
     hasLevels,
     levels,
@@ -103,8 +104,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 5,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Turn incoming physical harm into staying power, drawing strength from impact. Primarily resists conventional blows. See official rules for limits and interactions. Source: BESM4e.",
+    description: "Turn incoming physical harm into staying power, drawing strength from impact. Primarily resists conventional blows. See official rules for limits and interactions.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 78 },
+      { abbr: "Naked", page: 36 },
+      { abbr: "Extras", page: 5 }
+    ],
     levels: {
       1: { level: 1, description: "Absorbs 5 damage" },
       2: { level: 2, description: "Absorbs 10 damage" },
@@ -120,8 +126,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 4,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Adopt a distinct form that reflects a different suite of traits. Serves story and theme; coordinate details with your GM. Source: BESM4e.",
+    description: "Adopt a distinct form that reflects a different suite of traits. Serves story and theme; coordinate details with your GM.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 78 },
+      { abbr: "Naked", page: 36 },
+      { abbr: "Extras", page: 5 }
+    ],
     levels: {
       1: { level: 1, description: "5 CP for alternate form" },
       2: { level: 2, description: "6-10 CP for alternate form" },
@@ -137,8 +148,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Body",
     is_human_attribute: true,
-    description: "Maintain separate personas for roleplay and access, without changing your core abilities. Source: BESM4e.",
+    description: "Maintain separate personas for roleplay and access, without changing your core abilities.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 80 },
+      { abbr: "Naked", page: 38 }
+    ],
     levels: {
       1: { level: 1, description: "One alternate identity" },
       2: { level: 2, description: "Two alternate identities" },
@@ -154,8 +169,14 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Tangible protection against harm through gear, hide, or force. Represents steady damage mitigation. See official rules for coverage. Source: BESM4e.",
+    description: "Tangible protection against harm through gear, hide, or force. Represents steady damage mitigation. See official rules for coverage.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 80 },
+      { abbr: "Naked", page: 38 },
+      { abbr: "Extras", page: 5 },
+      { abbr: "Multiverse", page: 12 }
+    ],
     levels: {
       1: { level: 1, description: "Armour Rating = 5" },
       2: { level: 2, description: "Armour Rating = 10" },
@@ -176,8 +197,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Refined offensive training that sharpens your strikes across styles and weapons. Source: BESM4e.",
+    description: "Refined offensive training that sharpens your strikes across styles and weapons.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 80 },
+      { abbr: "Naked", page: 38 }
+    ],
     levels: {
       1: { level: 1, description: "+1 ACV" },
       2: { level: 2, description: "+2 ACV" },
@@ -192,14 +217,98 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       }
     }
   }, 'physical'),
+  // Inserted: Extra Defences
+  createBaseAttribute({
+    name: "Extra Defences",
+    key: "extra_defences",
+    cost_per_level: 2,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Grants additional defensive actions each round.",
+    source: "Extras",
+    sourcesRefs: [
+      { abbr: "Extras", page: 6 }
+    ],
+    levels: {
+      1: { level: 1, description: "+1 defensive action per round" },
+      2: { level: 2, description: "+2 defensive actions per round" },
+      3: { level: 3, description: "+3 defensive actions per round" },
+      4: { level: 4, description: "+4 defensive actions per round" },
+      5: { level: 5, description: "+5 defensive actions per round" },
+      6: { level: 6, description: "+6 defensive actions per round" }
+    }
+  }, 'special'),
+  // Legacy compatibility for existing templates still using key "skill_group".
+  // This preserves the old UI with a category selector and dynamic_cost.
+  createBaseAttribute({
+    "name": "Skill Group (Legacy)",
+    "cost_per_level": 1,
+    "source": "BESM4e",
+    "description": "Deprecated: use specific Skill Group attributes (Background, Field, Action). This legacy entry remains for backward compatibility with existing templates.",
+    "relevant_stat": "Body, Mind, or Soul",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 120 },
+        { "abbr": "Naked", "page": 55 }
+    ],
+    "user_input_required": [
+        {
+            "field_type": "dropdown",
+            "label": "Skill Group Category",
+            "key": "category",
+            "options": [
+                "Background",
+                "Field",
+                "Action"
+            ]
+        },
+        {
+            "field_type": "dropdown",
+            "label": "Skill Group Name",
+            "key": "skill_group_name",
+            "options": [
+                "Academic",
+                "Artistic",
+                "Domestic",
+                "Occupation",
+                "Business",
+                "Social",
+                "Street",
+                "Technical",
+                "Adventuring",
+                "Detective",
+                "Military",
+                "Scientific"
+            ]
+        }
+    ],
+    "dynamic_cost": {
+        "Background": 1,
+        "Field": 2,
+        "Action": 3
+    },
+    "levels": {
+        "1": "Developing - Gaining proficiency through regular application",
+        "2": "Trained - Moderate training and practice",
+        "3": "Expert - Significant training and practice",
+        "4": "Veteran - Extensive training and practice",
+        "5": "Master - Exhaustive training and practice",
+        "6": "Grand Master - Unparalleled ability and knowledge"
+    },
+    "key": "skill_group",
+    "is_human_attribute": false
+  }, 'special'),
   createBaseAttribute({
     name: "Augmented",
     key: "augmented",
     cost_per_level: 2,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "A stat bolstered by external means—bio, tech, or mystical—without redefining who you are. Source: BESM4e.",
+    description: "A stat bolstered by external means—bio, tech, or mystical—without redefining who you are.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 80 },
+      { abbr: "Naked", page: 38 }
+    ],
     levels: {
       1: { level: 1, description: "+1 to selected stat" },
       2: { level: 2, description: "+2 to selected stat" },
@@ -238,8 +347,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Room within or aboard for passengers or cargo, common for vehicles and massive beings. Source: BESM4e.",
+    description: "Room within or aboard for passengers or cargo, common for vehicles and massive beings.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 81 },
+      { abbr: "Naked", page: 38 }
+    ],
     levels: {
       1: { level: 1, description: "1 person / 200 kg" },
       2: { level: 2, description: "2 people / 500 kg" },
@@ -260,8 +373,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 3,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Shift into liquid, gas, incorporeal, or energy for dramatic movement and access. Source: BESM4e.",
+    description: "Shift into liquid, gas, incorporeal, or energy for dramatic movement and access.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 82 },
+      { abbr: "Naked", page: 38 }
+    ],
     levels: {
       1: { level: 1, description: "Liquid state, short duration" },
       2: { level: 2, description: "Liquid state, long duration" },
@@ -288,8 +405,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: "Mind",
     is_human_attribute: false,
-    description: "Glimpses beyond the now—insight into futures or echoes of the past. GM sets clarity. Source: BESM4e.",
+    description: "Glimpses beyond the now—insight into futures or echoes of the past. GM sets clarity.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 82 },
+      { abbr: "Naked", page: 39 }
+    ],
     levels: {
       1: { level: 1, description: "See a few seconds ahead / 1 minute past" },
       2: { level: 2, description: "See 1 minute ahead / 1 hour past" },
@@ -305,8 +426,14 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Signature tactics that express your combat style and flair. Choose distinctive maneuvers. Source: BESM4e.",
+    description: "Signature tactics that express your combat style and flair. Choose distinctive maneuvers.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 83 },
+      { abbr: "Naked", page: 39 },
+      { abbr: "Extras", page: 5 },
+      { abbr: "Multiverse", page: 12 }
+    ],
     levels: {
       1: { level: 1, description: "One combat technique" },
       2: { level: 2, description: "Two combat techniques" },
@@ -339,8 +466,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 4,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "A loyal ally built to complement your role and story—familiar, partner, or guardian. Source: BESM4e.",
+    description: "A loyal ally built to complement your role and story—familiar, partner, or guardian.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 84 },
+      { abbr: "Naked", page: 40 }
+    ],
     levels: {
       1: { level: 1, description: "10 CP Companion" },
       2: { level: 2, description: "11 - 20 CP Companion" },
@@ -356,8 +487,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Soul",
     is_human_attribute: true,
-    description: "Institutional ties that open doors, grant access, or carry weight. Source: BESM4e.",
+    description: "Institutional ties that open doors, grant access, or carry weight.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 84 },
+      { abbr: "Naked", page: 40 },
+      { abbr: "Ikaris", page: 69 }
+    ],
     levels: {
       1: { level: 1, description: "Associated (e.g. student rep, police officer)" },
       2: { level: 2, description: "Respected (e.g. sergeant, small biz owner)" },
@@ -385,8 +521,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: "Soul",
     is_human_attribute: true,
-    description: "Subtle influence over ambient conditions for mood, concealment, or advantage. Source: BESM4e.",
+    description: "Subtle influence over ambient conditions for mood, concealment, or advantage.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 86 },
+      { abbr: "Naked", page: 41 }
+    ],
     levels: {
       1: { level: 1, description: "Influence over one environment" },
       2: { level: 2, description: "Influence over two environments" },
@@ -440,8 +580,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 3,
     relevant_stat: "Body",
     is_human_attribute: false,
-    description: "Draw power from pain, momentarily fueling greater feats when struck. Source: BESM4e.",
+    description: "Draw power from pain, momentarily fueling greater feats when struck.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 86 },
+      { abbr: "Naked", page: 41 },
+      { abbr: "Extras", page: 6 }
+    ],
     levels: {
       1: { level: 1, description: "1 temporary CP per 10 damage" },
       2: { level: 2, description: "2 temporary CP per 10 damage" },
@@ -457,8 +602,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 2,
     relevant_stat: "Mind",
     is_human_attribute: false,
-    description: "Sense and interface with data systems around you, interpreting signals as awareness. Source: BESM4e.",
+    description: "Sense and interface with data systems around you, interpreting signals as awareness.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 88 },
+      { abbr: "Naked", page: 41 }
+    ],
     levels: {
       1: { level: 1, description: "Access tech in 10 cm radius" },
       2: { level: 2, description: "Access tech in 1 m radius" },
@@ -474,8 +623,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Honed instincts and technique that keep you safe regardless of style. Source: BESM4e.",
+    description: "Honed instincts and technique that keep you safe regardless of style.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 88 },
+      { abbr: "Naked", page: 41 }
+    ],
     levels: {
       1: { level: 1, description: "+1 to Defence CV" },
       2: { level: 2, description: "+2 to Defence CV" },
@@ -491,8 +644,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 5,
     relevant_stat: "Soul",
     is_human_attribute: false,
-    description: "Step between nearby realities with thematic resonance to your concept. Source: BESM4e.",
+    description: "Step between nearby realities with thematic resonance to your concept.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 89 },
+      { abbr: "Naked", page: 41 }
+    ],
     levels: {
       1: { level: 1, description: "Insignificant changes" },
       2: { level: 2, description: "Specific changes" },
@@ -508,8 +665,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 10,
     relevant_stat: "Variable",
     is_human_attribute: false,
-    description: "Broad narrative authority over a chosen domain; focus shifts with the story. Coordinate scope with your GM. Source: BESM4e.",
+    description: "Broad narrative authority over a chosen domain; focus shifts with the story. Coordinate scope with your GM.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 89 },
+      { abbr: "BESM4e", page: 259 },
+      { abbr: "Naked", page: 41 }
+    ],
     levels: {
       1: { level: 1, description: "Minimal control over area" },
       2: { level: 2, description: "Minor control over area" },
@@ -611,8 +773,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Focused training that exploits a particular foe’s habits and tells. Source: BESM4e.",
+    description: "Focused training that exploits a particular foe’s habits and tells.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 90 },
+      { abbr: "Naked", page: 42 }
+    ],
     levels: {
       1: { level: 1, description: "+2 ACV vs. chosen enemy" },
       2: { level: 2, description: "+4 ACV vs. chosen enemy" },
@@ -661,8 +827,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "Defensive preparation keyed to a known adversary’s methods. Source: BESM4e.",
+    description: "Defensive preparation keyed to a known adversary’s methods.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 90 },
+      { abbr: "Naked", page: 42 }
+    ],
     levels: {
       1: { level: 1, description: "+2 DCV vs. chosen enemy" },
       2: { level: 2, description: "+4 DCV vs. chosen enemy" },
@@ -711,8 +881,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: false,
-    description: "A deeper energy reserve that sustains your abilities or endurance. Source: BESM4e.",
+    description: "A deeper energy reserve that sustains your abilities or endurance.",
     source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 90 },
+      { abbr: "Naked", page: 42 }
+    ],
     levels: {
       1: { level: 1, description: "+10 EP" },
       2: { level: 2, description: "+20 EP" },
@@ -736,8 +910,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 1,
     "relevant_stat": "Soul",
-    "description": "Drive out malign influences through will, ritual, or faith. Source: BESM4e.",
+    "description": "Drive out malign influences through will, ritual, or faith.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 90 },
+      { "abbr": "Naked", "page": 43 }
+    ],
     "levels": {
       "1": "+2 to Exorcism checks",
       "2": "+4 to Exorcism checks",
@@ -757,8 +935,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "hasLevels": true,  // Since you have levels defined
     "cost_per_level": 4,
     "relevant_stat": null,
-    "description": "Act with exceptional tempo or parallel processing, enabling rapid sequences. Source: BESM4e.",
+    "description": "Act with exceptional tempo or parallel processing, enabling rapid sequences.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 90 },
+      { "abbr": "Naked", "page": 43 }
+    ],
     "levels": {
         "1": "+1 action per round",
         "2": "+2 actions per round",
@@ -773,8 +955,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Extra Arms",
     "cost_per_level": 1,
     "relevant_stat": null,
-    "description": "Additional manipulators that enhance handling and presence, not extra turns. Source: BESM4e.",
+    "description": "Additional manipulators that enhance handling and presence, not extra turns.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 92 },
+      { "abbr": "Naked", "page": 43 }
+    ],
     "levels": {
         "1": "1 extra arm",
         "2": "2 extra arms",
@@ -791,8 +977,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "cost_per_level": 1,
     "relevant_stat": "Variable",
     "is_human_attribute": true,
-    "description": "Minor edges and conveniences that flesh out your concept with color and utility. Source: BESM4e.",
+    "description": "Minor edges and conveniences that flesh out your concept with color and utility.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 92 },
+      { "abbr": "Naked", "page": 44 }
+    ],
     "levels": {
         "1": "1-2 Features",
         "2": "3-5 Features",
@@ -891,6 +1081,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Allows the character to fly through an atmosphere using any method such as wings, magic, or anti-gravity.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 94 },
+        { "abbr": "Naked", "page": 44 }
+    ],
     "levels": {
         "1": "Fly at speeds up to 10 kph",
         "2": "Fly at speeds up to 30 kph",
@@ -908,6 +1102,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "An energy shield that protects the user from damage, often magical or technological in nature.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 94 },
+        { "abbr": "Naked", "page": 45 },
+        { "abbr": "Extras", "page": 7 }
+    ],
     "levels": {
         "1": "Armour Rating = 10",
         "2": "Armour Rating = 20",
@@ -925,6 +1124,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Represents a character's access to useful but non-powerful equipment suitable for the campaign setting.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 95 },
+        { "abbr": "Naked", "page": 45 },
+        { "abbr": "Uresia", "page": 70 }
+    ],
     "levels": {
         "1": "A couple pieces of Gear (1-2)",
         "2": "A few pieces of Gear (3-5)",
@@ -942,6 +1146,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Allows the character or item to move quickly on the ground using various movement techniques.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 96 },
+        { "abbr": "Naked", "page": 45 }
+    ],
     "levels": {
         "1": "Ground speed up to 10 kph",
         "2": "Ground speed up to 25 kph",
@@ -959,6 +1167,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "description": "Allows the character to heal physical injuries through touch, including some severe trauma.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 96 },
+        { "abbr": "Naked", "page": 46 }
+    ],
     "levels": {
         "1": "Heals 5 Health Points",
         "2": "Heals 10 Health Points",
@@ -976,6 +1188,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body or Mind",
     "description": "Grants a bonus on rolls to notice nearby hidden objects or ambushes.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 97 },
+        { "abbr": "Naked", "page": 46 }
+    ],
     "levels": {
         "1": "+2 Stat roll awareness bonus",
         "2": "+4 Stat roll awareness bonus",
@@ -993,6 +1209,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body or Mind",
     "description": "Enhances one or more of the character's physical senses to superhuman levels.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 97 },
+        { "abbr": "Naked", "page": 46 }
+    ],
     "levels": {
         "1": "One enhanced sense",
         "2": "Two enhanced senses",
@@ -1024,6 +1244,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body or Mind",
     "description": "Allows the character to create mental hallucinations that appear real to targeted observers. Illusions can vary in complexity based on enhancements and require concentration to maintain. Each level increases the maximum size of the illusion.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 97 },
+        { "abbr": "Naked", "page": 46 }
+    ],
     "levels": {
         "1": "Tiny-sized Illusions (10 cm)",
         "2": "Small-sized Illusions (1 m)",
@@ -1041,6 +1265,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "The character is completely immune to attack damage and adverse effects from a particular weapon, element, or condition. Higher levels reflect broader or more impactful immunities.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 98 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "Rare role in game (e.g., sacred wood weapons, specific nemesis)",
         "2": "Small role in game (e.g., silver weapons, specific group)",
@@ -1066,6 +1294,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body or Soul",
     "description": "Protects the character from transformation, displacement, or nullification effects. Grants a bonus to resist certain abilities and includes minor armor protection against insidious attacks.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 99 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "+2 Stat roll bonus when resisting effects",
         "2": "+4 Stat roll bonus when resisting effects",
@@ -1083,6 +1315,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "description": "The character can uplift allies and instill courage, strength, or resolve through charisma, magic, or leadership. Requires a successful Soul or Skill Group roll. Allies gain a bonus to relevant rolls and recover Energy Points more quickly.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 99 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "Inspired characters gain a +1 bonus to Stat/Skill Group rolls when appropriate",
         "2": "Inspired characters gain a +2 bonus to Stat/Skill Group rolls when appropriate",
@@ -1100,6 +1336,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Items are devices that enhance a character in some way or that serve as a useful tool, vehicle, base, or weapon.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 101 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "+1 bonus to appropriate Stat/Skill Group rolls",
         "2": "+2 bonus to appropriate Stat/Skill Group rolls",
@@ -1117,6 +1357,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Allows a character to jump great distances and land without injury.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 101 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "Jump up to 3 times normal distance",
         "2": "Jump up to 10 times normal distance",
@@ -1134,6 +1378,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Increases damage multiplier by striking at weaknesses.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 102 },
+        { "abbr": "Naked", "page": 47 }
+    ],
     "levels": {
         "1": "Damage Multiplier increases by 1",
         "2": "Damage Multiplier increases by 2",
@@ -1151,6 +1399,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Adds +2 ACV per level when using a specific fighting technique.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 102 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Attack Combat Value increases by 2 when using a specific fighting technique",
         "2": "Attack Combat Value increases by 4 when using a specific fighting technique",
@@ -1176,6 +1428,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Adds +2 DCV per level when using a specific fighting technique.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 103 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Defence Combat Value increases by 2 when using a specific technique",
         "2": "Defence Combat Value increases by 4 when using a specific technique",
@@ -1201,6 +1457,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "source": "BESM4e",
     "description": "Allows multiple items or characters to merge into a more powerful form.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 103 },
+        { "abbr": "Naked", "page": 48 },
+        { "abbr": "Extras", "page": 8 }
+    ],
     "levels": {
         "1": "Merged Item is created with up to 10 Points for each combining Item",
         "2": "Merged Item is created with 11-20 Points for each combining Item",
@@ -1216,8 +1477,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Metamorphosis",
     "cost_per_level": 2,
     "relevant_stat": "Mind or Soul",
-    "description": "Allows the character to transform themselves or others into a new species or form for a limited duration. This change replaces the subject\u00e2\u20ac\u2122s current Race Template with a new one of equivalent Character Point value, determined by the level of this Attribute.",
+    "description": "Allows the character to transform themselves or others into a new species or form for a limited duration. This change replaces the subjectâ€™s current Race Template with a new one of equivalent Character Point value, determined by the level of this Attribute.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 106 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Race Template is created with up to +/- 5 Character Points",
         "2": "Race Template is created with up to +/- 10 Character Points",
@@ -1226,29 +1491,19 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "5": "Race Template is created with up to +/- 25 Character Points",
         "6": "Race Template is created with up to +/- 30 Character Points"
     },
-    "user_input_required": [
-        {
-            "label": "Template Name",
-            "key": "template_name",
-            "field_type": "text",
-            "description": "Enter the name of the Race Template this attribute transforms into. The template should be pre-approved by the GM or selected from the template list."
-        },
-        {
-            "label": "Template Cost (in Character Points)",
-            "key": "template_cp_value",
-            "field_type": "text",
-            "description": "Enter the point value of the Race Template (e.g., +15 or -10)."
-        }
-    ],
     "key": "metamorphosis",
     "is_human_attribute": false
-   }, 'special'),
+  }, 'special'),
   createBaseAttribute({
     "name": "Mind Control",
     "cost_per_level": 5,
     "relevant_stat": "Mind",
     "description": "Mentally dominate a target through touch. Unwilling targets resist with an opposed Mind roll. Duration is typically one minute or a dramatic scene.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 108 },
+        { "abbr": "Naked", "page": 50 }
+    ],
     "levels": {
         "1": "Basic commands like 'turn around'",
         "2": "Simple commands like 'go make me a sandwich'",
@@ -1266,6 +1521,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "source": "BESM4e",
     "description": "Protects against psychic intrusion and attacks with the Psychic Weapon Enhancement. Provides a roll bonus and mental armor.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 50 }
+    ],
     "levels": {
         "1": "+2 bonus and 5 mental armor",
         "2": "+4 bonus and 10 mental armor",
@@ -1283,6 +1542,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "source": "BESM4e",
     "description": "Character commands loyal followers. Each minion can be created with up to 1/5 of the character's total points.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 50 }
+    ],
     "levels": {
         "1": "Up to 5 Minions",
         "2": "6-10 Minions",
@@ -1300,6 +1563,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "source": "BESM4e",
     "description": "Allows a character to reroll all dice for an action. You may choose from any result (original or rerolled).",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 50 }
+    ],
     "levels": {
         "1": "2 rerolls per session",
         "2": "4 rerolls per session",
@@ -1317,6 +1584,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body or Soul",
     "source": "BESM4e",
     "description": "Temporarily nullify Attributes based on their source (e.g., magic, tech). Requires touch and a successful attack action.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 51 }
+    ],
     "levels": {
         "1": "Nullify 1 Level of an Attribute",
         "2": "Nullify 2 Levels",
@@ -1337,11 +1608,36 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "is_human_attribute": false
   }, 'special'),
   createBaseAttribute({
+    "name": "Immovable",
+    "cost_per_level": 1,
+    "relevant_stat": "Body",
+    "description": "Grants the ability to reduce the knockback effect.",
+    "source": "Extras",
+    "sourcesRefs": [
+        { "abbr": "Extras", "page": 7 }
+    ],
+    "levels": {
+        "1": "Reduces knockback",
+        "2": "Further reduces knockback",
+        "3": "Further reduces knockback",
+        "4": "Further reduces knockback",
+        "5": "Further reduces knockback",
+        "6": "Further reduces knockback"
+    },
+    "key": "immovable",
+    "is_human_attribute": false
+  }, 'special'),
+  createBaseAttribute({
     "name": "Plant Control",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
     "source": "BESM4e",
     "description": "Control plant growth and movement in a given area. Plants return to normal after the effect ends.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 51 },
+        { "abbr": "Extras", "page": 8 }
+    ],
     "levels": {
         "1": "10 cm radius; plants grow x3",
         "2": "1 m radius; plants grow x10",
@@ -1359,6 +1655,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "source": "BESM4e",
     "description": "Grants the user control over a small extra-dimensional space for storage, habitation, or narrative purposes. Typically requires Dimension Walk or Portal unless granted via an accessible item.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 112 },
+        { "abbr": "Naked", "page": 51 }
+    ],
     "levels": {
         "1": "Tiny dimension (10 cm radius)",
         "2": "Small dimension (1 m radius)",
@@ -1376,6 +1676,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "source": "BESM4e",
     "description": "Creates a one-way dimensional gate to another defined plane of existence or dimension.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 112 },
+        { "abbr": "Naked", "page": 51 }
+    ],
     "levels": {
         "1": "Create a one-way Portal to 1 defined dimension",
         "2": "Create a one-way Portal to 2 defined dimensions",
@@ -1393,6 +1697,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Variable",
     "source": "BESM4e",
     "description": "Grants the user a pool of Flux Points to dynamically assign to thematic Attributes once per minute or dramatic scene. Attributes must be aligned to a user-defined concept.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 113 },
+        { "abbr": "Naked", "page": 51 },
+        { "abbr": "Extras", "page": 8 }
+    ],
     "levels": {
         "1": "Reassign up to 5 Flux Points each minute",
         "2": "Reassign up to 10 Flux Points each minute",
@@ -1418,6 +1727,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Variable",
     "source": "BESM4e",
     "description": "Allows redistribution of CPs between a fixed set of Attributes. Ideal for characters with adjustable power sets or shifting forms.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 114 },
+        { "abbr": "Naked", "page": 51 }
+    ],
     "levels": {
         "1": "Reassign Character Points between 2 Attributes each minute",
         "2": "Reassign Character Points between 3 Attributes each minute",
@@ -1443,6 +1756,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "source": "BESM4e",
     "description": "Creates visible or audible images detectable by all, not just mentally targeted illusions. Useful for distraction, deception, or communication.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 114 },
+        { "abbr": "Naked", "page": 52 }
+    ],
     "levels": {
         "1": "Tiny projection (10 cm radius)",
         "2": "Small projection (1 m radius)",
@@ -1460,6 +1777,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "source": "BESM4e",
     "description": "Allows the character to perform precise ranged attacks with a specific weapon class.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 116 },
+        { "abbr": "Naked", "page": 53 }
+    ],
     "levels": {
         "1": {
             "acv_bonus": 2
@@ -1518,6 +1839,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "source": "BESM4e",
     "description": "Boosts Defence Combat Value when avoiding ranged attacks under a specific condition, such as while on foot or piloting a vehicle.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 116 },
+        { "abbr": "Naked", "page": 53 }
+    ],
     "levels": {
         "1": "+2 DCV against ranged attacks under a specific condition",
         "2": "+4 DCV against ranged attacks under a specific condition",
@@ -1546,6 +1871,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "source": "BESM4e",
     "description": "The character regenerates Health or Energy each round. Must choose one focus when assigned.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 117 },
+        { "abbr": "Naked", "page": 54 }
+    ],
     "levels": {
         "1": "Regenerates up to 5 HP or EP per round",
         "2": "Regenerates up to 10 HP or EP per round",
@@ -1574,6 +1903,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "source": "BESM4e",
     "description": "Character returns after death if remnants are preserved. Revival time decreases with level.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 117 },
+        { "abbr": "Naked", "page": 54 }
+    ],
     "levels": {
         "1": "Reincarnates in 1 month",
         "2": "Reincarnates in 1 week",
@@ -1591,6 +1924,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "source": "BESM4e",
     "description": "Survive in hostile environments or conditions. Each level adds protection against one type.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 118 },
+        { "abbr": "Naked", "page": 55 }
+    ],
     "levels": {
         "1": "Resilient to 1 environment or condition",
         "2": "Resilient to 2 environments or conditions",
@@ -1616,6 +1953,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "source": "BESM4e",
     "description": "Partially hides character from specific senses or detection techniques in a 3m area.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 119 },
+        { "abbr": "Naked", "page": 55 }
+    ],
     "levels": {
         "1": "1 sense/technique blocked",
         "2": "2 senses/techniques blocked",
@@ -1641,6 +1982,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "source": "BESM4e",
     "description": "Allows character to sense phenomena others cannot, such as emotions, magic, danger.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 119 },
+        { "abbr": "Naked", "page": 55 }
+    ],
     "levels": {
         "1": "Sense 1 type of phenomenon",
         "2": "Sense 2 types of phenomena",
@@ -1658,6 +2003,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "source": "BESM4e",
     "description": "The character can temporarily grow or shrink in size. Choose increase or decrease at creation unless the 'Both Ways' enhancement is taken.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 120 },
+        { "abbr": "Naked", "page": 55 }
+    ],
     "levels": {
         "1": "Change up to 1 Size Rank",
         "2": "Change up to 2 Size Ranks",
@@ -1686,6 +2035,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Increases Health Points by 10 per level. Represents enhanced durability or size. Often used for large, dense, or extremely healthy characters or items.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "+10 Health Points",
         "2": "+20 Health Points",
@@ -1708,6 +2061,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Soul",
     "description": "Temporarily grants one of your Attributes to a touched, willing target for 1 minute or dramatic scene. Effectiveness is limited to Transfer level.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Transfer Attributes up to Level 1",
         "2": "Transfer Attributes up to Level 2",
@@ -1725,6 +2082,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind or Soul",
     "description": "Transforms one medium solid non-living object into another for 1 minute or a dramatic scene. Cannot create complex or unfamiliar devices without skill. Limits based on CP value of object.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Transmute objects worth up to 5 CP",
         "2": "Transmute objects worth up to 10 CP",
@@ -1742,6 +2103,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Reduces the chance of being affected by a specific Attribute from a specific source (e.g., magic, tech). Each instance must define one Attribute and source.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "-2 penalty to attacker using the specific Attribute",
         "2": "-4 penalty to attacker using the specific Attribute",
@@ -1774,6 +2139,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Hides the character from specific senses or detection techniques. Sight and hearing cost 2 slots each. Useful for stealthy or cloaked characters.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Undetectable to 1 sense or technique",
         "2": "Undetectable to 2 senses or techniques",
@@ -1817,6 +2186,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Variable",
     "description": "Covers any power not described elsewhere. Requires GM discussion. Effect and cost per level vary from 1–10 CP depending on usefulness.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Basic aptitude",
         "2": "Minor aptitude",
@@ -1849,6 +2222,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Special",
     "description": "Represents hidden or mysterious abilities not known to the character. The GM allocates Attributes equal to CP spent + 50% bonus, which manifest during play.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {},
     "key": "unknown_power",
     "is_human_attribute": false
@@ -1859,6 +2236,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Grants enhanced swimming speed. Useful for aquatic or amphibious characters.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Swim at up to 10 kph",
         "2": "Swim at up to 30 kph",
@@ -1871,47 +2252,29 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "is_human_attribute": false
   }, 'special'),
   createBaseAttribute({
-    "name": "Skill Group",
+    "name": "Skill Group - Background",
     "cost_per_level": 1,
     "source": "BESM4e",
-    "description": "Represents training or natural talent in a broad skill field. Skill Groups are divided into Background, Field, and Action categories, each with a different cost per level. Each Skill Group is treated as a separate Attribute.",
+    "description": "Grants training or talent in a broad range of background skills.",
     "relevant_stat": "Body, Mind, or Soul",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 120 },
+        { "abbr": "Naked", "page": 55 }
+    ],
     "user_input_required": [
         {
             "field_type": "dropdown",
-            "label": "Skill Group Category",
-            "key": "category",
-            "options": [
-                "Background",
-                "Field",
-                "Action"
-            ]
-        },
-        {
-            "field_type": "dropdown",
-            "label": "Skill Group Name",
+            "label": "Background Skill Group",
             "key": "skill_group_name",
             "options": [
                 "Academic",
                 "Artistic",
                 "Domestic",
                 "Occupation",
-                "Business",
-                "Social",
-                "Street",
-                "Technical",
-                "Adventuring",
-                "Detective",
-                "Military",
-                "Scientific"
+                "Unique Background Skill Group"
             ]
         }
     ],
-    "dynamic_cost": {
-        "Background": 1,
-        "Field": 2,
-        "Action": 3
-    },
     "levels": {
         "1": "Developing - Gaining proficiency through regular application",
         "2": "Trained - Moderate training and practice",
@@ -1920,7 +2283,77 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "5": "Master - Exhaustive training and practice",
         "6": "Grand Master - Unparalleled ability and knowledge"
     },
-    "key": "skill_group",
+    "key": "skill_group_background",
+    "is_human_attribute": false
+  }, 'special'),
+  createBaseAttribute({
+    "name": "Skill Group - Field",
+    "cost_per_level": 2,
+    "source": "BESM4e",
+    "description": "Grants training or talent in a broad range of field skills.",
+    "relevant_stat": "Body, Mind, or Soul",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 120 },
+        { "abbr": "Naked", "page": 55 }
+    ],
+    "user_input_required": [
+        {
+            "field_type": "dropdown",
+            "label": "Field Skill Group",
+            "key": "skill_group_name",
+            "options": [
+                "Business",
+                "Social",
+                "Street",
+                "Technical",
+                "Unique Field Skill Group"
+            ]
+        }
+    ],
+    "levels": {
+        "1": "Developing - Gaining proficiency through regular application",
+        "2": "Trained - Moderate training and practice",
+        "3": "Expert - Significant training and practice",
+        "4": "Veteran - Extensive training and practice",
+        "5": "Master - Exhaustive training and practice",
+        "6": "Grand Master - Unparalleled ability and knowledge"
+    },
+    "key": "skill_group_field",
+    "is_human_attribute": false
+  }, 'special'),
+  createBaseAttribute({
+    "name": "Skill Group - Action",
+    "cost_per_level": 3,
+    "source": "BESM4e",
+    "description": "Grants training or talent in a broad range of action skills.",
+    "relevant_stat": "Body, Mind, or Soul",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 120 },
+        { "abbr": "Naked", "page": 55 }
+    ],
+    "user_input_required": [
+        {
+            "field_type": "dropdown",
+            "label": "Action Skill Group",
+            "key": "skill_group_name",
+            "options": [
+                "Adventuring",
+                "Detective",
+                "Military",
+                "Scientific",
+                "Unique Action Skill Group"
+            ]
+        }
+    ],
+    "levels": {
+        "1": "Developing - Gaining proficiency through regular application",
+        "2": "Trained - Moderate training and practice",
+        "3": "Expert - Significant training and practice",
+        "4": "Veteran - Extensive training and practice",
+        "5": "Master - Exhaustive training and practice",
+        "6": "Grand Master - Unparalleled ability and knowledge"
+    },
+    "key": "skill_group_action",
     "is_human_attribute": false
   }, 'special'),
   createBaseAttribute({
@@ -1929,6 +2362,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "Represents disposable income, property, and assets. Used for lifestyle, hiring, and acquiring legal goods. Does not cover rare or restricted items.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Financially stable ($300k)",
         "2": "Well off ($1M)",
@@ -1946,6 +2383,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "None",
     "source": "BESM4e",
     "description": "Many anime characters wield powerful offensive energies, such as electric zaps, magical fireballs, ki-powered martial arts strikes, or energy swords.",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "-1": "The attack doesn’t inflict regular damage",
         "0": "The Weapon’s Base Damage is 0 and thus the final damage is only equal to the character’s Attack Combat Value",
@@ -1973,6 +2414,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "The character can stretch or contort their limbs and/or body to a superhuman degree. This is most appropriate for giant robots with telescoping arms, sinuous demons or aliens, and rubbery creatures. While stretched, the character receives a minor edge on unarmed attack rolls.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 90 },
+        { "abbr": "Naked", "page": 42 }
+    ],
     "levels": {
         "1": "Can stretch their body up to 10 cm",
         "2": "Can stretch their body up to 30 cm",
@@ -1990,6 +2435,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "The Tunnelling Attribute allows a character to move through earth and burrow underground. Tunnelling assumes that the character is going through sand or packed earth. Burrowing through extremely dense or rocky ground is one Level slower and boring through solid rock is two Level slower.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Tunnel up to 10 metres per hour",
         "2": "Tunnel up to 30 metres per hour",
@@ -2007,6 +2456,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Grants the ability to travel in space (but not in atmosphere). Requires Flight to escape planetary gravity. Typically used for interplanetary or galactic travel.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Primitive near-planetary travel (up to 10,000 kph); days to moon, years to nearby planets",
         "2": "Slow interplanetary travel (up to 100,000 kph); hours to moon, month to nearby planets",
@@ -2024,6 +2477,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Grants unique movement types such as Wall-Crawling, Zen Direction, Swinging, or Water-Walking. Some types count as two abilities due to enhanced utility.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "1 Special Movement ability",
         "2": "2 Special Movement abilities",
@@ -2063,6 +2520,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Summon and command natural animals within 1 km for a dramatic scene. Animals must physically reach the summoner and perform simple tasks. Does not work on humans or sentient beings.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 109 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Summon up to 1 animal",
         "2": "Summon up to 2 animals",
@@ -2080,6 +2541,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Grants a sense that detects beyond normal human capabilities. Examples include echolocation, radar, x-ray vision, etc. Must be line-of-sight unless enhanced.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "10 m range",
         "2": "100 m range",
@@ -2116,6 +2581,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Allows the character to move and perceive the world at extremely fast speeds. This Attribute is supernatural or magical in nature, not suitable for vehicles. Often paired with Extra Actions or Weapon (Superspeed) for full effect.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Top speed is 100 kph",
         "2": "Top speed is 300 kph",
@@ -2133,6 +2602,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Body",
     "description": "Allows lifting and carrying massive weights beyond normal strength. Adds +5 damage to unarmed attacks and +1 Damage Multiplier to melee/thrown weapons per level. Works independently of the Body Stat.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Lift up to 250 kg (e.g., motorcycle)",
         "2": "Lift up to 500 kg (e.g., horse)",
@@ -2150,6 +2623,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Allows the character to dissolve into a swarm of small creatures. The number of creatures equals HP × Level. While in swarm form, the character cannot use normal Attributes and only has Move, Observe, and Attack actions.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 110 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Swarm = HP total × 1",
         "2": "Swarm = HP total × 2",
@@ -2175,6 +2652,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Allows the character to move or manipulate physical objects within 10m using mental power. Can lift, manipulate, or hurl objects. Not usable on energy. Heavy objects can be dropped for non-combat damage or thrown for combat damage.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Lift/Move up to 1 kg",
         "2": "Lift/Move up to 5 kg",
@@ -2192,6 +2673,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Allows mind reading and thought transmission. Higher levels grant sensory link, group communication, and memory alteration. Mental invasions require opposed Mind rolls.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Sense strong surface thoughts; transmit basic feelings",
         "2": "Read ordinary surface thoughts; send words/images; converse with other telepaths",
@@ -2209,6 +2694,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": "Mind",
     "description": "Allows instant travel to a visible or previously visited location. Usable on self and carried gear. Not usable if the destination is unknown or obstructed.",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 111 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Teleport up to 10 meters",
         "2": "Teleport up to 100 meters",
@@ -2226,6 +2715,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "The character can temporarily mimic one Attribute or Stat of any single touched character for a duration of one minute or dramatic scene, though it only works on Attributes that derive their powers from one particular source (such as magic or technology or supernatural ability; page 258).",
     "source": "BESM4e",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 103 },
+        { "abbr": "Naked", "page": 48 }
+    ],
     "levels": {
         "1": "Mimic 1 Attributes",
         "2": "Mimic 2 Attributes",
@@ -2243,6 +2736,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "relevant_stat": null,
     "description": "The character displays a dominant talent in certain selected situations and gains a minor or major edge (see BESM4, page 182) when making related dice rolls, depending on their Expertise Level.",
     "source": "Multiverse",
+    "sourcesRefs": [
+        { "abbr": "BESM4e", "page": 107 },
+        { "abbr": "Naked", "page": 49 },
+        { "abbr": "Multiverse", "page": 12 }
+    ],
     "levels": {
         "1": "Character gains a minor edge with: one type of Skill roll; attack rolls with one narrow category of weapon; defence rolls with one narrow guarding category; a specific identified Attribute; opposed rolls when defending against an Attribute’s use",
         "2": "As Level 1, but character gains a major edge instead",
@@ -2286,6 +2784,9 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     is_human_attribute: false,
     description: "The new God of Cookery Attribute allows a character to perform over-the-top feats involving food and cooking equipment.",
     source: "Uresia",
+    sourcesRefs: [
+      { abbr: "Uresia", page: 68 }
+    ],
     levels: {
       1: { level: 1, description: "One chef technique" },
       2: { level: 2, description: "Two chef techniques" },
@@ -2308,7 +2809,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
           "Gustatory Focus",
           "Judge Cook",
           "Lightning Chef",
-          "Portable Kitchen"
+          "Portable Kitchen",
+          "Unique God of Cookery"
         ]
       }
     ]
@@ -2321,6 +2823,9 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     is_human_attribute: false,
     description: "Grants the user a pool of Flux Points to dynamically assign to thematic Attributes once per minute or dramatic scene. Attributes must be aligned to a user-defined concept.",
     source: "Ikaris",
+    sourcesRefs: [
+      { abbr: "Ikaris", page: 123 }
+    ],
     levels: {
       1: { level: 1, description: "Reassign up to 5 Flux Points each minute" },
       2: { level: 2, description: "Reassign up to 10 Flux Points each minute" },

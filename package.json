@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "normalize-race-templates": "ts-node --project tsconfig.scripts.json src/scripts/normalizeRaceTemplates.ts"
+    "normalize-race-templates": "ts-node --project tsconfig.scripts.json src/scripts/normalizeRaceTemplates.ts",
+    "migrate-skill-groups": "node scripts/migrateSkillGroups.cjs"
   },
   "dependencies": {
     "@types/uuid": "^10.0.0",

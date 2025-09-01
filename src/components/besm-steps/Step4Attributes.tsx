@@ -366,11 +366,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
-    // Compute unique sources for source filter dropdown
-    const srcs = Array.from(new Set((ATTRIBUTES_LIBRARY || []).map(a => (a as any).source || 'BESM4e')))
-      .filter(Boolean)
-      .sort((a, b) => String(a).localeCompare(String(b)));
-    setAvailableSources(srcs as string[]);
+    // Compute unique sources from primary source and sourcesRefs abbreviations
+    const srcsSet = new Set<string>();
+    (ATTRIBUTES_LIBRARY || []).forEach(a => {
+      const primary = (a as any).source || 'BESM4e';
+      if (primary) srcsSet.add(String(primary));
+      const refs = (a as any).sourcesRefs as { abbr: string; page: number }[] | undefined;
+      if (refs && Array.isArray(refs)) {
+        refs.forEach(r => r?.abbr && srcsSet.add(String(r.abbr)));
+      }
+    });
+    const srcs = Array.from(srcsSet).sort((a, b) => String(a).localeCompare(String(b)));
+    setAvailableSources(srcs);
   }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -538,12 +545,26 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
 
+  // Helpers: format refs and clean description
+  const formatRefs = (attr: any): string => {
+    const refs = (attr?.sourcesRefs || []) as { abbr: string; page: number }[];
+    if (!refs || refs.length === 0) return '';
+    const list = refs.map(r => `${r.abbr} p. ${r.page}`).join('; ');
+    return `Source(s): ${list}`;
+  };
+  const cleanDescription = (attr: any): string => {
+    const desc = String(attr?.description || '');
+    // Remove any trailing "Source: ..." fragments for display
+    return desc.replace(/\s*Source:\s*[^.]+\.?/i, '').trim();
+  };
+
   const filteredAttributes = attributes
     .filter(attribute => {
       const name = attribute.name.toLowerCase();
-      const description = attribute.description.toLowerCase();
+      const refsStr = formatRefs(attribute).toLowerCase();
+      const description = cleanDescription(attribute).toLowerCase();
       const search = searchTerm.toLowerCase();
-      const matchesSearch = name.includes(search) || description.includes(search);
+      const matchesSearch = name.includes(search) || description.includes(search) || (!!refsStr && refsStr.includes(search));
 
       // Human/Supernatural filter
       const isHuman = (attribute as any).is_human_attribute ?? (attribute as any).isHumanAttribute ?? false;
@@ -554,7 +575,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
       // Source filter
       const src = (attribute as any).source || 'BESM4e';
-      const matchesSource = sourceFilter === 'all' || src === sourceFilter;
+      const refs = ((attribute as any).sourcesRefs || []) as { abbr: string; page: number }[];
+      const matchesSource =
+        sourceFilter === 'all' ||
+        src === sourceFilter ||
+        (refs && refs.some(r => r.abbr === sourceFilter));
 
       return matchesSearch && matchesHuman && matchesSource;
     })
@@ -787,7 +812,13 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <span style={styles.attributeName}>{attr.name}</span>
                   <span style={styles.attributeCost}>{attr.cost_per_level} CP/Lvl</span>
                 </div>
-                <p style={styles.attributeItemDescription}>{attr.description}</p>
+                <p style={styles.attributeItemDescription}>
+                  {(() => {
+                    const base = cleanDescription(attr);
+                    const refs = formatRefs(attr);
+                    return refs ? `${base} ${refs}` : base;
+                  })()}
+                </p>
               </div>
             ))}
           </div>
@@ -798,7 +829,13 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             <div style={styles.attributeDetails}>
               <h3 style={styles.detailHeader}>{selectedAttribute.name}</h3>
               <p style={styles.costPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</p>
-              <p className="desc-desktop" style={styles.description}>{selectedAttribute.description}</p>
+              <p className="desc-desktop" style={styles.description}>
+                {(() => {
+                  const base = cleanDescription(selectedAttribute);
+                  const refs = formatRefs(selectedAttribute);
+                  return refs ? `${base} ${refs}` : base;
+                })()}
+              </p>
 
               <div style={styles.levelSelector}>
                 <label style={styles.inputLabel}>Level:</label>

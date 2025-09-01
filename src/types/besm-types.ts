@@ -7,6 +7,7 @@ export interface BaseAttribute {
   category: AttributeCategory;
   description: string;
   source: string;
+  sourcesRefs?: { abbr: string; page: number }[];
   baseCost: number;
   hasLevels: boolean;
   maxLevel?: number;
