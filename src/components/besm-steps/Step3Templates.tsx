@@ -380,6 +380,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         value={searchTerm}
         onChange={handleSearchChange}
         style={styles.searchInput}
+        className="sheet-input"
       />
       
       <div style={styles.selectedTemplatesSummary}>

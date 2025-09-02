@@ -1,4 +1,4 @@
-import React, { useState, useEffect, CSSProperties } from 'react';
+import React, { useState, useEffect, CSSProperties, useMemo } from 'react';
 import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig, MinionsConfig } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import EnhancementsModal from '../modals/EnhancementsModal';
@@ -8,6 +8,9 @@ import MetamorphosisBuilderModal from '../modals/MetamorphosisBuilderModal';
 import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
 import ItemBuilderModal, { ItemConfig } from '../modals/ItemBuilderModal';
 import MinionsBuilderModal from '../modals/MinionsBuilderModal';
+import { Modal } from '../common/Modal';
+import { Step6Skills } from './Step6Skills';
+import { useToast } from '../../contexts/ToastContext';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -30,6 +33,7 @@ interface Step4AttributesProps {
   onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[], notes?: string) => void;
   onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig, metamorphosis?: AlternateFormConfig, minions?: MinionsConfig }) => void;
   onAttributeRemove: (id: string) => void;
+  onCharacterChange: (updates: Partial<BesmCharacter>) => void;
 }
 
 // Define styles as React inline styles objects
@@ -266,8 +270,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   character,
   onAttributeAdd,
   onAttributeUpdate,
-  onAttributeRemove
+  onAttributeRemove,
+  onCharacterChange
 }) => {
+  const { addToast } = useToast();
   const [attributes, setAttributes] = useState<ExtendedAttributeTemplate[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [humanFilter, setHumanFilter] = useState<'all' | 'human' | 'nonhuman'>('all');
@@ -294,6 +300,34 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Minions builder modal state
   const [isMinionsOpen, setIsMinionsOpen] = useState(false);
   const [minionsConfig, setMinionsConfig] = useState<MinionsConfig | undefined>(undefined);
+  // Skills editor modal state
+  const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
+
+  // Ensure Skills attribute is added/updated with current level before opening modal
+  const openSkillsModalWithSync = () => {
+    if (!selectedAttribute || !(selectedAttribute.key === 'skills' || selectedAttribute.name.toLowerCase() === 'skills')) {
+      return;
+    }
+    const desiredLevel = Math.max(1, Number(attributeLevel) || 1);
+    // Try to find an existing Skills attribute on the character
+    const existingSkills = (character.attributes || []).find(a => a.template?.key === 'skills' || a.template?.name?.toLowerCase() === 'skills');
+    if (existingSkills) {
+      // Update level if changed
+      if ((existingSkills.level || 1) !== desiredLevel) {
+        onAttributeUpdate(existingSkills.id, { level: desiredLevel });
+      }
+      setIsSkillsModalOpen(true);
+    } else {
+      // Add the Skills attribute at the current level, then open modal
+      onAttributeAdd(selectedAttribute, desiredLevel);
+      setIsSkillsModalOpen(true);
+    }
+  };
+
+  // Total SP spent from character skills
+  const totalSkillSP = useMemo(() => {
+    return (character.skills || []).reduce((t, s) => t + (s.cpCost || 0), 0);
+  }, [character.skills]);
 
   const formatAttributeDetails = (attribute: CharacterAttribute): string => {
     const parts: string[] = [];
@@ -406,14 +440,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
 
-  const handleLevelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const level = parseInt(e.target.value);
-    setAttributeLevel(level);
-  };
+  // Removed unused handleLevelChange; using inline handlers on level controls
 
-  const handleCustomInputChange = (key: string, value: any) => {
-    setCustomInputs(prev => ({ ...prev, [key]: value }));
-  };
+  // Removed unused handleCustomInputChange
 
   const handleOptionChange = (index: number, value: string) => {
     const newOptions = [...selectedOptions];
@@ -422,6 +451,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
 
   const renderAttributeOptions = () => {
+    // Do not render options picker for Skills; it uses a dedicated SP editor modal
+    if (selectedAttribute && selectedAttribute.key === 'skills') return null;
     if (selectedAttribute && selectedAttribute.options_per_level && selectedAttribute.options_per_level.length > 0) {
       return Array.from({ length: attributeLevel }, (_, i) => (
         <div key={i} style={{ marginTop: '10px' }}>
@@ -430,6 +461,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             value={selectedOptions[i] || ''}
             onChange={(e) => handleOptionChange(i, e.target.value)}
             style={styles.filterSelect} // Re-using existing style for consistency
+            className="sheet-select"
           >
             <option value="">-- Select a Technique --</option>
             {selectedAttribute.options_per_level!.map(opt => (
@@ -443,7 +475,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
 
   const handleAddOrUpdateAttribute = () => {
+    try {
+      addToast('Processing attribute change...', 'info');
+    } catch {}
     if (selectedAttribute) {
+      const cost = calculateAttributeCost();
+      const available = Number.isFinite(Number((character as any)?.availableCP)) ? Number((character as any).availableCP) : undefined;
       const payload = {
         level: attributeLevel,
         customInputs: (() => {
@@ -477,8 +514,21 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       };
       if (editingAttribute) {
         onAttributeUpdate(editingAttribute.id, payload);
+        try {
+          const name = editingAttribute.template?.name || selectedAttribute.name;
+          addToast(`Updated ${name} to Level ${attributeLevel}`, 'info');
+        } catch {}
       } else {
+        // Warn if over budget, but allow adding so user can manage later
+        if (available != null && available < cost) {
+          try {
+            addToast(`Note: Adding ${selectedAttribute.name} (Cost ${cost} CP) exceeds available CP by ${cost - available}. You can adjust later.`, 'info');
+          } catch {}
+        }
         onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters, payload.selectedOptions, attributeNotes);
+        try {
+          addToast(`Added Attribute: ${selectedAttribute.name} (Lvl ${attributeLevel})`, 'success');
+        } catch {}
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -536,7 +586,13 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
 
   const handleRemoveAttribute = (attributeId: string) => {
+    // Attempt to get the attribute name before removal
+    const toRemove = (character.attributes || []).find(a => a.id === attributeId);
     onAttributeRemove(attributeId);
+    try {
+      const nm = toRemove?.template?.name || 'Attribute';
+      addToast(`Removed ${nm}`, 'info');
+    } catch {}
     if (editingAttribute?.id === attributeId) {
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -626,24 +682,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
   
-  const renderCustomInputs = () => {
-    if (!selectedAttribute?.custom_inputs) return null;
-    return (
-      <div style={styles.customInputsContainer}>
-        {selectedAttribute.custom_inputs.map(input => (
-          <div key={input.key}>
-            <label style={styles.inputLabel}>{input.label}</label>
-            <input
-              type={input.type}
-              value={customInputs[input.key] || ''}
-              onChange={e => handleCustomInputChange(input.key, e.target.value)}
-              style={styles.levelInput}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  };
+  // Removed unused renderCustomInputs; custom inputs are handled inline where needed
 
   // Initialize enhancements and limiters from editing attribute if available
   useEffect(() => {
@@ -717,11 +756,6 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           onSave={(cfg) => {
             setCompanionConfig(cfg);
             setIsCompanionOpen(false);
-            // Provide a handy summary in the notes if empty
-            if (!attributeNotes) {
-              const budget = cfg.level * 10;
-              setAttributeNotes(`Companion: ${cfg.name} • Level ${cfg.level} • Budget ${budget} CP`);
-            }
           }}
         />
       )}
@@ -771,6 +805,19 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         />
       )}
 
+      {/* Skills Editor Modal */}
+      {selectedAttribute && (selectedAttribute.key === 'skills' || selectedAttribute.name.toLowerCase() === 'skills') && (
+        <Modal
+          isOpen={isSkillsModalOpen}
+          onClose={() => setIsSkillsModalOpen(false)}
+          title="Edit Skills (SP)"
+          maxWidth="1000px"
+          maxHeight="85vh"
+        >
+          <Step6Skills character={character} onCharacterChange={onCharacterChange} />
+        </Modal>
+      )}
+
       <div className="attributes-main-content" style={styles.mainContent}>
         <div style={styles.leftPanel}>
           <div style={styles.searchFilterContainer}>
@@ -780,11 +827,13 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               value={searchTerm}
               onChange={handleSearchChange}
               style={styles.searchInput}
+              className="sheet-input"
             />
             <select
               value={humanFilter}
               onChange={(e) => setHumanFilter(e.target.value as 'all' | 'human' | 'nonhuman')}
               style={styles.filterSelect}
+              className="sheet-select"
             >
               <option value="all">All</option>
               <option value="human">Human</option>
@@ -794,6 +843,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
               style={styles.filterSelect}
+              className="sheet-select"
             >
               <option value="all">All Sources</option>
               {availableSources.map(src => (
@@ -837,128 +887,239 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 })()}
               </p>
 
-              <div style={styles.levelSelector}>
-                <label style={styles.inputLabel}>Level:</label>
-                <input
-                  type="number"
-                  value={attributeLevel}
-                  onChange={handleLevelChange}
-                  min="1"
-                  style={styles.levelInput}
-                />
+              {/* Level controls (match Step 2 circular controls) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 12px' }}>
+                <label style={{ ...styles.inputLabel, margin: 0 }}>Level</label>
+                <button
+                  type="button"
+                  onClick={() => setAttributeLevel(prev => Math.max(1, (Number(prev) || 1) - 1))}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    border: 'none',
+                    backgroundColor: 'var(--besm-light-pink)',
+                    color: 'white',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    padding: 0, minWidth: 32, maxWidth: 32, lineHeight: 1,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                  aria-label="Decrease Level"
+                >
+                  -
+                </button>
+                <div
+                  style={{
+                    fontSize: '1.5rem', fontWeight: 'bold', backgroundColor: 'var(--besm-button-blue)', color: 'white',
+                    width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                  aria-live="polite"
+                  aria-label={`Level value`}
+                >
+                  {attributeLevel}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAttributeLevel(prev => Math.max(1, (Number(prev) || 1) + 1))}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    border: 'none',
+                    backgroundColor: 'var(--besm-light-pink)',
+                    color: 'white',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    padding: 0, minWidth: 32, maxWidth: 32, lineHeight: 1,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                  aria-label="Increase Level"
+                >
+                  +
+                </button>
               </div>
 
-              {/* Specific Gear input for Gear attribute */}
-              {selectedAttribute && (selectedAttribute.key === 'gear' || selectedAttribute.name.toLowerCase() === 'gear') && (
-                <div style={{ marginTop: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Specific Gear</label>
-                  <input
-                    type="text"
-                    value={(customInputs as any)?.gearSpecific || ''}
-                    onChange={e => handleCustomInputChange('gearSpecific', e.target.value)}
-                    placeholder="e.g., Ninja Supplies, Lockpicks, Utility Belt"
-                    style={{ width: '100%', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px' }}
-                  />
-                </div>
-              )}
-
-              {/* Show Companion editor for Companion attribute */}
-              {selectedAttribute && (selectedAttribute.key === 'companion' || selectedAttribute.name.toLowerCase() === 'companion') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
-                  <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
-                    onClick={() => setIsCompanionOpen(true)}
-                  >
-                    Edit Companion...
-                  </button>
-                  {companionConfig && (
-                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                      {companionConfig.name} • L{companionConfig.level} • Budget {companionConfig.level * 10} CP
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Show Item editor for Item attribute */}
-              {selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
-                  <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
-                    onClick={() => setIsItemOpen(true)}
-                  >
-                    Edit Item...
-                  </button>
-                  {(() => {
-                    const cfg = (customInputs as any)?.itemConfig ?? itemConfig;
-                    const pts = cfg?.spentCP;
-                    if (pts == null) return null;
-                    const count = Array.isArray(cfg?.attributes) ? cfg!.attributes!.length : 0;
-                    const cost = Math.max(0, Math.floor((Number(pts) || 0) / 2));
-                    return (
-                      <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                        Items {count} • Points {pts} • Attribute Cost {cost} CP
-                      </span>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {/* Show Minions editor for Minions attribute */}
+              {/* Minions Builder Modal */}
               {selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+                <MinionsBuilderModal
+                  open={isMinionsOpen}
+                  onClose={() => setIsMinionsOpen(false)}
+                  attributeId={editingAttribute?.id}
+                  level={attributeLevel}
+                  effectiveLevel={(() => {
+                    const enh = (currentEnhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
+                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    return Math.max(1, attributeLevel - enh + lim);
+                  })()}
+                  character={character}
+                  existingConfig={minionsConfig}
+                  onSave={(cfg) => {
+                    setMinionsConfig(cfg);
+                    setIsMinionsOpen(false);
+                    // If editing an existing attribute, immediately persist via update so hook normalizes to attribute.minions
+                    if (editingAttribute?.id) {
+                      onAttributeUpdate(editingAttribute.id, { minions: cfg } as any);
+                    }
+                    if (!attributeNotes) {
+                      setAttributeNotes(`Minions: ${cfg.name} • Per-Min Budget ${cfg.perMinionBudgetCP} CP • Spent ${cfg.spentCP} CP`);
+                    }
+                  }}
+                />
+              )}
+
+              {/* Skills Editor Modal */}
+          {selectedAttribute && (selectedAttribute.key === 'skills' || selectedAttribute.name.toLowerCase() === 'skills') && (
+            <Modal
+              isOpen={isSkillsModalOpen}
+              onClose={() => setIsSkillsModalOpen(false)}
+              title="Edit Skills (SP)"
+              maxWidth="1000px"
+              maxHeight="85vh"
+            >
+              <Step6Skills character={character} onCharacterChange={onCharacterChange} />
+            </Modal>
+          )}
+
+          {/* Skills attribute: open SP editor (placed above Enhancements/Limiters) */}
+          {selectedAttribute && (selectedAttribute.key === 'skills' || selectedAttribute.name.toLowerCase() === 'skills') && (
+            <div style={{ marginBottom: '12px' }}>
+              <button
+                onClick={openSkillsModalWithSync}
+                style={styles.enhancementButton}
+              >
+                Edit Skills (Spend SP)
+              </button>
+              <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                SP Budget: {attributeLevel * 10} • Spent: {totalSkillSP}
+              </div>
+            </div>
+          )}
+
+          {/* Builder edit buttons for special attributes */}
+          {selectedAttribute && (() => {
+            const key = selectedAttribute.key || selectedAttribute.name.toLowerCase();
+            const nameLower = selectedAttribute.name.toLowerCase();
+            if (key === 'alternate_form' || nameLower === 'alternate form') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
                   <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'var(--besm-green)' }}
-                    onClick={() => setIsMinionsOpen(true)}
+                    onClick={() => setIsAfBuilderOpen(true)}
+                    style={styles.enhancementButton}
                   >
-                    Edit Minions...
+                    Edit Alternate Form
                   </button>
                   {(() => {
-                    const cfg = (customInputs as any)?.minionsConfig ?? minionsConfig;
-                    if (!cfg) return null;
+                    const enh = currentEnhancements?.length || 0;
+                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    const eff = Math.max(1, attributeLevel - enh + lim);
+                    const existing = editingAttribute?.alternateForm || afDraft;
+                    const budget = existing?.budgetCP ?? eff * 5;
+                    const spent = existing?.spentCP ?? 0;
                     return (
-                      <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                        {cfg.name} • Per-Min Budget {cfg.perMinionBudgetCP} CP • Spent {cfg.spentCP} CP
-                      </span>
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Budget: {budget} CP • Spent: {spent} CP
+                      </div>
                     );
                   })()}
                 </div>
-              )}
-
-              {/* Show Alternate Form editor button for Alternate Form attribute */}
-              {selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
+              );
+            }
+            if (key === 'metamorphosis' || nameLower === 'metamorphosis') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
                   <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'white', borderColor: 'black', color: 'var(--besm-black)' }}
-                    onClick={() => setIsAfBuilderOpen(true)}
-                  >
-                    EDIT FORM...
-                  </button>
-                  {afDraft && (
-                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                      {afDraft.name || 'Form'} • L{attributeLevel} • Budget {Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s:any,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5} CP
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Show Metamorphosis editor button for Metamorphosis attribute */}
-              {selectedAttribute && (selectedAttribute.key === 'metamorphosis' || selectedAttribute.name.toLowerCase() === 'metamorphosis') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 4px 0' }}>
-                  <button
-                    style={{ ...styles.enhancementButton, backgroundColor: 'white', borderColor: 'black', color: 'var(--besm-black)' }}
                     onClick={() => setIsMetaBuilderOpen(true)}
+                    style={styles.enhancementButton}
                   >
-                    EDIT FORM...
+                    Edit Metamorphosis
                   </button>
-                  {metaDraft && (
-                    <span style={{ fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
-                      {metaDraft.name || 'Form'} • L{attributeLevel} • Budget {Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s:any,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5} CP
-                    </span>
-                  )}
+                  {(() => {
+                    const enh = currentEnhancements?.length || 0;
+                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    const eff = Math.max(1, attributeLevel - enh + lim);
+                    const existing = editingAttribute?.metamorphosis || metaDraft;
+                    const budget = existing?.budgetCP ?? eff * 5;
+                    const spent = existing?.spentCP ?? 0;
+                    return (
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Budget: {budget} CP • Spent: {spent} CP
+                      </div>
+                    );
+                  })()}
                 </div>
-              )}
-
-              {renderCustomInputs()}
+              );
+            }
+            if (key === 'companion' || nameLower === 'companion') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
+                  <button
+                    onClick={() => setIsCompanionOpen(true)}
+                    style={styles.enhancementButton}
+                  >
+                    Edit Companion
+                  </button>
+                  {(() => {
+                    const cfg = companionConfig as any;
+                    const budget = (cfg?.level ? cfg.level * 10 : (attributeLevel * 10));
+                    const spent = cfg?.spentCP ?? 0;
+                    return (
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Budget: {budget} CP • Spent: {spent} CP
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            }
+            if (key === 'items' || nameLower === 'item') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
+                  <button
+                    onClick={() => setIsItemOpen(true)}
+                    style={styles.enhancementButton}
+                  >
+                    Edit Item
+                  </button>
+                  {(() => {
+                    const points = (itemConfig?.spentCP ?? (customInputs as any)?.itemConfig?.spentCP ?? 0) as number;
+                    const attrCost = Math.max(0, Math.floor((Number(points) || 0) / 2));
+                    return (
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Points: {points} • Attribute Cost: {attrCost} CP
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            }
+            if (key === 'minions' || nameLower === 'minions') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
+                  <button
+                    onClick={() => setIsMinionsOpen(true)}
+                    style={styles.enhancementButton}
+                  >
+                    Edit Minions
+                  </button>
+                  {(() => {
+                    const cfg = minionsConfig as any;
+                    const budget = cfg?.perMinionBudgetCP ?? Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5;
+                    const spent = cfg?.spentCP ?? 0;
+                    return (
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Per-Min Budget: {budget} CP • Spent: {spent} CP
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            }
+            return null;
+          })()}
 
               {renderAttributeOptions()}
 
@@ -1146,6 +1307,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   onChange={(e) => setAttributeNotes(e.target.value)}
                   placeholder="Add a description for this attribute..."
                   style={{ width: '100%', minHeight: '70px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
+                  className="sheet-input"
                 />
               </div>
 
@@ -1158,6 +1320,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   </p>
                 )}
               </div>
+
+              
 
               {/* Validation warnings for effective level limits */}
               {(() => {
@@ -1262,7 +1426,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
               <button
                 onClick={handleAddOrUpdateAttribute}
                 style={styles.actionButton}
-                disabled={!editingAttribute && character.availableCP < calculateAttributeCost()}
+                // Allow adding even if over budget; we warn via toast in handler
+                disabled={false}
               >
                 {editingAttribute ? 'Update Attribute' : 'Add Attribute'}
               </button>

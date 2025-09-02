@@ -46,6 +46,31 @@ body::before {
     z-index: -1;
 }
 
+/* Sheet-style field variants (match official character sheet) */
+/* High specificity to override generic input/select styles and .step-content rules */
+.step-content .sheet-input,
+.step-content .sheet-select,
+input.sheet-input,
+select.sheet-select,
+textarea.sheet-input {
+  background-color: #f9d9c6 !important; /* peach fill */
+  border: 2px solid #d9a48f !important; /* warm border */
+  color: var(--besm-black) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important; /* remove yellow outer ring */
+}
+
+.step-content .sheet-input:focus,
+.step-content .sheet-select:focus,
+input.sheet-input:focus,
+select.sheet-select:focus,
+textarea.sheet-input:focus {
+  outline: none !important;
+  border-color: #ef4c87 !important; /* pink focus */
+  box-shadow: 0 0 0 3px rgba(239, 76, 135, 0.18) !important;
+  transform: none !important; /* cancel global scale */
+}
+
 /* Container Styles */
 .container {
     position: relative;

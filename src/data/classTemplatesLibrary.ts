@@ -131,7 +131,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 3,
         "points": 9,
         "baseLevel": 0,
@@ -145,7 +145,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -159,7 +159,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -236,7 +236,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -250,7 +250,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -264,7 +264,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 3,
         "points": 6,
         "baseLevel": 0,
@@ -358,7 +358,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 3,
         "points": 9,
         "baseLevel": 0,
@@ -372,7 +372,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -386,7 +386,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -400,7 +400,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -571,7 +571,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -585,7 +585,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -599,7 +599,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -723,7 +723,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -737,7 +737,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -751,7 +751,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -765,7 +765,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -906,7 +906,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -1101,7 +1101,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 2,
         "points": 6,
         "baseLevel": 0,
@@ -1115,7 +1115,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -1254,7 +1254,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -1268,7 +1268,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -1282,7 +1282,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 5,
         "points": 5,
         "baseLevel": 0,
@@ -1296,7 +1296,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 3,
         "points": 6,
         "baseLevel": 0,
@@ -1310,7 +1310,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 3,
         "points": 6,
         "baseLevel": 0,
@@ -1324,7 +1324,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -1469,7 +1469,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -1483,7 +1483,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 3,
         "points": 3,
         "baseLevel": 0,
@@ -1580,7 +1580,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 2,
         "points": 6,
         "baseLevel": 0,
@@ -1594,7 +1594,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -1608,7 +1608,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -1622,7 +1622,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -1636,7 +1636,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -1650,7 +1650,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -1820,7 +1820,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 3,
         "points": 9,
         "baseLevel": 0,
@@ -1834,7 +1834,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -1848,7 +1848,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -1968,7 +1968,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -2104,7 +2104,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 3,
         "points": 9,
         "baseLevel": 0,
@@ -2118,7 +2118,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 3,
         "points": 6,
         "baseLevel": 0,
@@ -2334,7 +2334,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 2,
         "points": 6,
         "baseLevel": 0,
@@ -2348,7 +2348,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -2362,7 +2362,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -2376,7 +2376,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -2533,7 +2533,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 1,
         "points": 3,
         "baseLevel": 0,
@@ -2671,7 +2671,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -2780,7 +2780,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
         "baseLevel": 0,
@@ -2900,7 +2900,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 1,
         "points": 2,
         "baseLevel": 0,
@@ -2914,7 +2914,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_field",
         "level": 6,
         "points": 12,
         "baseLevel": 0,
@@ -3058,7 +3058,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_action",
         "level": 2,
         "points": 6,
         "baseLevel": 0,

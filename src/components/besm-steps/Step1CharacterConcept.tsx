@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ModernDaySubgenres } from '../../data/skillsCostsByGenre';
 import { BesmCharacter } from '../../types/besm-character';
 
 interface Step1CharacterConceptProps {
@@ -212,6 +213,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).playerName || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder="Enter player's name"
             />
           </div>
@@ -224,6 +226,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).gmName || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder="Enter GM's name"
             />
           </div>
@@ -239,6 +242,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).habitat || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder="E.g., Earth, Mars Colony, Undersea Habitat"
             />
           </div>
@@ -251,6 +255,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).gender || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder="Enter gender"
             />
           </div>
@@ -266,6 +271,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).height || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder={'e.g., 5\'11" or 180 cm'}
             />
           </div>
@@ -278,6 +284,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               value={(character as any).weight || ''}
               onChange={handleInputChange}
               style={styles.input}
+              className="sheet-input"
               placeholder="e.g., 170 lb or 77 kg"
             />
           </div>
@@ -294,6 +301,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             value={character.name}
             onChange={handleInputChange}
             style={styles.input}
+            className="sheet-input"
             placeholder="Enter character name"
           />
         </div>
@@ -307,6 +315,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             value={character.identity}
             onChange={handleInputChange}
             style={styles.input}
+            className="sheet-input"
             placeholder="Enter character identity or alias"
           />
         </div>
@@ -321,6 +330,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             value={character.description}
             onChange={handleInputChange}
             style={styles.textarea}
+            className="sheet-input"
             placeholder="Describe your character's concept, personality, and background"
             rows={5}
           />
@@ -335,6 +345,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             value={cpValue}
             onChange={handleCPChange}
             style={styles.select}
+            className="sheet-select"
           >
             <option value="0">Sub-Human (0-24 CP)</option>
             <option value="25">Human (25-49 CP)</option>
@@ -405,6 +416,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
                   onChange={handleEarnedCPDirectChange}
                   placeholder="Enter total CP for this character"
                   min="0"
+                  className="sheet-input"
                 />
               </div>
               <div style={{ marginTop: '8px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
@@ -415,6 +427,53 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       </div>
       
+      {/* Genre selection */}
+      <div style={styles.section}>
+        <div style={styles.formGroup}>
+          <label htmlFor="selectedGenre" style={styles.label}>Campaign Genre (affects Skill rank costs)</label>
+          <select
+            id="selectedGenre"
+            name="selectedGenre"
+            value={(character as any).selectedGenre ?? 'DEFAULT Multi-Genre'}
+            onChange={(e) => onCharacterChange({ selectedGenre: e.target.value, selectedSubgenre: null })}
+            style={styles.select}
+            className="sheet-select"
+          >
+            <option value="DEFAULT Multi-Genre">DEFAULT Multi-Genre</option>
+            <option value="Modern Day">Modern Day</option>
+            <option value="Fantasy & Future">Fantasy & Future</option>
+            <option value="Historical">Historical</option>
+          </select>
+          <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
+            Choose the exact genre used for your campaign. Skill rank costs will follow the selected table.
+          </p>
+        </div>
+      </div>
+
+      {((character as any).selectedGenre === 'Modern Day') && (
+        <div style={styles.section}>
+          <div style={styles.formGroup}>
+            <label htmlFor="selectedSubgenre" style={styles.label}>Modern Day Subgenre</label>
+            <select
+              id="selectedSubgenre"
+              name="selectedSubgenre"
+              value={(character as any).selectedSubgenre ?? ''}
+              onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
+              style={styles.select}
+              className="sheet-select"
+            >
+              <option value="">(none)</option>
+              {ModernDaySubgenres.map((sg) => (
+                <option key={sg} value={sg}>{sg}</option>
+              ))}
+            </select>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
+              Select a Modern Day subgenre to refine skill costs.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Guide section removed per user request */}
     </div>
   );

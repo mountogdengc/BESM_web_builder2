@@ -530,6 +530,17 @@ export const ENHANCEMENTS_LIBRARY: EnhancementTemplate[] = [
     "picks": 1,
     "max_selections": 3
   }
+  ,
+  {
+    "name": "Supernatural",
+    "key": "supernatural",
+    "description": "Extends Summon Creatures beyond natural animals to include supernatural, magical, or otherworldly beings of the same general theme.",
+    "compatible_with": [
+      "summon_creatures"
+    ],
+    "source": "BESM4e",
+    "picks": 1
+  }
 ];
 
 export function getEnhancementByKey(key: string): EnhancementTemplate | undefined {

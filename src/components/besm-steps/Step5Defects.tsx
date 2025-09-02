@@ -239,13 +239,6 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
     }
   };
 
-  const handleRankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rank = parseInt(e.target.value, 10);
-    if (!isNaN(rank)) {
-      setDefectRank(rank);
-    }
-  };
-
   const handleAddOrUpdateDefect = () => {
     if (!selectedDefect) return;
 
@@ -306,8 +299,9 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
               value={searchTerm}
               onChange={handleSearchChange}
               style={styles.searchInput}
+              className="sheet-input"
             />
-            <select style={styles.filterSelect} value={filterType} onChange={handleFilterChange}>
+            <select style={styles.filterSelect} value={filterType} onChange={handleFilterChange} className="sheet-select">
               <option value="All">All Types</option>
               <option value="Lesser">Lesser</option>
               <option value="Greater">Greater</option>
@@ -317,6 +311,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
               style={styles.filterSelect}
+              className="sheet-select"
             >
               <option value="all">All Sources</option>
               {availableSources.map(src => (
@@ -350,21 +345,68 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
 
               <div style={styles.levelSelector}>
                 <label style={styles.inputLabel}>Rank:</label>
-                <input
-                  type="number"
-                  min="1"
-                  max={selectedDefect.max_rank || 5}
-                  value={defectRank}
-                  onChange={handleRankChange}
-                  style={styles.levelInput}
-                />
-                <span style={styles.totalCost}>
-                  Total CP Refund: {calculateDefectRefund()} CP
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setDefectRank((r) => Math.max(1, r - 1))}
+                  disabled={defectRank <= 1}
+                  aria-label="Decrease Rank"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    border: 'none',
+                    backgroundColor: 'var(--besm-light-pink)',
+                    color: 'white',
+                    fontWeight: 'bold',
+                    cursor: defectRank <= 1 ? 'not-allowed' : 'pointer',
+                    opacity: defectRank <= 1 ? 0.5 : 1,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    padding: 0, minWidth: 32, maxWidth: 32, lineHeight: 1,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                >
+                  -
+                </button>
+                <div
+                  style={{
+                    fontSize: '1.5rem', fontWeight: 'bold', backgroundColor: 'var(--besm-button-blue)', color: 'white',
+                    width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                  aria-live="polite"
+                  aria-label={`Rank value`}
+                >
+                  {defectRank}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDefectRank((r) => Math.min((selectedDefect.max_rank || 5), r + 1))}
+                  disabled={defectRank >= (selectedDefect.max_rank || 5)}
+                  aria-label="Increase Rank"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    border: 'none',
+                    backgroundColor: 'var(--besm-light-pink)',
+                    color: 'white',
+                    fontWeight: 'bold',
+                    cursor: defectRank >= (selectedDefect.max_rank || 5) ? 'not-allowed' : 'pointer',
+                    opacity: defectRank >= (selectedDefect.max_rank || 5) ? 0.5 : 1,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    padding: 0, minWidth: 32, maxWidth: 32, lineHeight: 1,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                >
+                  +
+                </button>
               </div>
 
               {/* Mobile-only defect description placed after controls */}
               <p className="desc-mobile" style={styles.description}>{selectedDefect.description}</p>
+
+              {/* Total Refund (match attributes' total cost placement) */}
+              <div style={styles.totalCost}>Total CP Refund: {calculateDefectRefund()} CP</div>
 
               <button
                 style={{

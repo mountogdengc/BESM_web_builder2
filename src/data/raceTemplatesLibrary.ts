@@ -197,7 +197,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 3,
         "points": 0,
         "baseLevel": 0,
@@ -574,7 +574,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group",
+        "key": "skill_group_background",
         "level": 1,
         "points": 0,
         "baseLevel": 0,

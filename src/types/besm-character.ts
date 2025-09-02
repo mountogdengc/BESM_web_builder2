@@ -17,6 +17,9 @@ export interface BesmCharacter {
   // Player/GM info
   playerName?: string;
   gmName?: string;
+  // Skills/Genre selection
+  selectedGenre?: string | null;
+  selectedSubgenre?: string | null;
   
   // Character Points
   totalCP: number;
@@ -150,6 +153,9 @@ export interface CharacterSkill {
   source: TemplateSource;
   customInputs?: Record<string, any>;
   category?: string;
+  // Skills-specific optional fields
+  specialization?: string;
+  relevantStat?: string;
 }
 
 // Alternate Form scaffolding types
@@ -216,6 +222,8 @@ export function createEmptyBesmCharacter(totalCP: number = 0): BesmCharacter {
     description: '',
     playerName: '',
     gmName: '',
+    selectedGenre: null,
+    selectedSubgenre: null,
     totalCP: totalCP,
     availableCP: totalCP,
     stats: {

@@ -229,6 +229,7 @@ export function CharacterBuilder() {
             onAttributeAdd={handleAttributeAdd}
             onAttributeUpdate={handleAttributeUpdate}
             onAttributeRemove={handleAttributeRemove}
+            onCharacterChange={safeUpdateCharacter}
           />
         );
       case 5:

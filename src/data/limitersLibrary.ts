@@ -755,6 +755,30 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     source: "BESM4e",
     picks: 1,
     max_selections: 3
+  },
+  {
+    name: "Narrow Category",
+    key: "narrow_category",
+    description: "Summons are restricted to a narrow subset within a broader type (e.g., only corvids among birds).",
+    compatible_with: ["summon_creatures"],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
+    name: "Specific Category",
+    key: "specific_category",
+    description: "Summons are restricted to one specific category (e.g., only wolves).",
+    compatible_with: ["summon_creatures"],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
+    name: "Single Category",
+    key: "single_category",
+    description: "Summons are restricted to one single, particularly tight grouping (e.g., only a single species or defined individual type).",
+    compatible_with: ["summon_creatures"],
+    source: "BESM4e",
+    picks: 1
   }
 ];
 

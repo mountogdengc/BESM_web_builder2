@@ -238,65 +238,6 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       6: { level: 6, description: "+6 defensive actions per round" }
     }
   }, 'special'),
-  // Legacy compatibility for existing templates still using key "skill_group".
-  // This preserves the old UI with a category selector and dynamic_cost.
-  createBaseAttribute({
-    "name": "Skill Group (Legacy)",
-    "cost_per_level": 1,
-    "source": "BESM4e",
-    "description": "Deprecated: use specific Skill Group attributes (Background, Field, Action). This legacy entry remains for backward compatibility with existing templates.",
-    "relevant_stat": "Body, Mind, or Soul",
-    "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 120 },
-        { "abbr": "Naked", "page": 55 }
-    ],
-    "user_input_required": [
-        {
-            "field_type": "dropdown",
-            "label": "Skill Group Category",
-            "key": "category",
-            "options": [
-                "Background",
-                "Field",
-                "Action"
-            ]
-        },
-        {
-            "field_type": "dropdown",
-            "label": "Skill Group Name",
-            "key": "skill_group_name",
-            "options": [
-                "Academic",
-                "Artistic",
-                "Domestic",
-                "Occupation",
-                "Business",
-                "Social",
-                "Street",
-                "Technical",
-                "Adventuring",
-                "Detective",
-                "Military",
-                "Scientific"
-            ]
-        }
-    ],
-    "dynamic_cost": {
-        "Background": 1,
-        "Field": 2,
-        "Action": 3
-    },
-    "levels": {
-        "1": "Developing - Gaining proficiency through regular application",
-        "2": "Trained - Moderate training and practice",
-        "3": "Expert - Significant training and practice",
-        "4": "Veteran - Extensive training and practice",
-        "5": "Master - Exhaustive training and practice",
-        "6": "Grand Master - Unparalleled ability and knowledge"
-    },
-    "key": "skill_group",
-    "is_human_attribute": false
-  }, 'special'),
   createBaseAttribute({
     name: "Augmented",
     key: "augmented",
@@ -638,6 +579,185 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       6: { level: 6, description: "+6 to Defence CV" }
     }
   }, 'physical'),
+  createBaseAttribute({
+    name: "Social Mastery",
+    key: "social_mastery",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Practised social finesse. Adds a bonus to social interaction checks such as Persuasion, Deception, Leadership, and Performance as appropriate.",
+    source: "BESM4e",
+    levels: {
+      1: { level: 1, description: "+1 to social interaction rolls" },
+      2: { level: 2, description: "+2 to social interaction rolls" },
+      3: { level: 3, description: "+3 to social interaction rolls" },
+      4: { level: 4, description: "+4 to social interaction rolls" },
+      5: { level: 5, description: "+5 to social interaction rolls" },
+      6: { level: 6, description: "+6 to social interaction rolls" }
+    }
+  }, 'social'),
+  createBaseAttribute({
+    name: "Skills",
+    key: "skills",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Grants skill points to spend on a specific skill set.",
+    source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "Extras", page: 8 }
+    ],
+    levels: {
+      1: { level: 1, description: "1 skill pick" },
+      2: { level: 2, description: "2 skill picks" },
+      3: { level: 3, description: "3 skill picks" },
+      4: { level: 4, description: "4 skill picks" },
+      5: { level: 5, description: "5 skill picks" },
+      6: { level: 6, description: "6 skill picks" }
+    },
+    user_input_required: [
+      {
+        label: "Skill Name",
+        key: "skill_name",
+        field_type: "combo_editable",
+        description: "Enter or select the specific skill.",
+        options: [
+          "Acrobatics",
+          "Animal Training",
+          "Architecture",
+          "Area Knowledge",
+          "Artisan",
+          "Biological Sciences",
+          "Boating",
+          "Burglary",
+          "Business",
+          "Civilisation",
+          "Climbing",
+          "Computers",
+          "Controlled Breathing",
+          "Cultural Arts",
+          "Demolitions",
+          "Disguise",
+          "Domestic Arts",
+          "Driving",
+          "Electronics",
+          "Empathy",
+          "Engineering",
+          "Environmental Sciences",
+          "Etiquette",
+          "Forgery",
+          "Gaming",
+          "Interrogation",
+          "Intimidation",
+          "Languages",
+          "Law",
+          "Leadership",
+          "Listening",
+          "Mechanics",
+          "Medical",
+          "Military Sciences",
+          "Naturopathy",
+          "Navigation",
+          "Occult",
+          "Occupation",
+          "Performing Arts",
+          "Persuasion",
+          "Physical Sciences",
+          "Piloting",
+          "Poisons",
+          "Police Sciences",
+          "Powerlifting",
+          "Religion",
+          "Riding",
+          "Search",
+          "Seduction",
+          "Sleight of Hand",
+          "Social Sciences",
+          "Sports",
+          "Stealth",
+          "Street Sense",
+          "Survival",
+          "Swimming",
+          "Unique Skill",
+          "Urban Tracking",
+          "Visual Arts",
+          "Wilderness Tracking",
+          "Writing"
+        ]
+      },
+      {
+        label: "Specialization (optional)",
+        key: "specialization",
+        field_type: "text",
+        description: "If applicable, record a focus within the skill (e.g., Negotiation for Persuasion).",
+        required: false,
+        placeholder: "e.g., Negotiation, Parkour, Network Security"
+      }
+    ],
+    options_per_level: [
+      "Acrobatics",
+      "Animal Training",
+      "Architecture",
+      "Area Knowledge",
+      "Artisan",
+      "Biological Sciences",
+      "Boating",
+      "Burglary",
+      "Business",
+      "Civilisation",
+      "Climbing",
+      "Computers",
+      "Controlled Breathing",
+      "Cultural Arts",
+      "Demolitions",
+      "Disguise",
+      "Domestic Arts",
+      "Driving",
+      "Electronics",
+      "Empathy",
+      "Engineering",
+      "Environmental Sciences",
+      "Etiquette",
+      "Forgery",
+      "Gaming",
+      "Interrogation",
+      "Intimidation",
+      "Languages",
+      "Law",
+      "Leadership",
+      "Listening",
+      "Mechanics",
+      "Medical",
+      "Military Sciences",
+      "Naturopathy",
+      "Navigation",
+      "Occult",
+      "Occupation",
+      "Performing Arts",
+      "Persuasion",
+      "Physical Sciences",
+      "Piloting",
+      "Poisons",
+      "Police Sciences",
+      "Powerlifting",
+      "Religion",
+      "Riding",
+      "Search",
+      "Seduction",
+      "Sleight of Hand",
+      "Social Sciences",
+      "Sports",
+      "Stealth",
+      "Street Sense",
+      "Survival",
+      "Swimming",
+      "Unique Skill",
+      "Urban Tracking",
+      "Visual Arts",
+      "Wilderness Tracking",
+      "Writing"
+    ]
+  }, 'social'),
   createBaseAttribute({
     name: "Dimension Walk",
     key: "dimension_walk",
@@ -2457,8 +2577,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Grants the ability to travel in space (but not in atmosphere). Requires Flight to escape planetary gravity. Typically used for interplanetary or galactic travel.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 121 }
     ],
     "levels": {
         "1": "Primitive near-planetary travel (up to 10,000 kph); days to moon, years to nearby planets",
@@ -2478,8 +2597,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Grants unique movement types such as Wall-Crawling, Zen Direction, Swinging, or Water-Walking. Some types count as two abilities due to enhanced utility.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 122 },
+        { "abbr": "Naked", "page": 57 }
     ],
     "levels": {
         "1": "1 Special Movement ability",
@@ -2497,12 +2616,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
             "description": "List the Special Movement abilities the character possesses.",
             "autocomplete_options": [
                 "Balance",
-                "Cat-Like",
+                "Cat-like",
                 "Fast",
-                "Light-Footed",
+                "Light-footed",
                 "Slithering",
                 "Speedburst",
                 "Swinging",
+                "Unique Special Movement",
                 "Untrackable",
                 "Wall-Bouncing",
                 "Wall-Crawling",
@@ -2521,8 +2641,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Summon and command natural animals within 1 km for a dramatic scene. Animals must physically reach the summoner and perform simple tasks. Does not work on humans or sentient beings.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 122 },
+        { "abbr": "Naked", "page": 57 }
     ],
     "levels": {
         "1": "Summon up to 1 animal",
@@ -2542,8 +2662,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Grants a sense that detects beyond normal human capabilities. Examples include echolocation, radar, x-ray vision, etc. Must be line-of-sight unless enhanced.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 123 },
+        { "abbr": "Naked", "page": 58 }
     ],
     "levels": {
         "1": "10 m range",
@@ -2582,8 +2702,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Allows the character to move and perceive the world at extremely fast speeds. This Attribute is supernatural or magical in nature, not suitable for vehicles. Often paired with Extra Actions or Weapon (Superspeed) for full effect.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 123 },
+        { "abbr": "Naked", "page": 58 }
     ],
     "levels": {
         "1": "Top speed is 100 kph",
@@ -2603,8 +2723,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Allows lifting and carrying massive weights beyond normal strength. Adds +5 damage to unarmed attacks and +1 Damage Multiplier to melee/thrown weapons per level. Works independently of the Body Stat.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 124 },
+        { "abbr": "Naked", "page": 58 }
     ],
     "levels": {
         "1": "Lift up to 250 kg (e.g., motorcycle)",
@@ -2624,8 +2744,8 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "description": "Allows the character to dissolve into a swarm of small creatures. The number of creatures equals HP × Level. While in swarm form, the character cannot use normal Attributes and only has Move, Observe, and Attack actions.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 124 },
+        { "abbr": "Naked", "page": 58 }
     ],
     "levels": {
         "1": "Swarm = HP total × 1",
