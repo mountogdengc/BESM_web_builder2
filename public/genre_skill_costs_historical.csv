@@ -1,0 +1,61 @@
+Skill Name,20th Century War,Age of Discovery,Age of Pirates,Age of Samurai,Ancient Mediterranean,Industrial Age,Middle Ages,Steampunk,Stone Age,Wild West
+Acrobatics,1,1,2,3,2,1,2,2,1,2
+Animal Training,1,2,1,3,2,1,2,1,2,3
+Architecture,1,2,1,2,2,3,2,2,1,1
+Area Knowledge,2,3,2,2,1,2,1,1,2,1
+Artisan,1,2,2,2,2,2,2,2,2,2
+Biological Sciences,1,1,1,1,1,1,1,1,1,1
+Boating,2,2,3,1,2,1,2,1,1,1
+Burglary,1,1,3,2,1,1,1,2,1,2
+Business,1,2,1,1,1,3,1,1,1,1
+Civilisation,2,3,1,1,1,2,1,2,1,1
+Climbing,2,1,3,1,1,1,1,2,2,1
+Computers,0,0,0,0,0,0,0,0,0,0
+Controlled Breathing,1,1,1,1,1,1,1,1,1,1
+Cultural Arts,1,2,1,2,2,2,1,2,1,1
+Demolitions,2,1,2,1,1,1,1,1,1,2
+Disguise,2,1,2,2,2,1,2,2,1,2
+Domestic Arts,1,2,2,2,1,2,2,2,3,2
+Driving,3,1,1,1,1,1,1,3,2,1
+Engineering,2,2,1,1,2,3,1,3,1,1
+Environmental Sciences,1,2,1,1,2,2,1,1,1,1
+Electronics,0,0,0,0,0,0,0,0,0,0
+Empathy,1,2,2,1,1,2,1,2,2,1
+Etiquette,1,2,1,3,2,2,1,2,1,1
+Forgery,1,1,2,1,1,2,1,1,1,1
+Gaming,1,1,2,1,1,1,1,1,1,3
+Interrogation,2,1,2,2,2,1,2,2,1,2
+Intimidation,2,2,3,2,2,3,2,2,3,2
+Languages,1,2,2,1,1,2,1,1,1,1
+Law,1,1,1,1,2,2,1,1,1,2
+Leadership,3,3,2,3,2,2,1,2,3,3
+Listening,2,1,2,1,1,1,2,2,1,2
+Mechanics,2,2,1,1,1,3,1,3,1,1
+Medical,2,3,2,2,2,2,3,2,1,2
+Military Sciences,3,3,2,2,2,1,2,2,1,2
+Naturopathy,1,1,3,2,2,1,1,2,2,1
+Navigation,2,2,3,2,2,1,2,2,3,2
+Occult,1,1,2,1,2,1,1,2,2,1
+Occupation,1,1,1,1,1,1,1,1,1,1
+Performing Arts,2,1,1,2,1,2,1,2,2,1
+Persuasion,2,2,3,2,2,2,1,2,2,2
+Physical Sciences,1,1,0,1,2,3,2,2,1,1
+Piloting,3,0,0,0,0,0,0,3,0,0
+Poisons,1,1,1,2,2,2,2,2,1,1
+Police Sciences,1,1,1,2,1,1,2,1,1,1
+Powerlifting,1,2,2,1,1,2,1,3,1,2
+Religion,1,2,1,3,3,1,2,1,1,1
+Riding,2,2,3,2,3,1,2,2,2,3
+Search,2,2,3,2,2,2,2,2,1,2
+Seduction,2,3,3,3,2,2,1,2,3,3
+Sleight of Hand,2,1,3,1,1,1,1,1,1,1
+Social Sciences,1,1,3,1,1,1,2,2,1,2
+Sports,1,1,1,1,2,1,2,1,1,1
+Stealth,2,2,3,2,2,1,2,2,1,2
+Street Sense,2,1,3,2,2,2,3,1,2,2
+Survival,2,2,3,3,1,1,1,2,2,2
+Swimming,1,1,2,1,1,2,1,2,1,1
+Urban Tracking,1,2,3,1,2,1,2,2,-,3
+Visual Arts,1,1,3,2,1,1,2,2,1,2
+Wilderness Tracking,1,2,3,2,1,1,2,3,2,2
+Writing,1,2,1,1,2,1,2,2,1,1

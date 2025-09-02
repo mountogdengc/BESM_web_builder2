@@ -26,26 +26,18 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-
     if (isOpen) {
       document.addEventListener('keydown', handleEsc);
-      document.addEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
       document.body.classList.add('modal-open'); // Disable interactions behind modal and adjust z-index stacking
     }
 
     return () => {
       document.removeEventListener('keydown', handleEsc);
-      document.removeEventListener('mousedown', handleClickOutside);
       document.body.style.overflow = 'auto'; // Restore scrolling when modal is closed
       document.body.classList.remove('modal-open');
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -64,6 +56,12 @@ export const Modal: React.FC<ModalProps> = ({
         justifyContent: 'center',
         zIndex: 9999,
       }}
+      onMouseDown={(e) => {
+        // Close only when clicking directly on the overlay, not on children
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
     >
       <div
         ref={modalRef}
@@ -79,6 +77,10 @@ export const Modal: React.FC<ModalProps> = ({
           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
           fontFamily: 'var(--font-main)',
           zIndex: 10000,
+        }}
+        onMouseDown={(e) => {
+          // Prevent overlay handler from firing when interacting inside
+          e.stopPropagation();
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

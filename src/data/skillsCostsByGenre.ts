@@ -1,10 +1,18 @@
 // Skills cost tables by genre and optional subgenre (scaffold)
 // Keys should match exact names from the published tables.
 
+import {
+  GeneratedFantasyCosts,
+  GeneratedFutureCosts,
+  GeneratedHistoricalCosts,
+  GeneratedUnavailableByGenre,
+} from './generated/genreSkillCosts';
+
 export type GenreKey =
-  | 'DEFAULT Multi-Genre'
+  | 'Multi-Genre'
   | 'Modern Day'
-  | 'Fantasy & Future'
+  | 'Fantasy' 
+  | 'Future'
   | 'Historical';
 
 export type ModernDaySubgenre =
@@ -38,11 +46,46 @@ export interface SkillsCostsByGenre {
   [genre: string]: SkillsCostMap | { [subgenre: string]: SkillsCostMap };
 }
 
-// Starter table: DEFAULT Multi-Genre with placeholder values (1 SP per rank)
+// Fantasy subgenres (from CSV)
+export type FantasySubgenre = 'Epic Fantasy' | 'High Fantasy' | 'Low Fantasy' | 'Urban Fantasy';
+export const FantasySubgenres: FantasySubgenre[] = ['Epic Fantasy', 'High Fantasy', 'Low Fantasy', 'Urban Fantasy'];
+
+// Future subgenres (from CSV)
+export type FutureSubgenre = 'Cyberpunk/Retropunk' | 'Hard SF' | 'Mecha Drama' | 'Post-Apocalyptic' | 'Soft SF' | 'Space Opera';
+export const FutureSubgenres: FutureSubgenre[] = ['Cyberpunk/Retropunk', 'Hard SF', 'Mecha Drama', 'Post-Apocalyptic', 'Soft SF', 'Space Opera'];
+
+// Historical subgenres (from CSV)
+export type HistoricalSubgenre =
+  | '20th Century War'
+  | 'Age of Discovery'
+  | 'Age of Pirates'
+  | 'Age of Samurai'
+  | 'Ancient Mediterranean'
+  | 'Industrial Age'
+  | 'Middle Ages'
+  | 'Steampunk'
+  | 'Stone Age'
+  | 'Wild West';
+export const HistoricalSubgenres: HistoricalSubgenre[] = [
+  '20th Century War',
+  'Age of Discovery',
+  'Age of Pirates',
+  'Age of Samurai',
+  'Ancient Mediterranean',
+  'Industrial Age',
+  'Middle Ages',
+  'Steampunk',
+  'Stone Age',
+  'Wild West',
+];
+
+// Starter table: Multi-Genre with placeholder values (1 SP per rank)
 const onePerRank: SkillRankCosts = [1, 1, 1, 1, 1, 1];
 
+// Shared table placeholder removed; generated maps provide Fantasy/Future data
+
 export const skillsCostsByGenre: SkillsCostsByGenre = {
-  'DEFAULT Multi-Genre': {
+  'Multi-Genre': {
     Acrobatics: onePerRank,
     Acting: onePerRank,
     'Animal Training': onePerRank,
@@ -240,29 +283,485 @@ export const skillsCostsByGenre: SkillsCostsByGenre = {
       'Wilderness Tracking': [1,1,1,1,1,1],
       Writing: [1,1,1,1,1,1],
     },
-    'Classic Horror': {},
-    Detective: {},
-    'Loony Cartoons': {},
-    'Romantic Comedy': {},
-    'Slice of Life': {},
-    'Spy Thriller': {},
-    'Supernatural Occult': {},
+    'Classic Horror': {
+      Acrobatics: [2,2,2,2,2,2],
+      'Animal Training': [1,1,1,1,1,1],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [2,2,2,2,2,2],
+      Boating: [1,1,1,1,1,1],
+      Burglary: [2,2,2,2,2,2],
+      Business: [1,1,1,1,1,1],
+      Civilization: [1,1,1,1,1,1],
+      Climbing: [2,2,2,2,2,2],
+      Computers: [3,3,3,3,3,3],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [1,1,1,1,1,1],
+      Demolitions: [1,1,1,1,1,1],
+      Disguise: [2,2,2,2,2,2],
+      'Domestic Arts': [1,1,1,1,1,1],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [2,2,2,2,2,2],
+      'Environmental Sciences': [1,1,1,1,1,1],
+      Electronics: [2,2,2,2,2,2],
+      Empathy: [2,2,2,2,2,2],
+      Etiquette: [1,1,1,1,1,1],
+      Forgery: [1,1,1,1,1,1],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [2,2,2,2,2,2],
+      Intimidation: [3,3,3,3,3,3],
+      Languages: [2,2,2,2,2,2],
+      Law: [1,1,1,1,1,1],
+      Leadership: [2,2,2,2,2,2],
+      Listening: [1,1,1,1,1,1],
+      Mechanics: [1,1,1,1,1,1],
+      Medical: [2,2,2,2,2,2],
+      'Military Sciences': [2,2,2,2,2,2],
+      Naturopathy: [1,1,1,1,1,1],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [3,3,3,3,3,3],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [1,1,1,1,1,1],
+      Persuasion: [2,2,2,2,2,2],
+      'Physical Sciences': [2,2,2,2,2,2],
+      Piloting: [2,2,2,2,2,2],
+      Poisons: [2,2,2,2,2,2],
+      'Police Sciences': [3,3,3,3,3,3],
+      Powerlifting: [2,2,2,2,2,2],
+      Religion: [3,3,3,3,3,3],
+      Riding: [1,1,1,1,1,1],
+      Search: [2,2,2,2,2,2],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [1,1,1,1,1,1],
+      Sports: [1,1,1,1,1,1],
+      Stealth: [2,2,2,2,2,2],
+      'Street Sense': [2,2,2,2,2,2],
+      Survival: [3,3,3,3,3,3],
+      Swimming: [3,3,3,3,3,3],
+      'Urban Tracking': [3,3,3,3,3,3],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [1,1,1,1,1,1],
+      Writing: [1,1,1,1,1,1],
+    },
+    Detective: {
+      Acrobatics: [2,2,2,2,2,2],
+      'Animal Training': [1,1,1,1,1,1],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [3,3,3,3,3,3],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [2,2,2,2,2,2],
+      Boating: [2,2,2,2,2,2],
+      Burglary: [3,3,3,3,3,3],
+      Business: [1,1,1,1,1,1],
+      Civilization: [1,1,1,1,1,1],
+      Climbing: [2,2,2,2,2,2],
+      Computers: [3,3,3,3,3,3],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [1,1,1,1,1,1],
+      Demolitions: [2,2,2,2,2,2],
+      Disguise: [2,2,2,2,2,2],
+      'Domestic Arts': [1,1,1,1,1,1],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [1,1,1,1,1,1],
+      'Environmental Sciences': [2,2,2,2,2,2],
+      Electronics: [2,2,2,2,2,2],
+      Empathy: [2,2,2,2,2,2],
+      Etiquette: [1,1,1,1,1,1],
+      Forgery: [2,2,2,2,2,2],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [3,3,3,3,3,3],
+      Intimidation: [2,2,2,2,2,2],
+      Languages: [1,1,1,1,1,1],
+      Law: [3,3,3,3,3,3],
+      Leadership: [2,2,2,2,2,2],
+      Listening: [2,2,2,2,2,2],
+      Mechanics: [2,2,2,2,2,2],
+      Medical: [2,2,2,2,2,2],
+      'Military Sciences': [2,2,2,2,2,2],
+      Naturopathy: [1,1,1,1,1,1],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [1,1,1,1,1,1],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [2,2,2,2,2,2],
+      Persuasion: [2,2,2,2,2,2],
+      'Physical Sciences': [2,2,2,2,2,2],
+      Piloting: [2,2,2,2,2,2],
+      Poisons: [3,3,3,3,3,3],
+      'Police Sciences': [1,1,1,1,1,1],
+      Powerlifting: [3,3,3,3,3,3],
+      Religion: [1,1,1,1,1,1],
+      Riding: [3,3,3,3,3,3],
+      Search: [3,3,3,3,3,3],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [1,1,1,1,1,1],
+      Sports: [1,1,1,1,1,1],
+      Stealth: [2,2,2,2,2,2],
+      'Street Sense': [3,3,3,3,3,3],
+      Survival: [1,1,1,1,1,1],
+      Swimming: [1,1,1,1,1,1],
+      'Urban Tracking': [1,1,1,1,1,1],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [1,1,1,1,1,1],
+      Writing: [1,1,1,1,1,1],
+    },
+    'Loony Cartoons': {
+      Acrobatics: [3,3,3,3,3,3],
+      'Animal Training': [1,1,1,1,1,1],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [1,1,1,1,1,1],
+      Boating: [1,1,1,1,1,1],
+      Burglary: [2,2,2,2,2,2],
+      Business: [1,1,1,1,1,1],
+      Civilization: [1,1,1,1,1,1],
+      Climbing: [2,2,2,2,2,2],
+      Computers: [3,3,3,3,3,3],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [1,1,1,1,1,1],
+      Demolitions: [3,3,3,3,3,3],
+      Disguise: [1,1,1,1,1,1],
+      'Domestic Arts': [2,2,2,2,2,2],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [1,1,1,1,1,1],
+      'Environmental Sciences': [1,1,1,1,1,1],
+      Electronics: [2,2,2,2,2,2],
+      Empathy: [1,1,1,1,1,1],
+      Etiquette: [1,1,1,1,1,1],
+      Forgery: [1,1,1,1,1,1],
+      Gaming: [2,2,2,2,2,2],
+      Interrogation: [1,1,1,1,1,1],
+      Intimidation: [2,2,2,2,2,2],
+      Languages: [1,1,1,1,1,1],
+      Law: [1,1,1,1,1,1],
+      Leadership: [1,1,1,1,1,1],
+      Listening: [2,2,2,2,2,2],
+      Mechanics: [1,1,1,1,1,1],
+      Medical: [1,1,1,1,1,1],
+      'Military Sciences': [1,1,1,1,1,1],
+      Naturopathy: [1,1,1,1,1,1],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [1,1,1,1,1,1],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [2,2,2,2,2,2],
+      Persuasion: [2,2,2,2,2,2],
+      'Physical Sciences': [1,1,1,1,1,1],
+      Piloting: [1,1,1,1,1,1],
+      Poisons: [1,1,1,1,1,1],
+      'Police Sciences': [1,1,1,1,1,1],
+      Powerlifting: [1,1,1,1,1,1],
+      Religion: [1,1,1,1,1,1],
+      Riding: [1,1,1,1,1,1],
+      Search: [1,1,1,1,1,1],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [3,3,3,3,3,3],
+      'Social Sciences': [1,1,1,1,1,1],
+      Sports: [2,2,2,2,2,2],
+      Stealth: [3,3,3,3,3,3],
+      'Street Sense': [2,2,2,2,2,2],
+      Survival: [1,1,1,1,1,1],
+      Swimming: [1,1,1,1,1,1],
+      'Urban Tracking': [2,2,2,2,2,2],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [1,1,1,1,1,1],
+      Writing: [2,2,2,2,2,2],
+    },
+    'Romantic Comedy': {
+      Acrobatics: [2,2,2,2,2,2],
+      'Animal Training': [1,1,1,1,1,1],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [2,2,2,2,2,2],
+      Boating: [1,1,1,1,1,1],
+      Burglary: [2,2,2,2,2,2],
+      Business: [1,1,1,1,1,1],
+      Civilization: [1,1,1,1,1,1],
+      Climbing: [2,2,2,2,2,2],
+      Computers: [2,2,2,2,2,2],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [2,2,2,2,2,2],
+      Demolitions: [1,1,1,1,1,1],
+      Disguise: [2,2,2,2,2,2],
+      'Domestic Arts': [3,3,3,3,3,3],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [1,1,1,1,1,1],
+      'Environmental Sciences': [2,2,2,2,2,2],
+      Electronics: [1,1,1,1,1,1],
+      Empathy: [3,3,3,3,3,3],
+      Etiquette: [2,2,2,2,2,2],
+      Forgery: [1,1,1,1,1,1],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [2,2,2,2,2,2],
+      Intimidation: [2,2,2,2,2,2],
+      Languages: [1,1,1,1,1,1],
+      Law: [1,1,1,1,1,1],
+      Leadership: [2,2,2,2,2,2],
+      Listening: [2,2,2,2,2,2],
+      Mechanics: [1,1,1,1,1,1],
+      Medical: [1,1,1,1,1,1],
+      'Military Sciences': [1,1,1,1,1,1],
+      Naturopathy: [1,1,1,1,1,1],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [1,1,1,1,1,1],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [2,2,2,2,2,2],
+      Persuasion: [3,3,3,3,3,3],
+      'Physical Sciences': [1,1,1,1,1,1],
+      Piloting: [1,1,1,1,1,1],
+      Poisons: [1,1,1,1,1,1],
+      'Police Sciences': [1,1,1,1,1,1],
+      Powerlifting: [1,1,1,1,1,1],
+      Religion: [1,1,1,1,1,1],
+      Riding: [1,1,1,1,1,1],
+      Search: [2,2,2,2,2,2],
+      Seduction: [3,3,3,3,3,3],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [2,2,2,2,2,2],
+      Sports: [2,2,2,2,2,2],
+      Stealth: [2,2,2,2,2,2],
+      'Street Sense': [2,2,2,2,2,2],
+      Survival: [2,2,2,2,2,2],
+      Swimming: [1,1,1,1,1,1],
+      'Urban Tracking': [2,2,2,2,2,2],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [1,1,1,1,1,1],
+      Writing: [2,2,2,2,2,2],
+    },
+    'Slice of Life': {
+      Acrobatics: [1,1,1,1,1,1],
+      'Animal Training': [1,1,1,1,1,1],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [1,1,1,1,1,1],
+      Boating: [1,1,1,1,1,1],
+      Burglary: [1,1,1,1,1,1],
+      Business: [2,2,2,2,2,2],
+      Civilization: [1,1,1,1,1,1],
+      Climbing: [1,1,1,1,1,1],
+      Computers: [2,2,2,2,2,2],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [2,2,2,2,2,2],
+      Demolitions: [1,1,1,1,1,1],
+      Disguise: [2,2,2,2,2,2],
+      'Domestic Arts': [3,3,3,3,3,3],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [1,1,1,1,1,1],
+      'Environmental Sciences': [1,1,1,1,1,1],
+      Electronics: [1,1,1,1,1,1],
+      Empathy: [3,3,3,3,3,3],
+      Etiquette: [2,2,2,2,2,2],
+      Forgery: [1,1,1,1,1,1],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [1,1,1,1,1,1],
+      Intimidation: [1,1,1,1,1,1],
+      Languages: [2,2,2,2,2,2],
+      Law: [1,1,1,1,1,1],
+      Leadership: [1,1,1,1,1,1],
+      Listening: [1,1,1,1,1,1],
+      Mechanics: [2,2,2,2,2,2],
+      Medical: [2,2,2,2,2,2],
+      'Military Sciences': [1,1,1,1,1,1],
+      Naturopathy: [2,2,2,2,2,2],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [1,1,1,1,1,1],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [3,3,3,3,3,3],
+      Persuasion: [2,2,2,2,2,2],
+      'Physical Sciences': [1,1,1,1,1,1],
+      Piloting: [2,2,2,2,2,2],
+      Poisons: [2,2,2,2,2,2],
+      'Police Sciences': [2,2,2,2,2,2],
+      Powerlifting: [1,1,1,1,1,1],
+      Religion: [2,2,2,2,2,2],
+      Riding: [2,2,2,2,2,2],
+      Search: [2,2,2,2,2,2],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [2,2,2,2,2,2],
+      Sports: [2,2,2,2,2,2],
+      Stealth: [3,3,3,3,3,3],
+      'Street Sense': [2,2,2,2,2,2],
+      Survival: [2,2,2,2,2,2],
+      Swimming: [2,2,2,2,2,2],
+      'Urban Tracking': [2,2,2,2,2,2],
+      'Visual Arts': [2,2,2,2,2,2],
+      'Wilderness Tracking': [2,2,2,2,2,2],
+      Writing: [2,2,2,2,2,2],
+    },
+    'Spy Thriller': {
+      Acrobatics: [2,2,2,2,2,2],
+      'Animal Training': [2,2,2,2,2,2],
+      Architecture: [1,1,1,1,1,1],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [3,3,3,3,3,3],
+      Boating: [2,2,2,2,2,2],
+      Burglary: [2,2,2,2,2,2],
+      Business: [1,1,1,1,1,1],
+      Civilization: [2,2,2,2,2,2],
+      Climbing: [2,2,2,2,2,2],
+      Computers: [3,3,3,3,3,3],
+      'Controlled Breathing': [1,1,1,1,1,1],
+      'Cultural Arts': [1,1,1,1,1,1],
+      Demolitions: [2,2,2,2,2,2],
+      Disguise: [3,3,3,3,3,3],
+      'Domestic Arts': [1,1,1,1,1,1],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [2,2,2,2,2,2],
+      'Environmental Sciences': [2,2,2,2,2,2],
+      Electronics: [2,2,2,2,2,2],
+      Empathy: [1,1,1,1,1,1],
+      Etiquette: [1,1,1,1,1,1],
+      Forgery: [2,2,2,2,2,2],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [2,2,2,2,2,2],
+      Intimidation: [2,2,2,2,2,2],
+      Languages: [1,1,1,1,1,1],
+      Law: [1,1,1,1,1,1],
+      Leadership: [2,2,2,2,2,2],
+      Listening: [2,2,2,2,2,2],
+      Mechanics: [2,2,2,2,2,2],
+      Medical: [2,2,2,2,2,2],
+      'Military Sciences': [2,2,2,2,2,2],
+      Naturopathy: [1,1,1,1,1,1],
+      Navigation: [1,1,1,1,1,1],
+      Occult: [1,1,1,1,1,1],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [1,1,1,1,1,1],
+      Persuasion: [3,3,3,3,3,3],
+      'Physical Sciences': [1,1,1,1,1,1],
+      Piloting: [2,2,2,2,2,2],
+      Poisons: [2,2,2,2,2,2],
+      'Police Sciences': [1,1,1,1,1,1],
+      Powerlifting: [2,2,2,2,2,2],
+      Religion: [1,1,1,1,1,1],
+      Riding: [1,1,1,1,1,1],
+      Search: [3,3,3,3,3,3],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [1,1,1,1,1,1],
+      Sports: [1,1,1,1,1,1],
+      Stealth: [2,2,2,2,2,2],
+      'Street Sense': [3,3,3,3,3,3],
+      Survival: [2,2,2,2,2,2],
+      Swimming: [1,1,1,1,1,1],
+      'Urban Tracking': [2,2,2,2,2,2],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [1,1,1,1,1,1],
+      Writing: [1,1,1,1,1,1],
+    },
+    'Supernatural Occult': {
+      Acrobatics: [2,2,2,2,2,2],
+      'Animal Training': [2,2,2,2,2,2],
+      Architecture: [2,2,2,2,2,2],
+      'Area Knowledge': [2,2,2,2,2,2],
+      Artisan: [1,1,1,1,1,1],
+      'Biological Sciences': [1,1,1,1,1,1],
+      Boating: [1,1,1,1,1,1],
+      Burglary: [1,1,1,1,1,1],
+      Business: [2,2,2,2,2,2],
+      Civilization: [2,2,2,2,2,2],
+      Climbing: [1,1,1,1,1,1],
+      Computers: [2,2,2,2,2,2],
+      'Controlled Breathing': [2,2,2,2,2,2],
+      'Cultural Arts': [2,2,2,2,2,2],
+      Demolitions: [1,1,1,1,1,1],
+      Disguise: [2,2,2,2,2,2],
+      'Domestic Arts': [1,1,1,1,1,1],
+      Driving: [2,2,2,2,2,2],
+      Engineering: [2,2,2,2,2,2],
+      'Environmental Sciences': [2,2,2,2,2,2],
+      Electronics: [2,2,2,2,2,2],
+      Empathy: [3,3,3,3,3,3],
+      Etiquette: [1,1,1,1,1,1],
+      Forgery: [1,1,1,1,1,1],
+      Gaming: [1,1,1,1,1,1],
+      Interrogation: [1,1,1,1,1,1],
+      Intimidation: [3,3,3,3,3,3],
+      Languages: [3,3,3,3,3,3],
+      Law: [2,2,2,2,2,2],
+      Leadership: [3,3,3,3,3,3],
+      Listening: [2,2,2,2,2,2],
+      Mechanics: [2,2,2,2,2,2],
+      Medical: [2,2,2,2,2,2],
+      'Military Sciences': [1,1,1,1,1,1],
+      Naturopathy: [2,2,2,2,2,2],
+      Navigation: [3,3,3,3,3,3],
+      Occult: [3,3,3,3,3,3],
+      Occupation: [1,1,1,1,1,1],
+      'Performing Arts': [2,2,2,2,2,2],
+      Persuasion: [2,2,2,2,2,2],
+      'Physical Sciences': [1,1,1,1,1,1],
+      Piloting: [2,2,2,2,2,2],
+      Poisons: [2,2,2,2,2,2],
+      'Police Sciences': [2,2,2,2,2,2],
+      Powerlifting: [2,2,2,2,2,2],
+      Religion: [3,3,3,3,3,3],
+      Riding: [2,2,2,2,2,2],
+      Search: [2,2,2,2,2,2],
+      Seduction: [2,2,2,2,2,2],
+      'Sleight of Hand': [2,2,2,2,2,2],
+      'Social Sciences': [2,2,2,2,2,2],
+      Sports: [1,1,1,1,1,1],
+      Stealth: [2,2,2,2,2,2],
+      'Street Sense': [2,2,2,2,2,2],
+      Survival: [3,3,3,3,3,3],
+      Swimming: [1,1,1,1,1,1],
+      'Urban Tracking': [3,3,3,3,3,3],
+      'Visual Arts': [1,1,1,1,1,1],
+      'Wilderness Tracking': [2,2,2,2,2,2],
+      Writing: [2,2,2,2,2,2],
+    },
   },
-  'Fantasy & Future': {},
-  Historical: {},
+  // Fantasy and Future now populated from generated CSV-derived maps
+  Fantasy: GeneratedFantasyCosts,
+  Future: GeneratedFutureCosts,
+  Historical: GeneratedHistoricalCosts,
 };
+
+// Unavailable skills per genre/subgenre (skills marked '-' in CSV)
+export const unavailableSkillsByGenre: Record<string, Record<string, Set<string>>> = Object.fromEntries(
+  Object.entries(GeneratedUnavailableByGenre).map(([genre, subMap]) => [
+    genre,
+    Object.fromEntries(
+      Object.entries(subMap as Record<string, string[]>).map(([sub, skills]) => [
+        sub,
+        new Set<string>(skills),
+      ])
+    ),
+  ])
+);
+
+export function isSkillAvailable(
+  genre: GenreKey | string | undefined,
+  subgenre: string | null | undefined,
+  skillName: string
+): boolean {
+  const g = genre || 'Multi-Genre';
+  const sg = subgenre || '';
+  const genreMap = unavailableSkillsByGenre[g as string];
+  if (!genreMap) return true;
+  const set = genreMap[sg];
+  if (!set) return true;
+  return !set.has(skillName);
+}
 
 function resolveCostMap(
   genre: GenreKey | string | undefined,
   subgenre?: string | null
 ): SkillsCostMap | undefined {
-  const activeGenre = genre && skillsCostsByGenre[genre] ? genre : 'DEFAULT Multi-Genre';
+  const activeGenre = genre && skillsCostsByGenre[genre] ? genre : 'Multi-Genre';
   const node = skillsCostsByGenre[activeGenre];
-  if (!node) return skillsCostsByGenre['DEFAULT Multi-Genre'] as SkillsCostMap;
+  if (!node) return skillsCostsByGenre['Multi-Genre'] as SkillsCostMap;
   // If node is a nested subgenre map
   if (typeof node === 'object' && node !== null && !('Acrobatics' in node)) {
     const subMap = (node as Record<string, SkillsCostMap>)[subgenre || ''];
-    return subMap || (skillsCostsByGenre['DEFAULT Multi-Genre'] as SkillsCostMap);
+    return subMap || (skillsCostsByGenre['Multi-Genre'] as SkillsCostMap);
   }
   return node as SkillsCostMap;
 }
@@ -276,7 +775,7 @@ export function getSkillRankCost(
   const safeRank = Math.min(6, Math.max(1, Math.floor(rank)));
   const idx = safeRank - 1;
   const bySkill = resolveCostMap(genre, subgenre) || {};
-  const costs = bySkill[skillName] || (skillsCostsByGenre['DEFAULT Multi-Genre'] as SkillsCostMap)[skillName];
+  const costs = bySkill[skillName] || (skillsCostsByGenre['Multi-Genre'] as SkillsCostMap)[skillName];
   if (costs && costs[idx] != null) return costs[idx];
   return 1;
 }
@@ -287,5 +786,5 @@ export function getSkillCostsArray(
   subgenre?: string | null
 ): SkillRankCosts {
   const bySkill = resolveCostMap(genre, subgenre) || {};
-  return bySkill[skillName] || (skillsCostsByGenre['DEFAULT Multi-Genre'] as SkillsCostMap)[skillName] || [1, 1, 1, 1, 1, 1];
+  return bySkill[skillName] || (skillsCostsByGenre['Multi-Genre'] as SkillsCostMap)[skillName] || [1, 1, 1, 1, 1, 1];
 }

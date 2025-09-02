@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ModernDaySubgenres } from '../../data/skillsCostsByGenre';
+import { ModernDaySubgenres, FantasySubgenres, FutureSubgenres, HistoricalSubgenres } from '../../data/skillsCostsByGenre';
 import { BesmCharacter } from '../../types/besm-character';
 
 interface Step1CharacterConceptProps {
@@ -434,15 +434,17 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
           <select
             id="selectedGenre"
             name="selectedGenre"
-            value={(character as any).selectedGenre ?? 'DEFAULT Multi-Genre'}
+            value={(character as any).selectedGenre ?? 'Multi-Genre'}
             onChange={(e) => onCharacterChange({ selectedGenre: e.target.value, selectedSubgenre: null })}
             style={styles.select}
             className="sheet-select"
           >
-            <option value="DEFAULT Multi-Genre">DEFAULT Multi-Genre</option>
-            <option value="Modern Day">Modern Day</option>
-            <option value="Fantasy & Future">Fantasy & Future</option>
+            {/* Alphabetized */}
+            <option value="Fantasy">Fantasy</option>
+            <option value="Future">Future</option>
             <option value="Historical">Historical</option>
+            <option value="Modern Day">Modern Day</option>
+            <option value="Multi-Genre">Multi-Genre</option>
           </select>
           <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
             Choose the exact genre used for your campaign. Skill rank costs will follow the selected table.
@@ -469,6 +471,78 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
             </select>
             <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
               Select a Modern Day subgenre to refine skill costs.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {((character as any).selectedGenre === 'Fantasy') && (
+        <div style={styles.section}>
+          <div style={styles.formGroup}>
+            <label htmlFor="selectedSubgenreFantasy" style={styles.label}>Fantasy Subgenre</label>
+            <select
+              id="selectedSubgenreFantasy"
+              name="selectedSubgenreFantasy"
+              value={(character as any).selectedSubgenre ?? ''}
+              onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
+              style={styles.select}
+              className="sheet-select"
+            >
+              <option value="">(none)</option>
+              {FantasySubgenres.map((sg) => (
+                <option key={sg} value={sg}>{sg}</option>
+              ))}
+            </select>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
+              Select a Fantasy subgenre to refine skill costs.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {((character as any).selectedGenre === 'Future') && (
+        <div style={styles.section}>
+          <div style={styles.formGroup}>
+            <label htmlFor="selectedSubgenreFuture" style={styles.label}>Future Subgenre</label>
+            <select
+              id="selectedSubgenreFuture"
+              name="selectedSubgenreFuture"
+              value={(character as any).selectedSubgenre ?? ''}
+              onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
+              style={styles.select}
+              className="sheet-select"
+            >
+              <option value="">(none)</option>
+              {FutureSubgenres.map((sg) => (
+                <option key={sg} value={sg}>{sg}</option>
+              ))}
+            </select>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
+              Select a Future subgenre to refine skill costs.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {((character as any).selectedGenre === 'Historical') && (
+        <div style={styles.section}>
+          <div style={styles.formGroup}>
+            <label htmlFor="selectedSubgenreHistorical" style={styles.label}>Historical Subgenre</label>
+            <select
+              id="selectedSubgenreHistorical"
+              name="selectedSubgenreHistorical"
+              value={(character as any).selectedSubgenre ?? ''}
+              onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
+              style={styles.select}
+              className="sheet-select"
+            >
+              <option value="">(none)</option>
+              {HistoricalSubgenres.map((sg) => (
+                <option key={sg} value={sg}>{sg}</option>
+              ))}
+            </select>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginTop: '4px' }}>
+              Select a Historical subgenre to refine skill costs.
             </p>
           </div>
         </div>

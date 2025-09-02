@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BesmCharacter, CharacterSkill } from '../../types/besm-character';
-import { getSkillRankCost } from '../../data/skillsCostsByGenre';
+import { getSkillRankCost, isSkillAvailable } from '../../data/skillsCostsByGenre';
 import { getSkillMetadata } from '../../data/skillsMetadata';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -39,7 +39,7 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
   const [customSkill, setCustomSkill] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const selectedGenre = character.selectedGenre ?? 'DEFAULT Multi-Genre';
+  const selectedGenre = character.selectedGenre ?? 'Multi-Genre';
   const selectedSubgenre = character.selectedSubgenre ?? null;
 
   // Determine Skills attribute level to compute SP pool (10 SP per level)
@@ -63,6 +63,11 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
     if (!newSkill.name) return;
 
     const name = newSkill.name as string;
+    // Availability guard
+    if (!isSkillAvailable(selectedGenre, selectedSubgenre, name)) {
+      addToast(`${name} is not available for the selected genre/subgenre.`, 'error');
+      return;
+    }
     const level = Math.max(1, Math.min(6, Math.floor(newSkill.level || 1)));
     const cost = calcTotalCostForLevel(name, level);
 
@@ -134,6 +139,10 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
   };
 
   const handleSkillSelect = (skillName: string) => {
+    if (!isSkillAvailable(selectedGenre, selectedSubgenre, skillName)) {
+      addToast(`${skillName} is not available for the selected genre/subgenre.`, 'error');
+      return;
+    }
     const meta = getSkillMetadata(skillName);
     const initialCost = getSkillRankCost(selectedGenre, skillName, 1, selectedSubgenre);
     setNewSkill({
@@ -160,9 +169,10 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
 
   // Removed numeric level input handler; level adjustments are done in the Selected Skills table
 
-  // Filter skills based on search term
+  // Filter skills based on search term and availability
   const filteredSkills = commonSkills.filter(skill => 
-    skill.toLowerCase().includes(searchTerm.toLowerCase())
+    skill.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    isSkillAvailable(selectedGenre, selectedSubgenre, skill)
   );
 
   // Calculate total SP spent on skills
@@ -184,9 +194,9 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
         )}
         <p className="cp-summary">
           Genre: <strong>{selectedGenre}</strong>
-          {selectedGenre === 'Modern Day' && (
+          {selectedSubgenre && (
             <>
-              {' '}· Subgenre: <strong>{selectedSubgenre || '(none)'}</strong>
+              {' '}· Subgenre: <strong>{selectedSubgenre}</strong>
             </>
           )}
           {' '}· Skills Attribute Level: <strong>{skillsAttributeLevel}</strong> ·
