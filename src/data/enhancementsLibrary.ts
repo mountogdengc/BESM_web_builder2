@@ -470,6 +470,16 @@ export const ENHANCEMENTS_LIBRARY: EnhancementTemplate[] = [
     "max_selections": 6
   },
   {
+    "name": "Blind",
+    "key": "blind",
+    "description": "Teleport without a clear line of sight to the destination; arrive at a known or sensed point. Source: Extras.",
+    "compatible_with": [
+      "teleport"
+    ],
+    "source": "Extras",
+    "picks": 1
+  },
+  {
     "name": "Major Category",
     "key": "major_category",
     "description": "Broadens Dynamic Powers to a sweeping, thematic major domain. Source: BESM4e.",

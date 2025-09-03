@@ -37,7 +37,7 @@ interface CharacterWithMethods {
   setTotalCP: (points: number) => void;
   setCharacterPoints: (points: number) => void;
   updateStat: (stat: keyof BesmCharacter['stats'], value: number) => void;
-  addDefect: (defect: DefectTemplate, rank?: number, customInputs?: Record<string, any>) => void;
+  addDefect: (defect: DefectTemplate, rank?: number, customInputs?: Record<string, any>, id?: string, notes?: string, source?: string) => void;
   updateDefect: (id: string, updates: Partial<CharacterDefect>) => void;
   removeDefect: (id: string) => void;
   applyRaceTemplate: (template: RaceTemplate) => void;
@@ -545,18 +545,18 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     });
   }, []);
 
-  const addDefect = useCallback((template: DefectTemplate, rank = 1, customInputs = {}) => {
+  const addDefect = useCallback((template: DefectTemplate, rank = 1, customInputs: Record<string, any> = {}, id?: string, notes?: string, source?: string) => {
     const cpRefund = (template.cp_refund || 0) * rank;
     const newDefect: CharacterDefect = {
-      id: uuidv4(),
+      id: id || uuidv4(),
       template,
       rank,
       cpRefund,
-      notes: '',
-      source: 'custom',
+      notes: notes ?? '',
+      source: source ?? 'custom',
       customInputs: customInputs || {},
     };
-    
+
     setCharacter((prev: BesmCharacter) => {
       const next: BesmCharacter = { ...prev, defects: [...prev.defects, newDefect] } as BesmCharacter;
       const spent = computeTotalPointsSpent(next);
@@ -860,7 +860,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         hasLevels: true,
         levels: {},
       } as unknown as AttributeTemplate);
-      const cpCost = typeof e.points === 'number' && e.points >= 0 ? e.points : calculateAttributeCost(template, e.level ?? 1);
+      // Always compute attribute CP cost from the library template and level (ignore incoming points)
+      const cpCost = calculateAttributeCost(template, e.level ?? 1);
       created.push({
         id: uuidv4(),
         template,
@@ -880,23 +881,43 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
   }, [calculateAttributeCost]);
 
   const addTemplateDefectsWithRefund = useCallback((prev: BesmCharacter, entries: Array<{ custom_name: string; key: string; rank: number; user_description?: string | null; cp_refund?: number }>, source: 'race' | 'class' | 'size'): CharacterDefect[] => {
-    const created: CharacterDefect[] = entries.map((d) => ({
-      id: uuidv4(),
-      template: {
-        id: d.key || d.custom_name.toLowerCase().replace(/\s+/g, '-'),
+    const created: CharacterDefect[] = entries.map((d) => {
+      // Try to resolve from library by key or name for correct cp_refund and consistent keys
+      const rawKey = (d.key || '').trim().toLowerCase();
+      const nameLower = (d.custom_name || '').trim().toLowerCase();
+      let defectTpl = rawKey
+        ? DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === rawKey)
+        : undefined;
+      if (!defectTpl && nameLower) {
+        defectTpl = DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
+      }
+
+      const perRankRefund = (defectTpl?.cp_refund != null)
+        ? defectTpl.cp_refund
+        : (d.cp_refund ?? 0);
+      const rank = d.rank ?? 1;
+      const cpRefund = perRankRefund * rank;
+
+      const template = (defectTpl as any) || ({
+        id: d.key || (d.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
         name: d.custom_name || d.key,
         key: d.key || d.custom_name,
         description: d.user_description || '',
-        cp_refund: d.cp_refund ?? 0,
+        cp_refund: perRankRefund,
         category: 'general',
         source: 'Template',
-      } as unknown as any,
-      rank: d.rank ?? 1,
-      cpRefund: (d.cp_refund ?? 0) * (d.rank ?? 1),
-      notes: '',
-      source,
-      customInputs: {},
-    }));
+      } as unknown as any);
+
+      return {
+        id: uuidv4(),
+        template,
+        rank,
+        cpRefund,
+        notes: '',
+        source,
+        customInputs: {},
+      } as CharacterDefect;
+    });
     return [...prev.defects, ...created];
   }, []);
 

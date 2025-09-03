@@ -181,7 +181,7 @@ export function CharacterBuilder() {
   };
 
   const handleDefectAdd = (defect: CharacterDefect) => {
-    addDefect(defect.template, defect.rank, defect.customInputs);
+    addDefect(defect.template, defect.rank, defect.customInputs, defect.id, defect.notes, defect.source);
   };
 
   const handleDefectUpdate = (defect: CharacterDefect) => {

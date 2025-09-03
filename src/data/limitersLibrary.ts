@@ -393,7 +393,7 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     name: "Broad Category",
     key: "broad_category",
     description: "Affects only a broad, defined class of targets or subjects. Source: BESM4e.",
-    compatible_with: ["mind_control", "telepathy", "transmutation"],
+    compatible_with: ["mind_control", "telepathy", "transmute"],
     source: "BESM4e",
     picks: 1
   },
@@ -778,6 +778,15 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     description: "Summons are restricted to one single, particularly tight grouping (e.g., only a single species or defined individual type).",
     compatible_with: ["summon_creatures"],
     source: "BESM4e",
+    picks: 1
+  }
+  ,
+  {
+    name: "Nonadjacent",
+    key: "nonadjacent",
+    description: "Undetectable does not work on adjacent targets; only affects those not right next to the character. Source: Multiverse.",
+    compatible_with: ["undetectable"],
+    source: "Multiverse",
     picks: 1
   }
 ];

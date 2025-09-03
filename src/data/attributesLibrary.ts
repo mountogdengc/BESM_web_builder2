@@ -585,8 +585,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     cost_per_level: 1,
     relevant_stat: null,
     is_human_attribute: true,
-    description: "Practised social finesse. Adds a bonus to social interaction checks such as Persuasion, Deception, Leadership, and Performance as appropriate.",
-    source: "BESM4e",
+    description: "Increases overall Social Combat Value.",
+    source: "Extras",
+    sourcesRefs: [
+      { abbr: "Extras", page: 9 }
+    ],
     levels: {
       1: { level: 1, description: "+1 to social interaction rolls" },
       2: { level: 2, description: "+2 to social interaction rolls" },
@@ -2153,11 +2156,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Tough",
     "cost_per_level": 1,
     "relevant_stat": null,
-    "description": "Increases Health Points by 10 per level. Represents enhanced durability or size. Often used for large, dense, or extremely healthy characters or items.",
+    "description": "Increases total Health Points.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 128 },
+        { "abbr": "Naked", "page": 60 }
     ],
     "levels": {
         "1": "+10 Health Points",
@@ -2179,16 +2182,15 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Transfer",
     "cost_per_level": 3,
     "relevant_stat": "Soul",
-    "description": "Temporarily grants one of your Attributes to a touched, willing target for 1 minute or dramatic scene. Effectiveness is limited to Transfer level.",
+    "description": "Grants the ability to give attributes to a target.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 128 }
     ],
     "levels": {
-        "1": "Transfer Attributes up to Level 1",
-        "2": "Transfer Attributes up to Level 2",
-        "3": "Transfer Attributes up to Level 3",
+        "1": "Transfer 1 Attribute",
+        "2": "Transfer 2 Attributes",
+        "3": "Transfer 3 Attributes",
         "4": "Transfer Attributes up to Level 4",
         "5": "Transfer Attributes up to Level 5",
         "6": "Transfer Attributes up to Level 6"
@@ -2200,16 +2202,16 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Transmute",
     "cost_per_level": 3,
     "relevant_stat": "Mind or Soul",
-    "description": "Transforms one medium solid non-living object into another for 1 minute or a dramatic scene. Cannot create complex or unfamiliar devices without skill. Limits based on CP value of object.",
+    "description": "Grants the ability to turn one up to medium-sized or a set of connected non-living objects into another.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 109 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 128 },
+        { "abbr": "Naked", "page": 60 }
     ],
     "levels": {
-        "1": "Transmute objects worth up to 5 CP",
-        "2": "Transmute objects worth up to 10 CP",
-        "3": "Transmute objects worth up to 15 CP",
+        "1": "Transmute object up to 1 kg",
+        "2": "Transmute object up to 10 kg",
+        "3": "Transmute object up to 100 kg",
         "4": "Transmute objects worth up to 20 CP",
         "5": "Transmute objects worth up to 25 CP",
         "6": "Transmute objects worth up to 30 CP"
@@ -2221,16 +2223,16 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Unaffected",
     "cost_per_level": 2,
     "relevant_stat": "Body",
-    "description": "Reduces the chance of being affected by a specific Attribute from a specific source (e.g., magic, tech). Each instance must define one Attribute and source.",
+    "description": "Grants the ability to impose a penalty to a target’s offensive attribute roll.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 129 },
+        { "abbr": "Naked", "page": 60 }
     ],
     "levels": {
-        "1": "-2 penalty to attacker using the specific Attribute",
-        "2": "-4 penalty to attacker using the specific Attribute",
-        "3": "-6 penalty to attacker using the specific Attribute",
+        "1": "Minor penalty",
+        "2": "Moderate penalty",
+        "3": "Significant penalty",
         "4": "-8 penalty to attacker using the specific Attribute",
         "5": "-10 penalty to attacker using the specific Attribute",
         "6": "-12 penalty to attacker using the specific Attribute"
@@ -2257,16 +2259,16 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Undetectable",
     "cost_per_level": 2,
     "relevant_stat": "Body",
-    "description": "Hides the character from specific senses or detection techniques. Sight and hearing cost 2 slots each. Useful for stealthy or cloaked characters.",
+    "description": "Grants the ability to hide from a particular sense or detection technique.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 131 },
+        { "abbr": "Naked", "page": 61 }
     ],
     "levels": {
-        "1": "Undetectable to 1 sense or technique",
-        "2": "Undetectable to 2 senses or techniques",
-        "3": "Undetectable to 3 senses or techniques",
+        "1": "Hide from one minor sense",
+        "2": "Hide from one common sense",
+        "3": "Hide from multiple senses",
         "4": "Undetectable to 4 senses or techniques",
         "5": "Undetectable to 5 senses or techniques",
         "6": "Undetectable to 6 senses or techniques"
@@ -2304,11 +2306,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Unique Attribute",
     "cost_per_level": null,
     "relevant_stat": "Variable",
-    "description": "Covers any power not described elsewhere. Requires GM discussion. Effect and cost per level vary from 1–10 CP depending on usefulness.",
+    "description": "Fill in the blank.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 131 },
+        { "abbr": "Naked", "page": 61 }
     ],
     "levels": {
         "1": "Basic aptitude",
@@ -2340,11 +2342,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Unknown Power",
     "cost_per_level": 1,
     "relevant_stat": "Special",
-    "description": "Represents hidden or mysterious abilities not known to the character. The GM allocates Attributes equal to CP spent + 50% bonus, which manifest during play.",
+    "description": "Grants hidden abilities unknown to the character and player.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 131 },
+        { "abbr": "Naked", "page": 61 }
     ],
     "levels": {},
     "key": "unknown_power",
@@ -2354,11 +2356,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Water Speed",
     "cost_per_level": 1,
     "relevant_stat": "Body",
-    "description": "Grants enhanced swimming speed. Useful for aquatic or amphibious characters.",
+    "description": "Grants the ability to swim on and underwater at high speeds.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 132 },
+        { "abbr": "Naked", "page": 62 }
     ],
     "levels": {
         "1": "Swim at up to 10 kph",
@@ -2480,11 +2482,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Wealth",
     "cost_per_level": 3,
     "relevant_stat": null,
-    "description": "Represents disposable income, property, and assets. Used for lifestyle, hiring, and acquiring legal goods. Does not cover rare or restricted items.",
+    "description": "Grants a disposable income and other liquid assets.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 132 },
+        { "abbr": "Naked", "page": 62 }
     ],
     "levels": {
         "1": "Financially stable ($300k)",
@@ -2501,11 +2503,13 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Weapon",
     "cost_per_level": 2,
     "relevant_stat": "None",
+    "description": "Grants the ability to deal damage through offensive means.",
     "source": "BESM4e",
-    "description": "Many anime characters wield powerful offensive energies, such as electric zaps, magical fireballs, ki-powered martial arts strikes, or energy swords.",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 132 },
+        { "abbr": "Naked", "page": 62 },
+        { "abbr": "Extras", "page": 10 },
+        { "abbr": "Multiverse", "page": 13 }
     ],
     "levels": {
         "-1": "The attack doesn’t inflict regular damage",
@@ -2553,11 +2557,10 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Tunnelling",
     "cost_per_level": 1,
     "relevant_stat": "Body",
-    "description": "The Tunnelling Attribute allows a character to move through earth and burrow underground. Tunnelling assumes that the character is going through sand or packed earth. Burrowing through extremely dense or rocky ground is one Level slower and boring through solid rock is two Level slower.",
+    "description": "Grants the ability to burrow into dirt and stone-like ground.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 110 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 129 }
     ],
     "levels": {
         "1": "Tunnel up to 10 metres per hour",
@@ -2574,7 +2577,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Spaceflight",
     "cost_per_level": 1,
     "relevant_stat": "Body",
-    "description": "Grants the ability to travel in space (but not in atmosphere). Requires Flight to escape planetary gravity. Typically used for interplanetary or galactic travel.",
+    "description": "Grants the ability to fly at high speeds beyond an atmosphere.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 121 }
@@ -2594,7 +2597,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Special Movement",
     "cost_per_level": 1,
     "relevant_stat": "Body",
-    "description": "Grants unique movement types such as Wall-Crawling, Zen Direction, Swinging, or Water-Walking. Some types count as two abilities due to enhanced utility.",
+    "description": "Grants additional extra-ordinary movement techniques.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 122 },
@@ -2638,7 +2641,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Summon Creatures",
     "cost_per_level": 2,
     "relevant_stat": "Mind",
-    "description": "Summon and command natural animals within 1 km for a dramatic scene. Animals must physically reach the summoner and perform simple tasks. Does not work on humans or sentient beings.",
+    "description": "Grants the ability to summon and command creatures.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 122 },
@@ -2659,7 +2662,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Supersense",
     "cost_per_level": 1,
     "relevant_stat": "Mind",
-    "description": "Grants a sense that detects beyond normal human capabilities. Examples include echolocation, radar, x-ray vision, etc. Must be line-of-sight unless enhanced.",
+    "description": "Grants the ability to sense something beyond normal capabilities.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 123 },
@@ -2699,7 +2702,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Superspeed",
     "cost_per_level": 3,
     "relevant_stat": "Body",
-    "description": "Allows the character to move and perceive the world at extremely fast speeds. This Attribute is supernatural or magical in nature, not suitable for vehicles. Often paired with Extra Actions or Weapon (Superspeed) for full effect.",
+    "description": "Grants the ability to move at superspeeds.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 123 },
@@ -2720,7 +2723,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Superstrength",
     "cost_per_level": 4,
     "relevant_stat": "Body",
-    "description": "Allows lifting and carrying massive weights beyond normal strength. Adds +5 damage to unarmed attacks and +1 Damage Multiplier to melee/thrown weapons per level. Works independently of the Body Stat.",
+    "description": "Grants the ability to lift and maneouevre things with strength beyond normal.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 124 },
@@ -2741,7 +2744,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Swarm",
     "cost_per_level": 2,
     "relevant_stat": "Mind",
-    "description": "Allows the character to dissolve into a swarm of small creatures. The number of creatures equals HP × Level. While in swarm form, the character cannot use normal Attributes and only has Move, Observe, and Attack actions.",
+    "description": "Grants the ability to separate into many individual, smaller creatures.",
     "source": "BESM4e",
     "sourcesRefs": [
         { "abbr": "BESM4e", "page": 124 },
@@ -2770,11 +2773,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Telekinesis",
     "cost_per_level": 4,
     "relevant_stat": "Mind",
-    "description": "Allows the character to move or manipulate physical objects within 10m using mental power. Can lift, manipulate, or hurl objects. Not usable on energy. Heavy objects can be dropped for non-combat damage or thrown for combat damage.",
+    "description": "Grants the ability to lift and maneouevre things remotely with one’s mind.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 125 },
+        { "abbr": "Naked", "page": 58 }
     ],
     "levels": {
         "1": "Lift/Move up to 1 kg",
@@ -2791,11 +2794,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Telepathy",
     "cost_per_level": 3,
     "relevant_stat": "Mind",
-    "description": "Allows mind reading and thought transmission. Higher levels grant sensory link, group communication, and memory alteration. Mental invasions require opposed Mind rolls.",
+    "description": "Grants the ability to read minds and transmit thoughts both passively and aggressively.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 126 },
+        { "abbr": "Naked", "page": 59 }
     ],
     "levels": {
         "1": "Sense strong surface thoughts; transmit basic feelings",
@@ -2812,11 +2815,12 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     "name": "Teleport",
     "cost_per_level": 3,
     "relevant_stat": "Mind",
-    "description": "Allows instant travel to a visible or previously visited location. Usable on self and carried gear. Not usable if the destination is unknown or obstructed.",
+    "description": "Grants the ability to instantly travel from one place to another.",
     "source": "BESM4e",
     "sourcesRefs": [
-        { "abbr": "BESM4e", "page": 111 },
-        { "abbr": "Naked", "page": 48 }
+        { "abbr": "BESM4e", "page": 127 },
+        { "abbr": "Naked", "page": 59 },
+        { "abbr": "Extras", "page": 9 }
     ],
     "levels": {
         "1": "Teleport up to 10 meters",

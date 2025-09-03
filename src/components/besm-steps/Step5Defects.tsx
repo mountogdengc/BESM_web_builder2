@@ -169,16 +169,15 @@ const styles: Record<string, CSSProperties> = {
   },
   selectedGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
     gap: '16px',
   },
   selectedCard: {
-    backgroundColor: 'white',
-    borderRadius: '8px',
     padding: '12px',
-    boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-    borderLeft: '5px solid var(--besm-green)',
-    color: 'var(--besm-black)',
+    border: '2px solid var(--besm-purple)',
+    borderRadius: '8px',
+    backgroundColor: 'var(--besm-light-bg)',
+    cursor: 'pointer',
   },
   selectedCardHeader: {
     display: 'flex',
@@ -186,16 +185,17 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     marginBottom: '8px',
     fontWeight: 'bold',
-    color: 'var(--besm-black)',
   },
   removeButton: {
-    background: 'none',
+    width: '24px',
+    height: '24px',
+    borderRadius: '50%',
     border: 'none',
-    color: 'var(--besm-pink)',
-    fontSize: '1.5rem',
+    backgroundColor: 'var(--besm-pink)',
+    color: 'white',
     fontWeight: 'bold',
     cursor: 'pointer',
-    lineHeight: '1',
+    fontSize: '1rem',
   },
 };
 
@@ -256,6 +256,10 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
       onDefectUpdate(newDefect);
     } else {
       onDefectAdd(newDefect);
+      // Immediately enter edit mode for the newly added defect
+      setEditingDefect(newDefect);
+      setSelectedDefect(selectedDefect);
+      setDefectRank(newDefect.rank);
     }
   };
 
@@ -411,7 +415,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
               <button
                 style={{
                   ...styles.actionButton,
-                  backgroundColor: editingDefect ? 'var(--besm-orange)' : '#ff3366',
+                  backgroundColor: '#ff3366',
                   color: 'white',
                   fontWeight: 'bold',
                   textShadow: '0px 1px 2px rgba(0,0,0,0.3)',
@@ -439,14 +443,22 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
         ) : (
           <div style={styles.selectedGrid}>
             {character.defects.map((defect) => (
-              <div key={defect.id} style={styles.selectedCard}>
+              <div
+                key={defect.id}
+                style={styles.selectedCard}
+                onClick={() => {
+                  setSelectedDefect(defect.template);
+                  setEditingDefect(defect);
+                  setDefectRank(defect.rank);
+                }}
+              >
                 <div style={styles.selectedCardHeader}>
                   <span>{defect.template.name}</span>
-                  <button onClick={() => handleRemoveDefect(defect.id)} style={styles.removeButton}>×</button>
+                  <button onClick={(e) => { e.stopPropagation(); handleRemoveDefect(defect.id); }} style={styles.removeButton}>×</button>
                 </div>
-                <div style={{ ...styles.itemHeader, justifyContent: 'flex-start', gap: '16px' }}>
-                  <span style={{ ...styles.itemCost, backgroundColor: 'var(--besm-blue)', color: 'var(--besm-black)' }}>Rank {defect.rank}</span>
-                  <span style={{ ...styles.itemCost, color: 'var(--besm-black)' }}>+{defect.cpRefund} CP</span>
+                <div>
+                  <div style={{ marginTop: '4px' }}>Rank: {defect.rank}</div>
+                  <div>Refund: +{defect.cpRefund} CP</div>
                 </div>
               </div>
             ))}

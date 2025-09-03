@@ -46,6 +46,9 @@ export interface SizeTemplate {
   attributes: SizeTemplateAttribute[];
   defects: SizeTemplateDefect[];
   totalPoints: number;
+  // Optional description fields for UI rendering
+  description?: string;
+  short_description?: string;
 }
 
 export interface SizeTemplatesLibrary {

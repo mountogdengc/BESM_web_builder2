@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AppliedTemplate } from '../../types/besm-character';
 import { ClassTemplate, getAllClassTemplates } from '../../data/classTemplatesLibrary';
 import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
+import { ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
+import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
 
 interface Step3TemplatesProps {
   onClassTemplateChange: (template: ClassTemplate | null) => void;
@@ -41,6 +43,48 @@ const getTemplateName = (template: any): string => {
   return template.name || '';
 };
 
+// Resolve attribute cost from library (case-insensitive by key or name)
+const computeAttributeCpCost = (attr: any): number | null => {
+  if (!attr) return null;
+  const key = ((attr.key ?? attr.attribute?.key ?? '') as string).trim().toLowerCase();
+  const name = getAttributeName(attr).trim().toLowerCase();
+  let tpl = key
+    ? ATTRIBUTES_LIBRARY.find(a => (a.key || '').toLowerCase() === key)
+    : undefined;
+  if (!tpl && name) {
+    tpl = ATTRIBUTES_LIBRARY.find(a => (a.name || '').toLowerCase() === name);
+  }
+  const level = (attr.level ?? attr.attribute?.level ?? 0) as number;
+  const perLevel = tpl?.cost_per_level ?? tpl?.baseCost;
+  if (tpl && perLevel != null && level > 0) {
+    return perLevel * level;
+  }
+  // Fallback to raw points if provided
+  if (typeof attr.points === 'number') return attr.points;
+  return null;
+};
+
+// Resolve defect refund from library (case-insensitive by key or name)
+const computeDefectCpRefund = (defect: any): number | null => {
+  if (!defect) return null;
+  const key = ((defect.key ?? defect.defect?.key ?? '') as string).trim().toLowerCase();
+  const name = getDefectName(defect).trim().toLowerCase();
+  let tpl = key
+    ? DEFECTS_LIBRARY.find(d => (d.key || '').toLowerCase() === key)
+    : undefined;
+  if (!tpl && name) {
+    tpl = DEFECTS_LIBRARY.find(d => (d.name || '').toLowerCase() === name);
+  }
+  const rank = (defect.rank ?? defect.defect?.rank ?? 0) as number;
+  const perRank = tpl?.cp_refund ?? (typeof defect.cp_refund === 'number' ? defect.cp_refund : null);
+  if (perRank != null && rank > 0) {
+    return perRank * rank;
+  }
+  // Fallback to raw cp_refund if provided without rank context
+  if (typeof defect.cp_refund === 'number') return defect.cp_refund;
+  return null;
+};
+
 export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   onClassTemplateChange,
   onRaceTemplateChange,
@@ -57,12 +101,39 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   const [selectedSize, setSelectedSize] = useState<SizeTemplate | null>(null);
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'class' | 'race' | 'size'>('class');
+  const [activeTab, setActiveTab] = useState<'class' | 'race' | 'size'>('race');
 
   useEffect(() => {
     setClassTemplates(getAllClassTemplates());
     setRaceTemplates(getAllRaceTemplates());
     setSizeTemplates(getAllSizeTemplates());
+  }, []);
+
+  // Detect number of columns in the templates grid to target the 3-column breakpoint
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [isThreeCol, setIsThreeCol] = useState(false);
+  useEffect(() => {
+    const measureCols = () => {
+      const el = gridRef.current;
+      if (!el) return;
+      const children = Array.from(el.children) as HTMLElement[];
+      if (!children.length) return;
+      const firstTop = children[0].offsetTop;
+      let firstRowCount = 0;
+      for (const child of children) {
+        if (child.offsetTop !== firstTop) break;
+        firstRowCount++;
+      }
+      setIsThreeCol(firstRowCount === 3);
+    };
+    // Measure after layout
+    const raf = requestAnimationFrame(measureCols);
+    const onResize = () => requestAnimationFrame(measureCols);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // Hydrate local selections from appliedTemplates when entering the step
@@ -277,10 +348,30 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       color: 'var(--besm-dark-text)',
       border: '2px solid var(--besm-purple)',
       borderRadius: '8px',
-      padding: '16px',
+      padding: 0, // remove padding so image can reach edges
       cursor: 'pointer',
       transition: 'all 0.2s ease-in-out',
       boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+      overflow: 'hidden', // ensure inner content does not spill outside the card
+    },
+    templateCardRow: {
+      display: 'flex',
+      alignItems: 'stretch',
+      gap: '12px',
+      minHeight: '170px',
+    },
+    imageSlot: {
+      width: '120px',
+      minWidth: '120px',
+      overflow: 'hidden', // crop image within slot
+      borderRadius: 0, // let the card clip the image with its own radius
+      alignSelf: 'stretch', // fill top to bottom of the row
+      backgroundColor: '#fff',
+      display: 'flex',
+    },
+    cardContent: {
+      flex: 1,
+      padding: '16px',
     },
     templateCardSelected: {
       border: '2px solid var(--besm-pink)',
@@ -313,6 +404,46 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       marginBottom: '4px',
       color: 'var(--besm-dark-text)',
     },
+  };
+
+  // Short description helper
+  const getTemplateDescription = (template: any): string => {
+    if (!template) return '';
+    if ('short_description' in template && (template as any).short_description) return String((template as any).short_description);
+    if ('description' in template && (template as any).description) return String((template as any).description);
+    return '';
+  };
+
+  // Image helper
+  const getTemplateImageUrl = (template: any): string => {
+    if (!template) return '';
+    if ('imageUrl' in template && (template as any).imageUrl) return String((template as any).imageUrl);
+    return '';
+  };
+
+  // Compute CP when totalPoints missing: sum attribute costs + stat points - defect refunds
+  const computeTemplateCp = (template: any): number | null => {
+    if (template && typeof (template as any).totalPoints === 'number') return (template as any).totalPoints as number;
+    if (!template) return null;
+    let total = 0;
+    if (Array.isArray((template as any).attributes)) {
+      for (const a of (template as any).attributes) {
+        const cost = computeAttributeCpCost(a);
+        total += typeof cost === 'number' ? cost : (typeof (a as any)?.points === 'number' ? (a as any).points : 0);
+      }
+    }
+    if (Array.isArray((template as any).stats)) {
+      for (const s of (template as any).stats) {
+        if (typeof (s as any)?.points === 'number') total += (s as any).points;
+      }
+    }
+    if (Array.isArray((template as any).defects)) {
+      for (const d of (template as any).defects) {
+        const refund = computeDefectCpRefund(d);
+        total -= typeof refund === 'number' ? refund : (typeof (d as any)?.cp_refund === 'number' ? (d as any).cp_refund : 0);
+      }
+    }
+    return total;
   };
 
   // Render helpers for stat adjustments: omit null/undefined and 0; add '+' for positives
@@ -355,16 +486,16 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       
       <div style={styles.tabContainer}>
         <button
-          style={{...styles.tabButton, ...(activeTab === 'class' ? styles.tabButtonActive : {})}}
-          onClick={() => setActiveTab('class')}
-        >
-          Class
-        </button>
-        <button
           style={{...styles.tabButton, ...(activeTab === 'race' ? styles.tabButtonActive : {})}}
           onClick={() => setActiveTab('race')}
         >
           Race
+        </button>
+        <button
+          style={{...styles.tabButton, ...(activeTab === 'class' ? styles.tabButtonActive : {})}}
+          onClick={() => setActiveTab('class')}
+        >
+          Class
         </button>
         <button
           style={{...styles.tabButton, ...(activeTab === 'size' ? styles.tabButtonActive : {})}}
@@ -402,7 +533,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
         {/* Applied Templates list removed; removal now handled by clicking highlighted cards */}
       </div>
       
-      <div style={styles.templatesGrid}>
+      <div style={styles.templatesGrid} ref={gridRef}>
         <div 
           style={{
             ...styles.templateCard,
@@ -418,8 +549,26 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             else handleSizeSelect(null);
           }}
         >
-          <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>No {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template</h3>
-          <p style={{fontFamily: "'Comic Neue', cursive"}}>Build your character from scratch without this template.</p>
+          <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { minHeight: '170px' } : {}) }}>
+            {activeTab !== 'size' && (
+              <div style={{ ...styles.imageSlot, ...(isThreeCol ? { width: '120px', minWidth: '120px' } : {}) }}>
+                {activeTab === 'class' ? (
+                  <img
+                    src="/images/no_class.png"
+                    alt="No Class Template"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                ) : (
+                  'Image here'
+                )}
+              </div>
+            )}
+            <div style={styles.cardContent}>
+              <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>No {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template</h3>
+              <p style={{fontFamily: "'Comic Neue', cursive", marginBottom: 6}}>CP: 0</p>
+              <p style={{fontFamily: "'Comic Neue', cursive"}}>Build your character from scratch without this template.</p>
+            </div>
+          </div>
         </div>
         
         {filteredTemplates.map(template => {
@@ -429,6 +578,8 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             (activeTab === 'race' && isApplied('race', templateName)) ||
             (activeTab === 'size' && selectedSize === template);
             
+          const cp = computeTemplateCp(template);
+          const desc = getTemplateDescription(template);
           return (
             <div 
               key={templateName}
@@ -447,25 +598,43 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                 }
               }}
             >
-              <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>{templateName}</h3>
-              <p style={{fontFamily: "'Comic Neue', cursive", marginBottom: '12px'}}>
-                {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template
-              </p>
-              
-              {template.attributes?.length > 0 && (
-                <div>
-                  <h4 style={{fontWeight: 'bold', fontSize: '0.9rem'}}>Attributes:</h4>
-                  <ul style={{...styles.detailList, fontSize: '0.9rem'}}>
-                    {template.attributes.slice(0, 3).map((attr, index) => (
-                      <li key={index}>
-                        {getAttributeName(attr)}
-                        {'level' in attr && ` (Level ${attr.level})`}
-                      </li>
-                    ))}
-                    {template.attributes.length > 3 && <li>+{template.attributes.length - 3} more</li>}
-                  </ul>
+              <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { minHeight: '170px' } : {}) }}>
+                {activeTab !== 'size' && (() => {
+                  const imgUrl = getTemplateImageUrl(template);
+                  const scale = (template as any).imageScale as number | undefined;
+                  const offsetY = (template as any).imageOffsetY as string | undefined;
+                  const imgStyle: React.CSSProperties = {
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                    transform: scale || offsetY ? `translateY(${offsetY || '0'}) scale(${scale || 1})` : undefined,
+                    transformOrigin: 'center',
+                  };
+                  return (
+                    <div style={{ ...styles.imageSlot, ...(isThreeCol ? { width: '120px', minWidth: '120px' } : {}) }}>
+                      {imgUrl ? (
+                        <img
+                          src={imgUrl}
+                          alt={`${templateName} image`}
+                          style={imgStyle}
+                        />
+                      ) : (
+                        'Image here'
+                      )}
+                    </div>
+                  );
+                })()}
+                <div style={styles.cardContent}>
+                  <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>{templateName}</h3>
+                  {cp != null && (
+                    <p style={{fontFamily: "'Comic Neue', cursive", fontWeight: 700, margin: '2px 0 8px'}}>CP: {cp}</p>
+                  )}
+                  {desc && (
+                    <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.95rem'}}>{desc}</p>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
@@ -500,7 +669,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                 </ul>
               </div>
             )}
-            
+
             {selectedTemplate.attributes?.length > 0 && (
               <div style={styles.detailSection}>
                 <h4 style={styles.detailHeader}>Attributes:</h4>
@@ -509,13 +678,16 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                     <li key={index} style={styles.detailListItem}>
                       {getAttributeName(attr)}
                       {'level' in attr && ` (Level ${attr.level})`}
-                      {'points' in attr && ` (${attr.points} CP)`}
+                      {(() => {
+                        const cost = computeAttributeCpCost(attr);
+                        return cost != null ? ` (${cost} CP)` : '';
+                      })()}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            
+
             {selectedTemplate.defects?.length > 0 && (
               <div style={styles.detailSection}>
                 <h4 style={styles.detailHeader}>Defects:</h4>
@@ -524,7 +696,10 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                     <li key={index} style={styles.detailListItem}>
                       {getDefectName(defect)}
                       {'rank' in defect && ` (Rank ${defect.rank})`}
-                      {'cp_refund' in defect && ` (-${defect.cp_refund} CP)`}
+                      {(() => {
+                        const refund = computeDefectCpRefund(defect);
+                        return refund != null ? ` (-${refund} CP)` : '';
+                      })()}
                     </li>
                   ))}
                 </ul>

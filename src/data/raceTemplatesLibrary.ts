@@ -49,6 +49,14 @@ export interface RaceTemplate {
   attributes: RaceTemplateAttribute[];
   defects: RaceTemplateDefect[];
   totalPoints?: number; // For backward compatibility
+  // Optional description fields for UI rendering
+  description?: string;
+  short_description?: string;
+  // Optional image shown on the template card
+  imageUrl?: string;
+  // Optional per-template image tuning for card rendering
+  imageScale?: number; // e.g., 1.1
+  imageOffsetY?: string; // e.g., '2%'
 }
 
 export interface RaceTemplatesLibrary {
@@ -67,6 +75,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    // Shown on the template card in Step3Templates
+    "description": "Frilly maid façade over a combat-grade gynoid: elite bodyguard, quick-learning assistant, and mini-computer that uploads skills via Power Flux.",
+    "imageUrl": "/images/profile_android_battle_maid.png",
     "stats": [
       {
         "body_adj": 2,
@@ -287,6 +298,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 3,
       "size_name": "Mammoth"
     },
+    "imageUrl": "/images/profile_arch_fiend.png",
+    "imageScale": 1.1,
+    "imageOffsetY": "2%",
     "stats": [
       {
         "body_adj": null,
@@ -504,6 +518,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_asrai.png",
     "stats": [
       {
         "body_adj": null,
@@ -607,6 +622,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_dark_elf2.png",
     "stats": [
       {
         "body_adj": null,

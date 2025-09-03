@@ -44,6 +44,11 @@ export interface ClassTemplate {
   attributes: ClassTemplateAttribute[];
   defects: ClassTemplateDefect[];
   totalPoints: number;
+  // Optional description fields for UI rendering
+  description?: string;
+  short_description?: string;
+  // Optional image URL to display on template cards
+  imageUrl?: string;
 }
 
 export interface ClassTemplatesLibrary {
@@ -59,6 +64,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/adventurer.png",
     "stats": [],
     "attributes": [
       {
@@ -423,6 +429,8 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/demon_hunter.png",
+    "description": "Relentless fiend-slayers trained in many weapons and rites, demon hunters serve orders that track infernal threats",
     "stats": [
       {
         "stat": "Body",

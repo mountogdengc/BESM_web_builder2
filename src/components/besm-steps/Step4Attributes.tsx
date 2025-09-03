@@ -1456,7 +1456,22 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 return aLvl - bLvl;
               })
               .map(attr => (
-              <div key={attr.id} style={styles.selectedAttributeCard} onClick={() => handleAttributeSelect(attributes.find(a => a.id === attr.template.id)!, attr)}>
+              <div
+                key={attr.id}
+                style={styles.selectedAttributeCard}
+                onClick={() => {
+                  // Resolve the attribute template from the library by key or name for robust selection
+                  const tKey = (attr.template?.key || '').toString().toLowerCase();
+                  const tName = (attr.template?.name || '').toString().toLowerCase();
+                  const byKey = tKey ? attributes.find(a => (a.key || '').toString().toLowerCase() === tKey) : undefined;
+                  const byName = !byKey && tName ? attributes.find(a => (a.name || '').toString().toLowerCase() === tName) : undefined;
+                  const byId = !byKey && !byName ? attributes.find(a => a.id === attr.template.id) : undefined;
+                  const resolved = (byKey || byName || byId) as ExtendedAttributeTemplate | undefined;
+                  if (resolved) {
+                    handleAttributeSelect(resolved, attr);
+                  }
+                }}
+              >
                 <div style={styles.selectedCardHeader}>
                   <span style={styles.attributeName}>{attr.template.name}</span>
                   <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
