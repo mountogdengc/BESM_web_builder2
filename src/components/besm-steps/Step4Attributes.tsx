@@ -877,7 +877,23 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         <div style={styles.rightPanel}>
           {selectedAttribute ? (
             <div style={styles.attributeDetails}>
-              <h3 style={styles.detailHeader}>{selectedAttribute.name}</h3>
+              <h3 style={styles.detailHeader}>{(() => {
+                // If editing a Unique Attribute and it has a custom description, show that instead of the generic name
+                const selName = selectedAttribute?.name || '';
+                const selKey = (selectedAttribute?.key || selName.toLowerCase());
+                const isUniqueSel = selKey === 'unique_attribute' || selName.toLowerCase() === 'unique attribute';
+                const editingIsUnique = !!(editingAttribute && ((editingAttribute.template?.key === 'unique_attribute') || (editingAttribute.template?.name || '').toLowerCase() === 'unique attribute'));
+                if (editingIsUnique) {
+                  const custom = (editingAttribute?.customInputs as any)?.custom_description;
+                  if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
+                }
+                if (isUniqueSel) {
+                  // Fallback to any in-progress custom input if available
+                  const custom = (customInputs as any)?.custom_description;
+                  if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
+                }
+                return selName;
+              })()}</h3>
               <p style={styles.costPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</p>
               <p className="desc-desktop" style={styles.description}>
                 {(() => {
@@ -1162,7 +1178,15 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                         {editingAttribute.alternateForm.formAttributes.map(fa => (
                           <li key={fa.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8, marginBottom: 6, background: 'white' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ fontWeight: 600 }}>{fa.template.name}</span>
+                              <span style={{ fontWeight: 600 }}>{(() => {
+                                const baseName = fa?.template?.name || '';
+                                const key = (fa?.template?.key || baseName.toLowerCase());
+                                if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
+                                  const custom = (fa as any)?.customInputs?.custom_description;
+                                  if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
+                                }
+                                return baseName;
+                              })()}</span>
                               <span style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>L{fa.level} • {fa.cpCost} CP</span>
                             </div>
                           </li>
@@ -1201,7 +1225,15 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                         {editingAttribute.metamorphosis.formAttributes.map(fa => (
                           <li key={fa.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 8, marginBottom: 6, background: 'white' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ fontWeight: 600 }}>{fa.template.name}</span>
+                              <span style={{ fontWeight: 600 }}>{(() => {
+                                const baseName = fa?.template?.name || '';
+                                const key = (fa?.template?.key || baseName.toLowerCase());
+                                if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
+                                  const custom = (fa as any)?.customInputs?.custom_description;
+                                  if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
+                                }
+                                return baseName;
+                              })()}</span>
                               <span style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>L{fa.level} • {fa.cpCost} CP</span>
                             </div>
                           </li>
@@ -1473,7 +1505,17 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 }}
               >
                 <div style={styles.selectedCardHeader}>
-                  <span style={styles.attributeName}>{attr.template.name}</span>
+                  <span style={styles.attributeName}>{(() => {
+                    const baseName = attr?.template?.name || '';
+                    const key = (attr?.template?.key || baseName.toLowerCase());
+                    if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
+                      const custom = (attr?.customInputs as any)?.custom_description;
+                      if (typeof custom === 'string' && custom.trim().length > 0) {
+                        return custom.trim();
+                      }
+                    }
+                    return baseName;
+                  })()}</span>
                   <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
                 </div>
                 <div>{(() => { const enh = (attr.enhancements||[]).length; const lim = (attr.limiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0); const eff = Math.max(1, (attr.level||1) - enh + lim); return `Level: ${attr.level}${(enh||lim)?` (${eff})`:''}`; })()}</div>

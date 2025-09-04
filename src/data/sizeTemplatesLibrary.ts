@@ -12,7 +12,7 @@ export interface SizeTemplateAttribute {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface SizeTemplateDefect {
@@ -24,7 +24,7 @@ export interface SizeTemplateDefect {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface SizeModifiers {

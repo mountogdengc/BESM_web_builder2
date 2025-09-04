@@ -12,7 +12,7 @@ export interface RaceTemplateAttribute {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface RaceTemplateStat {
@@ -33,7 +33,7 @@ export interface RaceTemplateDefect {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface RaceTemplate {
@@ -76,7 +76,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_name": "Medium"
     },
     // Shown on the template card in Step3Templates
-    "description": "Frilly maid façade over a combat-grade gynoid: elite bodyguard, quick-learning assistant, and mini-computer that uploads skills via Power Flux.",
+    "description": "Frilly maid façade over a combat-grade gynoid",
     "imageUrl": "/images/profile_android_battle_maid.png",
     "stats": [
       {
@@ -135,6 +135,21 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       },
       {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": "Appearance: Cute; Internal Computer",
+        "enhancements": [],
+        "limiters": [],
+        "options": [
+          "Appearance: Cute",
+          "Internal Computer"
+        ],
+        "user_input": null
+      },
+      {
         "custom_name": "Extra Actions",
         "key": "extra_actions",
         "level": 1,
@@ -189,8 +204,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Resilient",
         "key": "resilient",
-        "level": 5,
-        "points": 0,
+        "level": 10,
+        "points": 20,
         "baseLevel": 0,
         "user_description": null,
         "enhancements": [
@@ -289,7 +304,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 60
   },
   {
     "race_name": "ARCHFIEND",
@@ -298,9 +314,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 3,
       "size_name": "Mammoth"
     },
+    // Shown on the template card in Step3Templates
+    "description": "Colossal blue-black demon warlord; tunnels earth, summons legions, revels in annihilating conquest.",
     "imageUrl": "/images/profile_arch_fiend.png",
-    "imageScale": 1.1,
-    "imageOffsetY": "2%",
     "stats": [
       {
         "body_adj": null,
@@ -377,10 +393,12 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "level": 2,
         "points": 0,
         "baseLevel": 0,
-        "user_description": null,
+        "user_description": "(Narrow: Demons +2)",
         "enhancements": [],
         "limiters": [],
-        "options": [],
+        "options": [
+          "Narrow: Demons"
+        ],
         "user_input": null
       },
       {
@@ -404,9 +422,13 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "points": 0,
         "baseLevel": 0,
         "user_description": "Dimensional -2; Narrow: Demons +2",
-        "enhancements": [],
+        "enhancements": [
+          "dimensional"
+        ],
         "limiters": [],
-        "options": [],
+        "options": [
+          "Narrow: Demons"
+        ],
         "user_input": null
       },
       {
@@ -449,13 +471,16 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "x8 Thrown Weapon Distance",
         "key": "unique_attribute",
         "level": 3,
-        "points": 0,
+        "points": 3,
         "baseLevel": 0,
-        "user_description": null,
+        "user_description": "x8 Thrown Weapon Distance",
         "enhancements": [],
         "limiters": [],
         "options": [],
-        "user_input": null
+        "user_input": {
+          "custom_description": "x8 Thrown Weapon Distance",
+          "custom_cp_cost": 1
+        }
       },
       {
         "custom_name": "Weapon: Soul Sword",
@@ -480,7 +505,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Inept Ranged Attack",
         "key": "inept_attack",
         "rank": 3,
-        "cp_refund": 0,
+        "cp_refund": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -491,7 +516,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Inept Ranged Defence",
         "key": "inept_defence",
         "rank": 3,
-        "cp_refund": 0,
+        "cp_refund": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -500,7 +525,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Big, Heavy, and Obvious",
-        "key": "unique_defect",
+        "key": "big_heavy_obvious",
         "rank": 3,
         "cp_refund": 0,
         "user_description": null,
@@ -509,7 +534,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 80
   },
   {
     "race_name": "ASRAI",
@@ -725,6 +751,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_dwarf.png",
     "stats": [
       {
         "body_adj": 1,
@@ -838,6 +865,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": -3,
       "size_name": "Diminutive"
     },
+    "imageUrl": "/images/profile_fairy.png",
     "stats": [
       {
         "body_adj": 1,
@@ -1019,6 +1047,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 2,
       "size_name": "Huge"
     },
+    "imageUrl": "/images/profile_giant_robot.png",
     "stats": [],
     "attributes": [
       {
@@ -1232,6 +1261,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_grey.png",
     "stats": [
       {
         "body_adj": null,
@@ -1367,6 +1397,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_half_dragon.png",
     "stats": [
       {
         "body_adj": 2,
@@ -1457,6 +1488,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_shape_changer.png",
     "stats": [],
     "attributes": [
       {
@@ -1487,12 +1519,13 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": []
   },
   {
-    "race_name": "WEREWOLF - BASE FORM",
+    "race_name": "WEREWOLF",
     "template": "race",
     "baseSize": {
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_werewolf.png",
     "stats": [
       {
         "body_adj": 2,
@@ -1616,6 +1649,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_werewolf.png",
     "stats": [],
     "attributes": [
       {
@@ -1849,6 +1883,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/woolie.png",
     "stats": [
       {
         "body_adj": 2,
@@ -1998,6 +2033,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
+    "imageUrl": "/images/profile_yurei.png",
     "stats": [],
     "attributes": [
       {

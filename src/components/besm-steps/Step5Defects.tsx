@@ -343,7 +343,19 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
         <div style={styles.rightPanel}>
           {selectedDefect ? (
             <div style={styles.detailsPanel}>
-              <h3 style={styles.detailHeader}>{selectedDefect.name}</h3>
+              <h3 style={styles.detailHeader}>{(() => {
+                const baseName = selectedDefect?.name || '';
+                const key = (selectedDefect?.key || baseName.toLowerCase());
+                const isUnique = key === 'unique_defect' || baseName.toLowerCase().startsWith('unique defect');
+                if (isUnique) {
+                  const custom = (editingDefect?.customInputs as any)?.custom_name as string | undefined;
+                  if (custom && custom.trim().length > 0) return custom.trim();
+                  // Fallback: strip any leading 'Unique Defect' prefix and colon
+                  const idx = baseName.indexOf(':');
+                  if (idx >= 0 && idx + 1 < baseName.length) return baseName.slice(idx + 1).trim();
+                }
+                return baseName;
+              })()}</h3>
               <p style={styles.costPerLevel}>CP Refund: {selectedDefect.cp_refund} per rank</p>
               <p className="desc-desktop" style={styles.description}>{selectedDefect.description}</p>
 
@@ -453,7 +465,18 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                 }}
               >
                 <div style={styles.selectedCardHeader}>
-                  <span>{defect.template.name}</span>
+                  <span>{(() => {
+                    const baseName = defect?.template?.name || '';
+                    const key = (defect?.template?.key || baseName.toLowerCase());
+                    const isUnique = key === 'unique_defect' || baseName.toLowerCase().startsWith('unique defect');
+                    if (isUnique) {
+                      const custom = (defect?.customInputs as any)?.custom_name as string | undefined;
+                      if (custom && custom.trim().length > 0) return custom.trim();
+                      const idx = baseName.indexOf(':');
+                      if (idx >= 0 && idx + 1 < baseName.length) return baseName.slice(idx + 1).trim();
+                    }
+                    return baseName;
+                  })()}</span>
                   <button onClick={(e) => { e.stopPropagation(); handleRemoveDefect(defect.id); }} style={styles.removeButton}>×</button>
                 </div>
                 <div>

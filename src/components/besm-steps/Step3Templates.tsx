@@ -56,6 +56,15 @@ const computeAttributeCpCost = (attr: any): number | null => {
   }
   const level = (attr.level ?? attr.attribute?.level ?? 0) as number;
   const perLevel = tpl?.cost_per_level ?? tpl?.baseCost;
+
+  // Special handling: Unique Attribute uses custom per-level CP from user_input
+  const isUnique = (tpl?.key || tpl?.name || '').toLowerCase().includes('unique');
+  if (isUnique && level > 0) {
+    const ui = (attr as any)?.user_input || (attr as any)?.attribute?.user_input || {};
+    const per = typeof ui?.custom_cp_cost === 'number' ? ui.custom_cp_cost : null;
+    if (per != null) return per * level;
+  }
+
   if (tpl && perLevel != null && level > 0) {
     return perLevel * level;
   }
@@ -355,23 +364,23 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
       overflow: 'hidden', // ensure inner content does not spill outside the card
     },
     templateCardRow: {
-      display: 'flex',
+      display: 'grid',
+      gridTemplateColumns: '120px 1fr',
       alignItems: 'stretch',
-      gap: '12px',
-      minHeight: '170px',
+      columnGap: '12px',
+      height: '171px',
     },
     imageSlot: {
-      width: '120px',
-      minWidth: '120px',
       overflow: 'hidden', // crop image within slot
       borderRadius: 0, // let the card clip the image with its own radius
       alignSelf: 'stretch', // fill top to bottom of the row
       backgroundColor: '#fff',
-      display: 'flex',
+      display: 'flex', // Make the slot a flex container
+      height: '100%', // ensure it always matches the row height
     },
     cardContent: {
       flex: 1,
-      padding: '16px',
+      padding: '16px 10px',
     },
     templateCardSelected: {
       border: '2px solid var(--besm-pink)',
@@ -549,24 +558,36 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             else handleSizeSelect(null);
           }}
         >
-          <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { minHeight: '170px' } : {}) }}>
+          <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { height: '171px' } : {}) }}>
             {activeTab !== 'size' && (
-              <div style={{ ...styles.imageSlot, ...(isThreeCol ? { width: '120px', minWidth: '120px' } : {}) }}>
-                {activeTab === 'class' ? (
+              activeTab === 'class' ? (
+                <div style={{ ...styles.imageSlot, ...(isThreeCol ? { flex: '0 0 120px' } : {}) }}>
                   <img
                     src="/images/no_class.png"
                     alt="No Class Template"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
-                ) : (
-                  'Image here'
-                )}
-              </div>
+                </div>
+              ) : activeTab === 'race' ? (
+                <div
+                  style={{
+                    ...styles.imageSlot,
+                    flex: '0 0 120px',
+                    ...(isThreeCol ? { flex: '0 0 120px' } : {}),
+                    backgroundImage: 'url(/images/profile_no_race.png)',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                  }}
+                />
+              ) : (
+                <div style={{ ...styles.imageSlot, ...(isThreeCol ? { flex: '0 0 120px' } : {}) }}>Image here</div>
+              )
             )}
             <div style={styles.cardContent}>
               <h3 style={{...styles.detailHeader, fontSize: '1.1rem'}}>No {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Template</h3>
               <p style={{fontFamily: "'Comic Neue', cursive", marginBottom: 6}}>CP: 0</p>
-              <p style={{fontFamily: "'Comic Neue', cursive"}}>Build your character from scratch without this template.</p>
+              <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.85rem'}}>Build your character from scratch without this template.</p>
             </div>
           </div>
         </div>
@@ -598,30 +619,26 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                 }
               }}
             >
-              <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { minHeight: '170px' } : {}) }}>
+              <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { height: '171px' } : {}) }}>
                 {activeTab !== 'size' && (() => {
                   const imgUrl = getTemplateImageUrl(template);
                   const scale = (template as any).imageScale as number | undefined;
                   const offsetY = (template as any).imageOffsetY as string | undefined;
-                  const imgStyle: React.CSSProperties = {
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    display: 'block',
+                  const backgroundStyle: React.CSSProperties = {
+                    ...styles.imageSlot,
+                    flex: '0 0 120px',
+                    ...(isThreeCol ? { flex: '0 0 120px' } : {}),
+                    backgroundImage: imgUrl ? `url(${imgUrl})` : 'none',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
                     transform: scale || offsetY ? `translateY(${offsetY || '0'}) scale(${scale || 1})` : undefined,
                     transformOrigin: 'center',
                   };
+
                   return (
-                    <div style={{ ...styles.imageSlot, ...(isThreeCol ? { width: '120px', minWidth: '120px' } : {}) }}>
-                      {imgUrl ? (
-                        <img
-                          src={imgUrl}
-                          alt={`${templateName} image`}
-                          style={imgStyle}
-                        />
-                      ) : (
-                        'Image here'
-                      )}
+                    <div style={backgroundStyle}>
+                      {!imgUrl && 'Image here'}
                     </div>
                   );
                 })()}
@@ -631,7 +648,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                     <p style={{fontFamily: "'Comic Neue', cursive", fontWeight: 700, margin: '2px 0 8px'}}>CP: {cp}</p>
                   )}
                   {desc && (
-                    <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.95rem'}}>{desc}</p>
+                    <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.85rem'}}>{desc}</p>
                   )}
                 </div>
               </div>

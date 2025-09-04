@@ -834,7 +834,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
   }, [computeTotalPointsSpent]);
 
   // Helpers to add templates with cost/refund
-  const addTemplateAttributesWithCost = useCallback((prev: BesmCharacter, entries: Array<{ key: string; custom_name?: string; level: number; options?: string[]; user_input?: string | null; points?: number }>, source: 'race' | 'class' | 'size'): CharacterAttribute[] => {
+  const addTemplateAttributesWithCost = useCallback((prev: BesmCharacter, entries: Array<{ key: string; custom_name?: string; level: number; options?: string[]; user_input?: string | null | Record<string, any>; points?: number }>, source: 'race' | 'class' | 'size'): CharacterAttribute[] => {
     const created: CharacterAttribute[] = [];
     for (const e of entries) {
       // Try to resolve the attribute template robustly by key or name
@@ -860,17 +860,25 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         hasLevels: true,
         levels: {},
       } as unknown as AttributeTemplate);
-      // Always compute attribute CP cost from the library template and level (ignore incoming points)
-      const cpCost = calculateAttributeCost(template, e.level ?? 1);
+      // Compute CP cost from library template and level. For Unique Attribute, use custom_cp_cost from user_input when provided.
+      const isUniqueAttr = ((template as any)?.key || (template as any)?.name || '').toString().toLowerCase().includes('unique');
+      let cpCost: number;
+      if (isUniqueAttr) {
+        const ui = (e as any).user_input || {};
+        const perLevel = typeof ui?.custom_cp_cost === 'number' ? ui.custom_cp_cost : ((template as any).cost_per_level || 0);
+        cpCost = (perLevel || 0) * (e.level ?? 1);
+      } else {
+        cpCost = calculateAttributeCost(template, e.level ?? 1);
+      }
       created.push({
         id: uuidv4(),
         template,
         level: e.level ?? 1,
         cpCost,
-        notes: e.user_input || '',
+        notes: typeof (e as any).user_input === 'string' ? ((e as any).user_input as string) : '',
         source,
         isCustom: false,
-        customInputs: {},
+        customInputs: (typeof (e as any).user_input === 'object' && (e as any).user_input !== null) ? ((e as any).user_input as Record<string, any>) : {},
         enhancements: [],
         defects: [],
         limiters: [],

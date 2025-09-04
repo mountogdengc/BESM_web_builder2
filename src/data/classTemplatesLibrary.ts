@@ -12,7 +12,7 @@ export interface ClassTemplateAttribute {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface ClassTemplateStat {
@@ -30,7 +30,7 @@ export interface ClassTemplateDefect {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null;
+  user_input: string | null | Record<string, any>;
 }
 
 export interface ClassTemplate {
@@ -430,7 +430,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "name": "Medium"
     },
     "imageUrl": "/images/demon_hunter.png",
-    "description": "Relentless fiend-slayers trained in many weapons and rites, demon hunters serve orders that track infernal threats",
+    "description": "Relentless fiend-slayers trained in many weapons and rites.",
     "stats": [
       {
         "stat": "Body",
