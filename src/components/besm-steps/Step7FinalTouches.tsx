@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { BesmCharacter } from '../../types/besm-character';
+import { useToast } from '../../contexts/ToastContext';
 
 interface Step7FinalTouchesProps {
   character: BesmCharacter;
@@ -15,12 +16,14 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   onExport,
   onReset
 }) => {
+  const { addToast } = useToast();
   const [notes, setNotes] = useState(character.notes || '');
   const [appearance, setAppearance] = useState(character.appearance || '');
   const [background, setBackground] = useState(character.background || '');
   const [personality, setPersonality] = useState(character.personality || '');
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   
   const handleSaveChanges = () => {
     onCharacterChange({
@@ -29,6 +32,111 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
       background,
       personality
     });
+    try { addToast('Character details saved.', 'success'); } catch {}
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleImportFileChange: React.ChangeEventHandler<HTMLInputElement> = async (e) => {
+    try {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      // Validate & sanitize
+      const sanitized = (() => {
+        const clampLen = (s: any, max = 2000) => String(s ?? '').slice(0, max);
+        const isNum = (v: any) => typeof v === 'number' && isFinite(v);
+        const ensureStats = (obj: any) => {
+          const body = isNum(obj?.body) ? obj.body : 0;
+          const mind = isNum(obj?.mind) ? obj.mind : 0;
+          const soul = isNum(obj?.soul) ? obj.soul : 0;
+          return { body, mind, soul };
+        };
+        if (!parsed || typeof parsed !== 'object') return null;
+        // Require minimal fields: stats object, attributes/defects arrays if present
+        if (parsed.stats && typeof parsed.stats !== 'object') return null;
+        if (parsed.attributes && !Array.isArray(parsed.attributes)) return null;
+        if (parsed.defects && !Array.isArray(parsed.defects)) return null;
+
+        const out: Partial<BesmCharacter> = {} as any;
+        if ('name' in parsed) (out as any).name = clampLen(parsed.name, 128);
+        if ('description' in parsed) (out as any).description = clampLen(parsed.description);
+        if ('notes' in parsed) (out as any).notes = clampLen(parsed.notes);
+        if ('appearance' in parsed) (out as any).appearance = clampLen(parsed.appearance);
+        if ('background' in parsed) (out as any).background = clampLen(parsed.background);
+        if ('personality' in parsed) (out as any).personality = clampLen(parsed.personality);
+        if ('totalCP' in parsed && isNum(parsed.totalCP)) (out as any).totalCP = parsed.totalCP;
+        if ('availableCP' in parsed && isNum(parsed.availableCP)) (out as any).availableCP = parsed.availableCP;
+
+        // Stats
+        if ('stats' in parsed) (out as any).stats = ensureStats(parsed.stats);
+
+        // Attributes (minimal safe copy of fields we use directly in UI/calcs)
+        if (Array.isArray(parsed.attributes)) {
+          (out as any).attributes = parsed.attributes.slice(0, 200).map((a: any) => ({
+            id: clampLen(a?.id || '' , 64),
+            template: a?.template && typeof a.template === 'object' ? {
+              key: clampLen(a.template.key || '' , 128),
+              name: clampLen(a.template.name || '' , 256),
+              cost_per_level: isNum(a.template.cost_per_level) ? a.template.cost_per_level : 0,
+            } : undefined,
+            level: isNum(a?.level) ? a.level : 1,
+            cpCost: isNum(a?.cpCost) ? a.cpCost : 0,
+            notes: clampLen(a?.notes || '' , 2000),
+            enhancements: Array.isArray(a?.enhancements) ? a.enhancements : [],
+            limiters: Array.isArray(a?.limiters) ? a.limiters : [],
+            selectedOptions: Array.isArray(a?.selectedOptions) ? a.selectedOptions.slice(0, 50).map((s: any) => clampLen(s, 128)) : [],
+            customInputs: a?.customInputs && typeof a.customInputs === 'object' ? a.customInputs : {},
+          }));
+        }
+
+        // Defects
+        if (Array.isArray(parsed.defects)) {
+          (out as any).defects = parsed.defects.slice(0, 200).map((d: any) => ({
+            id: clampLen(d?.id || '' , 64),
+            template: d?.template && typeof d.template === 'object' ? {
+              key: clampLen(d.template.key || '' , 128),
+              name: clampLen(d.template.name || '' , 256),
+              cp_refund: isNum(d.template.cp_refund) ? d.template.cp_refund : 0,
+            } : undefined,
+            rank: isNum(d?.rank) ? d.rank : 1,
+            cpRefund: isNum(d?.cpRefund) ? d.cpRefund : 0,
+            notes: clampLen(d?.notes || '' , 2000),
+            customInputs: d?.customInputs && typeof d.customInputs === 'object' ? d.customInputs : {},
+          }));
+        }
+
+        // Templates block if present (shallow sanity only)
+        if (parsed.templates && typeof parsed.templates === 'object') {
+          (out as any).templates = {
+            class: (parsed.templates as any).class || null,
+            race: (parsed.templates as any).race || null,
+            size: (parsed.templates as any).size || null,
+          };
+        }
+
+        return out;
+      })();
+
+      if (!sanitized) {
+        alert('Invalid character JSON structure.');
+        try { addToast('Import failed: invalid structure.', 'error'); } catch {}
+        return;
+      }
+
+      onCharacterChange(sanitized);
+      try { addToast('Character imported successfully.', 'success'); } catch {}
+    } catch (err) {
+      console.error('Import failed', err);
+      alert('Failed to import character JSON. Please ensure the file is a valid export.');
+      try { addToast('Import failed. Please check the JSON file.', 'error'); } catch {}
+    } finally {
+      // Reset input so selecting the same file again triggers change
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const handleListPdfFields = async () => {
@@ -73,17 +181,17 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   const defectsCost = character.defects.reduce((total, defect) => total - defect.cpRefund, 0); // Defects give CP back
   
   const handlePrintWorksheet = () => {
-    const attrsHtml = character.attributes.length
-      ? `<ul>${character.attributes
-          .map(a => `<li>${a.template.name} — L${a.level} — ${a.cpCost} CP</li>`)
-          .join('')}</ul>`
-      : '<div>No attributes selected</div>';
+    const attrsRows = character.attributes.length
+      ? character.attributes
+          .map(a => `<tr><td class="col-name">${a.template.name}</td><td class="col-mid">L${a.level}</td><td class="col-amt">${a.cpCost} CP</td></tr>`)
+          .join('')
+      : '';
 
-    const defectsHtml = character.defects.length
-      ? `<ul>${character.defects
-          .map(d => `<li>${d.template.name} — Rank ${d.rank} — -${d.cpRefund} CP</li>`)
-          .join('')}</ul>`
-      : '<div>No defects selected</div>';
+    const defectsRows = character.defects.length
+      ? character.defects
+          .map(d => `<tr><td class="col-name">${d.template.name}</td><td class="col-mid">Rank ${d.rank}</td><td class="col-amt">-${Math.abs(d.cpRefund)} CP</td></tr>`)
+          .join('')
+      : '';
 
     const html = `<!doctype html>
       <html>
@@ -91,36 +199,48 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         <meta charset="utf-8" />
         <title>${character.name || 'Character'} — CP Worksheet</title>
         <style>
-          body{font-family: Arial, sans-serif; color:#111; padding:24px}
-          h1,h2{margin:0 0 8px}
-          .section{margin:16px 0}
-          .row{display:flex; justify-content:space-between; margin:4px 0}
-          ul{margin:6px 0 0 20px}
-          .total{font-weight:bold; border-top:1px solid #ccc; padding-top:6px}
+          body{font-family: Arial, sans-serif; color:#111; padding:14px; font-size:11px; line-height:1.18}
+          h1{margin:0 0 3px; font-size:16px}
+          h2{margin:0 0 2px; font-size:13px}
+          .section{margin:6px 0}
+          .row{display:flex; justify-content:space-between; margin:0}
+          .total{font-weight:bold}
+          table{width:100%; border-collapse:collapse; margin:1px 0; font-size:11px}
+          td{padding:0 2px; vertical-align:top}
+          .tbl-narrow td{padding:0 2px}
+          .col-name{text-align:left}
+          .col-mid{text-align:center; width:48px; white-space:nowrap}
+          .col-amt{text-align:right; width:52px; white-space:nowrap}
+          .right-total{display:flex; justify-content:flex-end; gap:4px; margin-top:2px}
+          .right-total .label{font-weight:bold}
         </style>
       </head>
       <body>
         <h1>${character.name || 'Unnamed Character'}</h1>
         <div class="section">
           <h2>Stats</h2>
-          <div class="row"><div>Body</div><div>${character.stats.body}</div></div>
-          <div class="row"><div>Mind</div><div>${character.stats.mind}</div></div>
-          <div class="row"><div>Soul</div><div>${character.stats.soul}</div></div>
-          <div class="row total"><div>Stats Cost</div><div>${statsCost} CP</div></div>
+          <table class="tbl-narrow">
+            <tbody>
+              <tr><td class="col-name">Body</td><td class="col-amt">${character.stats.body}</td></tr>
+              <tr><td class="col-name">Mind</td><td class="col-amt">${character.stats.mind}</td></tr>
+              <tr><td class="col-name">Soul</td><td class="col-amt">${character.stats.soul}</td></tr>
+            </tbody>
+          </table>
+          <div class="right-total"><div class="label">Stats Cost</div><div>${statsCost} CP</div></div>
         </div>
         <div class="section">
           <h2>Attributes</h2>
-          ${attrsHtml}
-          <div class="row total"><div>Attributes Cost</div><div>${attributesCost} CP</div></div>
+          ${character.attributes.length ? `<table><tbody>${attrsRows}</tbody></table>` : '<div>No attributes selected</div>'}
+          <div class="right-total"><div class="label">Attributes Cost</div><div>${attributesCost} CP</div></div>
         </div>
         <div class="section">
           <h2>Defects</h2>
-          ${defectsHtml}
-          <div class="row total"><div>Defects Refund</div><div>-${Math.abs(defectsCost)} CP</div></div>
+          ${character.defects.length ? `<table><tbody>${defectsRows}</tbody></table>` : '<div>No defects selected</div>'}
+          <div class="right-total"><div class="label">Defects Refund</div><div>-${Math.abs(defectsCost)} CP</div></div>
         </div>
         <div class="section">
-          <div class="row total"><div>Total Spent</div><div>${character.totalCP - character.availableCP} CP</div></div>
-          <div class="row total"><div>Remaining</div><div>${character.availableCP} CP</div></div>
+          <div class="right-total"><div class="label">Total Spent</div><div>${character.totalCP - character.availableCP} CP</div></div>
+          <div class="right-total"><div class="label">Remaining</div><div>${character.availableCP} CP</div></div>
         </div>
         <script>window.onload = () => window.print();</script>
       </body>
@@ -685,6 +805,20 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
             onClick={onExport}
           >
             Export Character Sheet
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            style={{ display: 'none' }}
+            onChange={handleImportFileChange}
+          />
+          <button
+            className="export-button"
+            style={{ marginLeft: '12px', backgroundColor: '#059669' }}
+            onClick={handleImportClick}
+          >
+            Import Character (JSON)
           </button>
           <button
             className="export-button"

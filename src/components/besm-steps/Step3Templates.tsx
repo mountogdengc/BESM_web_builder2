@@ -432,7 +432,23 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   // Image helper
   const getTemplateImageUrl = (template: any): string => {
     if (!template) return '';
-    if ('imageUrl' in template && (template as any).imageUrl) return String((template as any).imageUrl);
+    if ('imageUrl' in template && (template as any).imageUrl) {
+      const raw = String((template as any).imageUrl);
+      // Normalize legacy class image paths moved to /images/classes/
+      if ((template as any)?.template === 'class' && raw.startsWith('/images/') && !raw.startsWith('/images/classes/')) {
+        return raw.replace('/images/', '/images/classes/');
+      }
+      // Normalize legacy race image paths moved to /images/races/ (generic filenames like "/images/woolie.png")
+      if ((template as any)?.template === 'race' && raw.startsWith('/images/') && !raw.startsWith('/images/races/')) {
+        return raw.replace('/images/', '/images/races/');
+      }
+      // Normalize legacy race profile_* image paths moved to /images/races/
+      if (raw.startsWith('/images/profile_')) {
+        // insert 'races/' after '/images/'
+        return raw.replace('/images/', '/images/races/');
+      }
+      return raw;
+    }
     return '';
   };
 
@@ -569,7 +585,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
               activeTab === 'class' ? (
                 <div style={{ ...styles.imageSlot, ...(isThreeCol ? { flex: '0 0 120px' } : {}) }}>
                   <img
-                    src="/images/no_class.png"
+                    src="/images/classes/no_class.png"
                     alt="No Class Template"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
@@ -580,7 +596,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                     ...styles.imageSlot,
                     flex: '0 0 120px',
                     ...(isThreeCol ? { flex: '0 0 120px' } : {}),
-                    backgroundImage: 'url(/images/profile_no_race.png)',
+                    backgroundImage: 'url(/images/races/profile_no_race.png)',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     backgroundRepeat: 'no-repeat',
