@@ -6,6 +6,7 @@ export interface DefectTemplate {
   max_rank: number;
   description: string;
   source: string;
+  sourcesRefs?: Array<{ abbr: string; page: number }>;
   ranks: Array<{
     rank: string;
     description: string;
@@ -29,6 +30,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character loses twice as many Health Points as normal from a particular attack form (e.g., silver for werewolves).",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 161 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -52,6 +57,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 10,
     "description": "The item is significantly larger than a human and harder to maneuver or conceal. Grants a bonus/penalty to ranged attacks depending on relative size.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 156 },
+      { "abbr": "Naked", "page": 76 }
+    ],
     "ranks": []
   },
   {
@@ -63,6 +72,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "description": "The character is harmed by exposure to a substance or material. Contact damage varies based on exposure and rarity.",
     "requires_description": true,
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 156 },
+      { "abbr": "Naked", "page": 76 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -82,13 +95,17 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     ]
   },
   {
-    "name": "Unique Defect: Big, Heavy, and Obvious",
+    "name": "Big, Heavy, and Obvious",
     "key": "big_heavy_obvious",
     "rank_type": "Greater",
     "cp_refund": 2,
     "max_rank": 10,
     "description": "You're impossible to miss—and not in a good way. Whether due to your massive size, thundering footsteps, gleaming armor, or crackling magical aura, you stand out in any crowd. Stealth is nearly impossible, subtlety isn't your style, and you'll often be the first target in any confrontation.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 156 },
+      { "abbr": "Naked", "page": 76 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -140,6 +157,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Under certain triggers, the character enters an uncontrollable rage, attacking anyone nearby until calmed.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 157 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -163,6 +184,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The Companion or Item actually belongs to an organization, and its use is restricted or conditional.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 157 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -186,6 +211,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is restricted to a specific physical area and cannot leave it.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 34 },
+      { "abbr": "Naked", "page": 18 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -209,6 +238,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character suffers from a supernatural or divine curse that hinders their life.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -222,6 +255,23 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
         "rank": "3",
         "description": "Severe consequences"
       }
+    ]
+  },
+  {
+    "name": "Demure",
+    "key": "demure",
+    "rank_type": "Lesser",
+    "cp_refund": 1,
+    "max_rank": 3,
+    "description": "The character is shy or overly modest, often hesitant to assert themselves in social situations.",
+    "source": "Extras",
+    "sourcesRefs": [
+      { "abbr": "Extras", "page": 11 }
+    ],
+    "ranks": [
+      { "rank": "1", "description": "Slight consequences" },
+      { "rank": "2", "description": "Moderate consequences" },
+      { "rank": "3", "description": "Severe consequences" }
     ]
   },
   {
@@ -232,6 +282,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is frequently distracted by specific triggers.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -248,13 +302,17 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     ]
   },
   {
-    "name": "Unique Defect: Extra Damage from all Attacks",
+    "name": "Extra Damage from all Attacks",
     "key": "extra_damage_from_all_attacks",
     "rank_type": "Serious",
     "cp_refund": 4,
     "max_rank": 10,
     "description": "The character takes extra damage from all attacks.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -316,6 +374,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has fewer Health Points than expected for their stats.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -361,6 +423,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is constantly monitored or followed, making privacy difficult.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 77 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -384,6 +450,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The ability to manipulate objects with hands or other appendages is one of the major advantages that humans have over other species. If a character lacks these abilities, due to natural design or an unfortunate accident, they will be at a significant disadvantage.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 158 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -407,6 +477,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Character cannot easily communicate through spoken language. This may stem from natural design, injury, or species traits. Communication is severely limited or impossible.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -430,6 +504,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 10,
     "description": "Character is poor at offensive combat. They suffer reduced accuracy, either generally or in certain types of attacks (melee, ranged, etc.).",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -453,6 +531,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 10,
     "description": "Character is ineffective at defending. They suffer a reduced ability to dodge or block, either generally or in specific types of combat.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -476,6 +558,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Character changes form due to external triggers or stress. This applies to characters with the Alternate Form, Alternate Identity, or Merge attributes. The change is not under the character's control.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -499,6 +585,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Character faces prejudice or systemic bias based on race, gender, species, appearance, or other identifying traits. Roleplaying boundaries should be discussed before use.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -583,6 +673,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Character attracts obsessive or amorous attention from others. This is not due to charisma, but some unseen fate or aura. Attention is usually unwanted and problematic.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 161 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -606,6 +700,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "Character bears a visible mark or trait that identifies them or makes them stand out. This can be a brand, birthmark, scar, tattoo, or even their entire species/race.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 78 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -629,6 +727,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has someone in their life that actively interferes with their goals. This may be a professional, personal, or romantic rival. The Nemesis is persistent and disruptive, though not necessarily a mortal enemy.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -652,6 +754,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is haunted by recurring nightmares, often tied to trauma, prophecy, or memories. These affect their rest and performance.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 160 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -675,6 +781,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is controlled or indebted to an organization or individual. This obligation may stem from legal, technological, or psychological control.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 163 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -698,6 +808,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has an irrational fear of a specific object, event, or person. It limits choices and behaviors when triggered.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 163 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -721,6 +835,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has a debilitating condition such as a missing limb, chronic illness, or recurring injury that impedes their daily function.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 163 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -744,6 +862,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character must navigate bureaucracy to act. This may include pre- or post-action paperwork or organizational obstacles.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 163 },
+      { "abbr": "Naked", "page": 79 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -767,6 +889,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character inflicts reduced damage in combat, possibly due to feebleness, lack of combat experience, or youth.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 163 },
+      { "abbr": "Naked", "page": 80 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -790,6 +916,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 10,
     "description": "The character's running speed is reduced.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 34 },
+      { "abbr": "Naked", "page": 18 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -851,6 +981,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "One or more of the character's senses (sight, hearing, taste, touch, smell) are either diminished or lost.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 164 },
+      { "abbr": "Naked", "page": 80 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -874,6 +1008,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "A character has a deficiency in one or more aspects of a Stat that is lower than the rest of the Stat.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 164 },
+      { "abbr": "Naked", "page": 80 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -897,6 +1035,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has someone they are deeply devoted to protecting, often at great personal risk.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 165 },
+      { "abbr": "Naked", "page": 80 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -920,6 +1062,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has a dark secret that could cause them harm if exposed.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 165 },
+      { "abbr": "Naked", "page": 80 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -943,6 +1089,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character exhibits a Social Fault that produces hardship for either the character or their companions and allies (or both).",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 166 },
+      { "abbr": "Naked", "page": 81 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -966,6 +1116,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has a Special Requirement that must be fulfilled in order for them to continue to function normally.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 166 },
+      { "abbr": "Naked", "page": 81 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -989,6 +1143,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 10,
     "description": "The character's damage from Strength attacks is reduced.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 34 },
+      { "abbr": "Naked", "page": 18 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -1207,6 +1365,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has a critical weakness to a specific object, environment, thought, activity, or condition.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 167 },
+      { "abbr": "Naked", "page": 81 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -1230,6 +1392,10 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character is Wanted by the law, a criminal, or a powerful organization.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 167 },
+      { "abbr": "Naked", "page": 81 }
+    ],
     "ranks": [
       {
         "rank": "1",
@@ -1253,6 +1419,54 @@ export const DEFECTS_LIBRARY: DefectTemplate[] = [
     "max_rank": 3,
     "description": "The character has a physical Weak Point that causes double damage or instant defeat if struck.",
     "source": "BESM4e",
+    "sourcesRefs": [
+      { "abbr": "BESM4e", "page": 167 },
+      { "abbr": "Naked", "page": 81 }
+    ],
+    "ranks": [
+      {
+        "rank": "1",
+        "description": "Slight consequences"
+      },
+      {
+        "rank": "2",
+        "description": "Moderate consequences"
+      },
+      {
+        "rank": "3",
+        "description": "Severe consequences"
+      }
+    ]
+  },
+  {
+    "name": "No Healing",
+    "key": "no_healing",
+    "rank_type": "Serious",
+    "cp_refund": 3,
+    "max_rank": 1,
+    "description": "The character cannot recover Health Points by normal or magical healing methods; only specific conditions may restore HP.",
+    "source": "Extras",
+    "sourcesRefs": [
+      { "abbr": "Extras", "page": 11 }
+    ],
+    "ranks": [
+      {
+        "rank": "1",
+        "description": "No healing from standard methods"
+      }
+    ]
+  },
+  {
+    "name": "Unsettled",
+    "key": "unsettled",
+    "rank_type": "Lesser",
+    "cp_refund": 1,
+    "max_rank": 3,
+    "description": "The character suffers from lingering unease, trauma, or instability that intermittently hinders performance or decision-making.",
+    "source": "Extras",
+    "sourcesRefs": [
+      { "abbr": "Extras", "page": 11 }
+    ],
     "ranks": [
       {
         "rank": "1",

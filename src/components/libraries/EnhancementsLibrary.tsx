@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ENHANCEMENTS_LIBRARY, EnhancementTemplate } from '../../data/enhancementsLibrary';
+import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
 interface EnhancementsLibraryProps {}
 
@@ -9,10 +10,16 @@ export const EnhancementsLibrary: React.FC<EnhancementsLibraryProps> = () => {
 
   const filteredEnhancements = searchTerm.trim() === '' 
     ? ENHANCEMENTS_LIBRARY 
-    : ENHANCEMENTS_LIBRARY.filter(enhancement => 
-        enhancement.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        enhancement.description.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+    : ENHANCEMENTS_LIBRARY.filter(enhancement => {
+        const refsStr = formatRefs(enhancement).toLowerCase();
+        const baseDesc = (() => {
+          const refs = formatRefs(enhancement);
+          return refs ? cleanDescription(enhancement) : String(enhancement.description || '');
+        })().toLowerCase();
+        return enhancement.name.toLowerCase().includes(searchTerm.toLowerCase()) 
+          || baseDesc.includes(searchTerm.toLowerCase())
+          || (!!refsStr && refsStr.includes(searchTerm.toLowerCase()));
+      });
 
   const styles = {
     container: {
@@ -107,9 +114,12 @@ export const EnhancementsLibrary: React.FC<EnhancementsLibraryProps> = () => {
           <div>
             <h3 style={styles.enhancementTitle}>{selectedEnhancement.name}</h3>
             <div style={styles.enhancementDetails}>
-              <p>{selectedEnhancement.description}</p>
               <p>
-                <span style={styles.label}>Source:</span> {selectedEnhancement.source}
+                {(() => {
+                  const refs = formatRefs(selectedEnhancement);
+                  const base = cleanDescription(selectedEnhancement);
+                  return refs ? `${base} ${refs}` : base;
+                })()}
               </p>
               <p>
                 <span style={styles.label}>Picks:</span> {selectedEnhancement.picks}

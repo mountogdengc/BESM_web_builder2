@@ -11,6 +11,7 @@ import MinionsBuilderModal from '../modals/MinionsBuilderModal';
 import { Modal } from '../common/Modal';
 import { Step6Skills } from './Step6Skills';
 import { useToast } from '../../contexts/ToastContext';
+import { formatRefs as formatRefsShared, cleanDescription as cleanDescriptionShared, computeAvailableSources as computeAvailableSourcesShared, matchesSource as matchesSourceShared } from '../common/sourceRefs';
 
 // Extended AttributeTemplate interface to include custom_inputs
 interface ExtendedAttributeTemplate extends AttributeTemplate {
@@ -400,18 +401,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
-    // Compute unique sources from primary source and sourcesRefs abbreviations
-    const srcsSet = new Set<string>();
-    (ATTRIBUTES_LIBRARY || []).forEach(a => {
-      const primary = (a as any).source || 'BESM4e';
-      if (primary) srcsSet.add(String(primary));
-      const refs = (a as any).sourcesRefs as { abbr: string; page: number }[] | undefined;
-      if (refs && Array.isArray(refs)) {
-        refs.forEach(r => r?.abbr && srcsSet.add(String(r.abbr)));
-      }
-    });
-    const srcs = Array.from(srcsSet).sort((a, b) => String(a).localeCompare(String(b)));
-    setAvailableSources(srcs);
+    setAvailableSources(computeAvailableSourcesShared(ATTRIBUTES_LIBRARY));
   }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -601,18 +591,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     }
   };
 
-  // Helpers: format refs and clean description
-  const formatRefs = (attr: any): string => {
-    const refs = (attr?.sourcesRefs || []) as { abbr: string; page: number }[];
-    if (!refs || refs.length === 0) return '';
-    const list = refs.map(r => `${r.abbr} p. ${r.page}`).join('; ');
-    return `Source(s): ${list}`;
-  };
-  const cleanDescription = (attr: any): string => {
-    const desc = String(attr?.description || '');
-    // Remove any trailing "Source: ..." fragments for display
-    return desc.replace(/\s*Source:\s*[^.]+\.?/i, '').trim();
-  };
+  // Use shared helpers for formatting
+  const formatRefs = (attr: any) => formatRefsShared(attr);
+  const cleanDescription = (attr: any) => cleanDescriptionShared(attr);
 
   const filteredAttributes = attributes
     .filter(attribute => {
@@ -630,12 +611,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         (humanFilter === 'nonhuman' && !isHuman);
 
       // Source filter
-      const src = (attribute as any).source || 'BESM4e';
-      const refs = ((attribute as any).sourcesRefs || []) as { abbr: string; page: number }[];
-      const matchesSource =
-        sourceFilter === 'all' ||
-        src === sourceFilter ||
-        (refs && refs.some(r => r.abbr === sourceFilter));
+      const matchesSource = matchesSourceShared(attribute as any, sourceFilter);
 
       return matchesSearch && matchesHuman && matchesSource;
     })
@@ -865,8 +841,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <p style={styles.attributeItemDescription}>
                   {(() => {
                     const base = cleanDescription(attr);
-                    const refs = formatRefs(attr);
-                    return refs ? `${base} ${refs}` : base;
+                    // Do not display page refs in the list panel; details panel shows them.
+                    return base;
                   })()}
                 </p>
               </div>
@@ -895,13 +871,21 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 return selName;
               })()}</h3>
               <p style={styles.costPerLevel}>Cost: {selectedAttribute.cost_per_level} CP per level</p>
-              <p className="desc-desktop" style={styles.description}>
-                {(() => {
-                  const base = cleanDescription(selectedAttribute);
-                  const refs = formatRefs(selectedAttribute);
-                  return refs ? `${base} ${refs}` : base;
-                })()}
-              </p>
+              {(() => {
+                const base = cleanDescription(selectedAttribute);
+                const refs = formatRefs(selectedAttribute);
+                const refsText = refs.replace(/^Source\(s\):\s*/, '');
+                return (
+                  <>
+                    <p className="desc-desktop" style={styles.description}>{base}</p>
+                    {refs && (
+                      <p className="desc-desktop" style={{ ...styles.description, marginTop: '-6px' }}>
+                        <strong>Source(s):</strong> {refsText}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
 
               {/* Level controls (match Step 2 circular controls) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0 12px' }}>

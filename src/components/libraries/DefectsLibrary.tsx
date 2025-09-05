@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DEFECTS_LIBRARY, DefectTemplate } from '../../data/defectsLibrary';
+import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
 interface DefectsLibraryProps {}
 
@@ -8,10 +9,14 @@ export const DefectsLibrary: React.FC<DefectsLibraryProps> = () => {
   const [selectedDefect, setSelectedDefect] = useState<DefectTemplate | null>(null);
   const [filterType, setFilterType] = useState<'All' | 'Lesser' | 'Greater' | 'Serious'>('All');
 
+  // Use shared helpers for formatting
+
   const filteredDefects = DEFECTS_LIBRARY.filter(defect => {
+    const refsStr = formatRefs(defect).toLowerCase();
     const matchesSearch = searchTerm.trim() === '' || 
       defect.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      defect.description.toLowerCase().includes(searchTerm.toLowerCase());
+      cleanDescription(defect).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (!!refsStr && refsStr.includes(searchTerm.toLowerCase()));
     
     const matchesType = filterType === 'All' || defect.rank_type === filterType;
     
@@ -182,15 +187,18 @@ export const DefectsLibrary: React.FC<DefectsLibraryProps> = () => {
               </span>
             </h3>
             <div style={styles.defectDetails}>
-              <p>{selectedDefect.description}</p>
+              <p>
+                {(() => {
+                  const base = cleanDescription(selectedDefect);
+                  const refs = formatRefs(selectedDefect);
+                  return refs ? `${base} ${refs}` : base;
+                })()}
+              </p>
               <p>
                 <span style={styles.label}>CP Refund:</span> {selectedDefect.cp_refund} per rank
               </p>
               <p>
                 <span style={styles.label}>Max Rank:</span> {selectedDefect.max_rank}
-              </p>
-              <p>
-                <span style={styles.label}>Source:</span> {selectedDefect.source}
               </p>
               
               {selectedDefect.ranks && selectedDefect.ranks.length > 0 && (

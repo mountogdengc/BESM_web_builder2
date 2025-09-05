@@ -3,6 +3,7 @@ import { AttributeEnhancement } from '../../types/besm-character';
 import { ENHANCEMENTS_LIBRARY, EnhancementTemplate } from '../../data/enhancementsLibrary';
 import { AttributeTemplate } from '../../data/attributesLibrary';
 import { v4 as uuidv4 } from 'uuid';
+import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
 interface EnhancementsModalProps {
   isOpen: boolean;
@@ -55,10 +56,14 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   // Filter enhancements based on search term
   const filteredEnhancements = compatibleEnhancements.filter(enhancement => {
     const name = enhancement.name.toLowerCase();
-    const description = enhancement.description.toLowerCase();
+    const refsStr = formatRefs(enhancement).toLowerCase();
+    const baseDesc = (() => {
+      const refs = formatRefs(enhancement);
+      return refs ? cleanDescription(enhancement) : String(enhancement.description || '');
+    })().toLowerCase();
     const search = searchTerm.toLowerCase();
     
-    return name.includes(search) || description.includes(search);
+    return name.includes(search) || baseDesc.includes(search) || (!!refsStr && refsStr.includes(search));
   });
 
   // Sort filtered enhancements alphabetically by name for display
@@ -271,7 +276,14 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
                     <span style={styles.enhancementName}>{enhancement.name}</span>
                     <span style={styles.enhancementCost}>Picks: {enhancement.picks}</span>
                   </div>
-                  <p style={styles.enhancementDescription}>{enhancement.description}</p>
+                  <p style={styles.enhancementDescription}>
+                    {(() => {
+                      // List panel: show only cleaned description; refs appear in details panel
+                      const refs = formatRefs(enhancement);
+                      const base = refs ? cleanDescription(enhancement) : String(enhancement.description || '');
+                      return base;
+                    })()}
+                  </p>
                   {isAdded && <p style={{color: 'var(--besm-pink)', fontWeight: 'bold', marginTop: '8px'}}>Already Added</p>}
                 </div>
               );
@@ -287,7 +299,21 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
           <div style={styles.detailsSection}>
             <h3>{selectedEnhancement.name}</h3>
             <p><strong>Picks:</strong> {selectedEnhancement.picks}</p>
-            <p>{selectedEnhancement.description}</p>
+            {(() => {
+              const refs = formatRefs(selectedEnhancement);
+              const base = cleanDescription(selectedEnhancement);
+              const refsText = refs.replace(/^Source\(s\):\s*/, '');
+              return (
+                <>
+                  <p>{base}</p>
+                  {refs && (
+                    <p style={{ marginTop: '-6px' }}>
+                      <strong>Source(s):</strong> {refsText}
+                    </p>
+                  )}
+                </>
+              );
+            })()}
             
             <label style={{display: 'block', marginTop: '16px', fontWeight: 'bold'}}>
               Notes:

@@ -3,6 +3,7 @@ import { AttributeTemplate } from '../../data/attributesLibrary';
 import { LimiterTemplate, LIMITERS_LIBRARY } from '../../data/limitersLibrary';
 import { AttributeLimiter } from '../../types/besm-character';
 import { v4 as uuidv4 } from 'uuid';
+import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
 interface LimitersModalProps {
   isOpen: boolean;
@@ -55,10 +56,14 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
   // Filter limiters based on search term
   const filteredLimiters = compatibleLimiters.filter(limiter => {
     const name = limiter.name.toLowerCase();
-    const description = limiter.description.toLowerCase();
+    const refsStr = formatRefs(limiter).toLowerCase();
+    const baseDesc = (() => {
+      const refs = formatRefs(limiter);
+      return refs ? cleanDescription(limiter) : String(limiter.description || '');
+    })().toLowerCase();
     const search = searchTerm.toLowerCase();
     
-    return name.includes(search) || description.includes(search);
+    return name.includes(search) || baseDesc.includes(search) || (!!refsStr && refsStr.includes(search));
   });
 
   // Sort filtered limiters alphabetically by name for display
@@ -244,7 +249,12 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
                   {limiter.name}
                 </h4>
                 <p style={{ margin: '0 0 8px 0', fontSize: '14px' }}>
-                  {limiter.description}
+                  {(() => {
+                    // List panel: show only cleaned description; refs appear in details panel
+                    const refs = formatRefs(limiter);
+                    const base = refs ? cleanDescription(limiter) : String(limiter.description || '');
+                    return base;
+                  })()}
                 </p>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666' }}>
                   <span>Picks: {limiter.picks}</span>
@@ -258,9 +268,21 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
         {selectedLimiter && (
           <div style={{ marginBottom: '16px', padding: '16px', backgroundColor: 'var(--besm-light-bg)', borderRadius: '4px' }}>
             <h3>Selected: {selectedLimiter.name}</h3>
-            <p style={{ margin: '8px 0', fontSize: '14px' }}>
-              {selectedLimiter.description}
-            </p>
+            {(() => {
+              const refs = formatRefs(selectedLimiter);
+              const base = cleanDescription(selectedLimiter);
+              const refsText = refs.replace(/^Source\(s\):\s*/, '');
+              return (
+                <>
+                  <p style={{ margin: '8px 0', fontSize: '14px' }}>{base}</p>
+                  {refs && (
+                    <p style={{ margin: '-6px 0 8px 0', fontSize: '14px' }}>
+                      <strong>Source(s):</strong> {refsText}
+                    </p>
+                  )}
+                </>
+              );
+            })()}
 
             <div style={{ marginBottom: '12px' }}>
               <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>

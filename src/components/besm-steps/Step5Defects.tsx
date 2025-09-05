@@ -1,6 +1,7 @@
 import React, { useState, CSSProperties, useMemo } from 'react';
 import { BesmCharacter, CharacterDefect } from '../../types/besm-character';
 import { DEFECTS_LIBRARY, DefectTemplate } from '../../data/defectsLibrary';
+import { formatRefs, cleanDescription, computeAvailableSources, matchesSource } from '../common/sourceRefs';
 
 interface Step5DefectsProps {
   character: BesmCharacter;
@@ -212,12 +213,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
   const [defectRank, setDefectRank] = useState(1);
   const [editingDefect, setEditingDefect] = useState<CharacterDefect | null>(null);
 
-  const availableSources = useMemo(() => {
-    const srcs = Array.from(new Set((DEFECTS_LIBRARY || []).map(d => d.source || 'BESM4e')))
-      .filter(Boolean)
-      .sort((a, b) => String(a).localeCompare(String(b)));
-    return srcs as string[];
-  }, []);
+  const availableSources = useMemo(() => computeAvailableSources(DEFECTS_LIBRARY), []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -274,10 +270,14 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
   };
 
   const filteredDefects = DEFECTS_LIBRARY.filter((defect) => {
-    const searchTermMatch = defect.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const name = defect.name.toLowerCase();
+    const description = cleanDescription(defect).toLowerCase();
+    const refsStr = formatRefs(defect).toLowerCase();
+    const search = searchTerm.toLowerCase();
+    const searchTermMatch = name.includes(search) || description.includes(search) || (!!refsStr && refsStr.includes(search));
     const filterTypeMatch = filterType === 'All' || defect.rank_type === filterType;
-    const matchesSource = sourceFilter === 'all' || defect.source === sourceFilter;
-    return searchTermMatch && filterTypeMatch && matchesSource;
+    const matchesSourceFilter = matchesSource(defect, sourceFilter);
+    return searchTermMatch && filterTypeMatch && matchesSourceFilter;
   });
 
   const calculateDefectRefund = () => {
@@ -334,7 +334,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                   <span style={styles.itemName}>{defect.name}</span>
                   <span style={styles.itemCost}>{defect.cp_refund} CP Refund/Rank</span>
                 </div>
-                <p style={styles.itemDescription}>{defect.description}</p>
+                <p style={styles.itemDescription}>{cleanDescription(defect)}</p>
               </div>
             ))}
           </div>
@@ -357,7 +357,21 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                 return baseName;
               })()}</h3>
               <p style={styles.costPerLevel}>CP Refund: {selectedDefect.cp_refund} per rank</p>
-              <p className="desc-desktop" style={styles.description}>{selectedDefect.description}</p>
+              {(() => {
+                const base = cleanDescription(selectedDefect);
+                const refs = formatRefs(selectedDefect);
+                const refsText = refs.replace(/^Source\(s\):\s*/, '');
+                return (
+                  <>
+                    <p className="desc-desktop" style={styles.description}>{base}</p>
+                    {refs && (
+                      <p className="desc-desktop" style={{ ...styles.description, marginTop: '-6px' }}>
+                        <strong>Source(s):</strong> {refsText}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
 
               <div style={styles.levelSelector}>
                 <label style={styles.inputLabel}>Rank:</label>
@@ -482,6 +496,12 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                 <div>
                   <div style={{ marginTop: '4px' }}>Rank: {defect.rank}</div>
                   <div>Refund: +{defect.cpRefund} CP</div>
+                  {/* Small refs preview */}
+                  {defect.template.sourcesRefs && defect.template.sourcesRefs.length > 0 && (
+                    <div style={{ marginTop: '4px', fontSize: '0.8rem', color: 'var(--besm-dark-text)' }}>
+                      {defect.template.sourcesRefs.map(r => `${r.abbr} p${r.page}`).join(', ')}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

@@ -5,6 +5,7 @@ import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibra
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
 import { ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
+import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
 interface Step3TemplatesProps {
   onClassTemplateChange: (template: ClassTemplate | null) => void;
@@ -213,8 +214,13 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     const searchLower = searchTerm.toLowerCase();
     return baseFiltered.filter(template => {
       const name = getTemplateName(template);
-      const description = 'description' in template ? String(template.description || '') : '';
-      return name.toLowerCase().includes(searchLower) || description.toLowerCase().includes(searchLower);
+      const description = 'description' in template ? cleanDescription(template as any) : '';
+      const refsStr = formatRefs(template as any).toLowerCase();
+      return (
+        name.toLowerCase().includes(searchLower) ||
+        description.toLowerCase().includes(searchLower) ||
+        (!!refsStr && refsStr.includes(searchLower))
+      );
     });
   })();
 
@@ -647,9 +653,13 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                   {cp != null && (
                     <p style={{fontFamily: "'Comic Neue', cursive", fontWeight: 700, margin: '2px 0 8px'}}>CP: {cp}</p>
                   )}
-                  {desc && (
-                    <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.85rem'}}>{desc}</p>
-                  )}
+                  {(() => {
+                    // Small card: show only cleaned description; no page refs here
+                    const base = desc ? cleanDescription({ description: desc } as any) : '';
+                    return base ? (
+                      <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.85rem'}}>{base}</p>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             </div>
@@ -664,7 +674,19 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
           </h3>
           
           {'totalPoints' in selectedTemplate && selectedTemplate.totalPoints != null && (
-            <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '16px'}}>Total CP Cost: {selectedTemplate.totalPoints}</p>
+            <>
+              <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '6px'}}>Total CP Cost: {selectedTemplate.totalPoints}</p>
+              {(() => {
+                const refs = formatRefs(selectedTemplate as any);
+                if (!refs) return null;
+                const refsText = refs.replace(/^Source\(s\):\s*/, '');
+                return (
+                  <p style={{ margin: '0 0 16px 0', color: 'var(--besm-dark-text)' }}>
+                    <strong>Source(s):</strong> {refsText}
+                  </p>
+                );
+              })()}
+            </>
           )}
           
           <div style={styles.summaryGrid}>

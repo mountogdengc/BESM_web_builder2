@@ -406,7 +406,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     key: "companion",
     cost_per_level: 4,
     relevant_stat: null,
-    is_human_attribute: false,
+    is_human_attribute: true,
     description: "A loyal ally built to complement your role and story—familiar, partner, or guardian.",
     source: "BESM4e",
     sourcesRefs: [
@@ -895,7 +895,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     key: "enemy_attack",
     cost_per_level: 1,
     relevant_stat: null,
-    is_human_attribute: false,
+    is_human_attribute: true,
     description: "Focused training that exploits a particular foe’s habits and tells.",
     source: "BESM4e",
     sourcesRefs: [
@@ -949,7 +949,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     key: "enemy_defence",
     cost_per_level: 1,
     relevant_stat: null,
-    is_human_attribute: false,
+    is_human_attribute: true,
     description: "Defensive preparation keyed to a known adversary’s methods.",
     source: "BESM4e",
     sourcesRefs: [
@@ -1003,7 +1003,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     key: "energised",
     cost_per_level: 1,
     relevant_stat: null,
-    is_human_attribute: false,
+    is_human_attribute: true,
     description: "A deeper energy reserve that sustains your abilities or endurance.",
     source: "BESM4e",
     sourcesRefs: [
@@ -1025,75 +1025,70 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     }
   }, 'special'),
   createBaseAttribute({
-    "id": "exorcism",  // Unique identifier
-    "name": "Exorcism",
-    "key": "exorcism",
-    "category": "special",  // Must be one of: 'physical' | 'mental' | 'social' | 'supernatural' | 'special'
-    "baseCost": 1,  // Base cost of the attribute
-    "hasLevels": true,  // Since you have levels defined
-    "cost_per_level": 1,
-    "relevant_stat": "Soul",
-    "description": "Drive out malign influences through will, ritual, or faith.",
-    "source": "BESM4e",
-    "sourcesRefs": [
+    name: "Exorcism",
+    key: "exorcism",
+    cost_per_level: 1,
+    relevant_stat: "Soul",
+    is_human_attribute: false,
+    description: "Drive out malign influences through will, ritual, or faith.",
+    category: "special",  // Must be one of: 'physical' | 'mental' | 'social' | 'supernatural' | 'special'
+    baseCost: 1,  // Base cost of the attribute
+    hasLevels: true,  // Since you have levels defined
+    source: "BESM4e",
+    sourcesRefs: [
       { "abbr": "BESM4e", "page": 90 },
       { "abbr": "Naked", "page": 43 }
     ],
-    "levels": {
-      "1": "+2 to Exorcism checks",
-      "2": "+4 to Exorcism checks",
-      "3": "+6 to Exorcism checks",
-      "4": "+8 to Exorcism checks",
-      "5": "+10 to Exorcism checks",
-      "6": "+12 to Exorcism checks"
-    },
-    "is_human_attribute": false
-  }, 'special' ),
-  createBaseAttribute({
-    "id": "extra_actions",
-    "name": "Extra Actions",
-    "key": "extra_actions",
-    "category": "special",  // Must be one of: 'physical' | 'mental' | 'social' | 'supernatural' | 'special'
-    "baseCost": 4,  // Base cost of the attribute
-    "hasLevels": true,  // Since you have levels defined
-    "cost_per_level": 4,
-    "relevant_stat": null,
-    "description": "Act with exceptional tempo or parallel processing, enabling rapid sequences.",
-    "source": "BESM4e",
-    "sourcesRefs": [
-      { "abbr": "BESM4e", "page": 90 },
-      { "abbr": "Naked", "page": 43 }
-    ],
-    "levels": {
-        "1": "+1 action per round",
-        "2": "+2 actions per round",
-        "3": "+3 actions per round",
-        "4": "+4 actions per round",
-        "5": "+5 actions per round",
-        "6": "+6 actions per round"
-    },
-    "is_human_attribute": false
+    levels: {
+      1: { level: 1, description: "+2 to Exorcism checks" },
+      2: { level: 2, description: "+4 to Exorcism checks" },
+      3: { level: 3, description: "+6 to Exorcism checks" },
+      4: { level: 4, description: "+8 to Exorcism checks" },
+      5: { level: 5, description: "+10 to Exorcism checks" },
+      6: { level: 6, description: "+12 to Exorcism checks" }
+    }
   }, 'special'),
   createBaseAttribute({
-    "name": "Extra Arms",
-    "cost_per_level": 1,
-    "relevant_stat": null,
-    "description": "Additional manipulators that enhance handling and presence, not extra turns.",
-    "source": "BESM4e",
-    "sourcesRefs": [
-      { "abbr": "BESM4e", "page": 92 },
-      { "abbr": "Naked", "page": 43 }
+    name: "Extra Actions",
+    key: "extra_actions",
+    cost_per_level: 4,
+    relevant_stat: null,
+    is_human_attribute: true,
+    description: "Act with exceptional tempo or parallel processing, enabling rapid sequences.",
+    source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 90 },
+      { abbr: "Naked", page: 43 }
     ],
-    "levels": {
-        "1": "1 extra arm",
-        "2": "2 extra arms",
-        "3": "3 - 5 extra arms",
-        "4": "6 - 10 extra arms",
-        "5": "11 - 25 extra arms",
-        "6": "26 - 50 extra arms"
-    },
-    "key": "extra_arms",
-    "is_human_attribute": false
+    levels: {
+      1: { level: 1, description: "+1 action per round" },
+      2: { level: 2, description: "+2 actions per round" },
+      3: { level: 3, description: "+3 actions per round" },
+      4: { level: 4, description: "+4 actions per round" },
+      5: { level: 5, description: "+5 actions per round" },
+      6: { level: 6, description: "+6 actions per round" }
+    }
+  }, 'special'),
+  createBaseAttribute({
+    name: "Extra Arms",
+    key: "extra_arms",
+    cost_per_level: 1,
+    relevant_stat: null,
+    is_human_attribute: false,
+    description: "Additional manipulators that enhance handling and presence, not extra turns.",
+    source: "BESM4e",
+    sourcesRefs: [
+      { abbr: "BESM4e", page: 92 },
+      { abbr: "Naked", page: 43 }
+    ],
+    levels: {
+      1: { level: 1, description: "1 extra arm" },
+      2: { level: 2, description: "2 extra arms" },
+      3: { level: 3, description: "3 - 5 extra arms" },
+      4: { level: 4, description: "6 - 10 extra arms" },
+      5: { level: 5, description: "11 - 25 extra arms" },
+      6: { level: 6, description: "26 - 50 extra arms" }
+    }
   }, 'special'),
   createBaseAttribute({
     "name": "Features",
@@ -1324,7 +1319,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "+12 Stat roll awareness bonus"
     },
     "key": "heightened_awareness",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Heightened Senses",
@@ -1451,7 +1446,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "Inspired characters gain a +6 bonus to Stat/Skill Group rolls when appropriate"
     },
     "key": "inspire",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Item",
@@ -1472,7 +1467,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "+6 bonus to appropriate Stat/Skill Group rolls"
     },
     "key": "items",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Jumping",
@@ -1514,7 +1509,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "Damage Multiplier increases by 6"
     },
     "key": "massive_damage",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Melee Attack",
@@ -1543,7 +1538,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         }
     ],
     "key": "melee_attack",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Melee Defence",
@@ -1572,7 +1567,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         }
     ],
     "key": "melee_defence",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Merge",
@@ -1657,7 +1652,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "+12 bonus and 30 mental armor"
     },
     "key": "mind_shield",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Minions",
@@ -1678,7 +1673,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "101-200 Minions"
     },
     "key": "minions",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Mulligan",
@@ -1699,7 +1694,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         "6": "12 rerolls per session"
     },
     "key": "mulligan",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Nullify",
@@ -1954,7 +1949,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         }
     ],
     "key": "ranged_attack",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Ranged Defence",
@@ -1986,7 +1981,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
         }
     ],
     "key": "ranged_defence",
-    "is_human_attribute": false
+    "is_human_attribute": true
   }, 'special'),
   createBaseAttribute({
     "name": "Regeneration",
@@ -3026,7 +3021,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     key: "small_light_unobtrusive",
     cost_per_level: 2,
     relevant_stat: "Soul",
-    is_human_attribute: true,
+    is_human_attribute: false,
     description: "The character is small, light, and unobtrusive. They are easy to miss and can be easily hidden.",
     source: "BESM4e",
     levels: {
