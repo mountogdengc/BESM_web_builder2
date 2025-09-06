@@ -1883,7 +1883,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       "size_rank": 0,
       "size_name": "Medium"
     },
-    "imageUrl": "/images/woolie.png",
+    "imageUrl": "/images/profile_woolie.png",
     "stats": [
       {
         "body_adj": 2,

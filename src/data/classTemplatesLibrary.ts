@@ -64,7 +64,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
-    "imageUrl": "/images/adventurer.png",
+    "imageUrl": "/images/profile_asrai_adventurer.png",
     "stats": [],
     "attributes": [
       {
@@ -188,6 +188,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_artificer.png",
     "stats": [
       {
         "stat": "Mind",
@@ -293,6 +294,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_broker.png",
     "stats": [
       {
         "stat": "Body",
@@ -653,6 +655,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_detective.png",
     "stats": [
       {
         "stat": "Body",
@@ -808,6 +811,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_magician.png",
     "stats": [
       {
         "stat": "Soul",
@@ -985,6 +989,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_martial_artist.png",
     "stats": [
       {
         "stat": "Body",
@@ -1188,6 +1193,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_faery_master_thief.png",
     "stats": [
       {
         "stat": "Body",
@@ -1390,6 +1396,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_mech_pilot.png",
     "stats": [],
     "attributes": [
       {
@@ -1514,6 +1521,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_yueri_mercenary.png",
     "stats": [
       {
         "stat": "Body",
@@ -1693,6 +1701,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_grey_ninja.png",
     "stats": [
       {
         "stat": "Body",
@@ -1910,6 +1919,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_dwarf_pet_monster_trainer.png",
     "stats": [
       {
         "stat": "Soul",
@@ -2011,6 +2021,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_half_dragon_pirate.png",
     "stats": [
       {
         "stat": "Body",
@@ -2194,6 +2205,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_grey_samurai.png",
     "stats": [
       {
         "stat": "Body",
@@ -2445,6 +2457,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_sentai_member.png",
     "stats": [
       {
         "stat": "Body",
@@ -2576,6 +2589,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/yurei_shadow_warrior.png",
     "stats": [
       {
         "stat": "Body",
@@ -2714,6 +2728,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_dark_elf_student.png",
     "stats": [
       {
         "stat": "Soul",
@@ -2837,6 +2852,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_android_battle_maid_tech_genius2.png",
     "stats": [
       {
         "stat": "Mind",
@@ -2945,6 +2961,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       "rank": 0,
       "name": "Medium"
     },
+    "imageUrl": "/images/profile_giant_living_robot_warder.png",
     "stats": [],
     "attributes": [
       {
