@@ -388,85 +388,73 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
 
     const defectsRows = character.defects.length
       ? character.defects
-          .map(d => `<tr><td class="col-name">${d.template.name}</td><td class="col-mid">Rank ${d.rank}</td><td class="col-amt">-${Math.abs(d.cpRefund)} CP</td></tr>`)
+          .map(d => `<tr><td class=\"col-name\">${d.template.name}</td><td class=\"col-mid\">Rank ${d.rank}</td><td class=\"col-amt\">-${Math.abs(d.cpRefund)} CP</td></tr>`)
           .join('')
       : '';
 
     const html = `<!doctype html>
       <html>
       <head>
-        <meta charset="utf-8" />
-        <title>${character.name || 'Character'} — CP Worksheet</title>
+        <meta charset=\"utf-8\" />
+        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
+        <title>${character.name || 'Character'} — Character Worksheet</title>
         <style>
-          body{font-family: Arial, sans-serif; color:#111; padding:14px; font-size:11px; line-height:1.18}
-          h1{margin:0 0 3px; font-size:16px}
-          h2{margin:0 0 2px; font-size:13px}
-          .section{margin:6px 0}
-          .row{display:flex; justify-content:space-between; margin:0}
-          .total{font-weight:bold}
-          table{width:100%; border-collapse:collapse; margin:1px 0; font-size:11px}
-          td{padding:0 2px; vertical-align:top}
-          .tbl-narrow td{padding:0 2px}
-          .col-name{text-align:left}
-          .col-mid{text-align:center; width:48px; white-space:nowrap}
-          .col-amt{text-align:right; width:52px; white-space:nowrap}
-          .right-total{display:flex; justify-content:flex-end; gap:4px; margin-top:2px}
-          .right-total .label{font-weight:bold}
+          *{ box-sizing:border-box }
+          body{ margin:0; font-family: Arial, sans-serif; color:#111; }
+          .page{ max-width:1000px; margin:16px auto; padding:0 12px; }
+          .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+          h1{ font-size:18px; margin:0 0 6px; }
+          h2{ font-size:14px; margin:10px 0 4px; }
+          .box{ border-top:1px solid #ddd; padding-top:6px; }
+          table{ width:100%; border-collapse:collapse; font-size:12px; }
+          td{ padding:2px 0; vertical-align:top; }
+          .left td:first-child{ color:#333; }
+          .amt{ text-align:right; width:80px; }
+          .divider{ border-left:1px solid #e5e5e5; padding-left:16px; }
+          .muted{ color:#666; }
+          @media print{ .page{ margin:0; } }
         </style>
       </head>
       <body>
-        <h1>${character.name || 'Unnamed Character'}</h1>
-        <div class="section">
-          <h2>Stats</h2>
-          <table class="tbl-narrow">
-            <tbody>
-              <tr><td class="col-name">Body</td><td class="col-amt">${character.stats.body}</td></tr>
-              <tr><td class="col-name">Mind</td><td class="col-amt">${character.stats.mind}</td></tr>
-              <tr><td class="col-name">Soul</td><td class="col-amt">${character.stats.soul}</td></tr>
-            </tbody>
-          </table>
-          <div class="right-total"><div class="label">Stats Cost</div><div>${statsCost} CP</div></div>
+        <div class=\"page\">
+          <h1>Character Worksheet</h1>
+          <div class=\"grid\">
+            <div>
+              <div class=\"box\">
+                <div class=\"muted\">${character.name || 'Unnamed Character'}</div>
+              </div>
+              <div class=\"box\">
+                <h2>Stats</h2>
+                <table class=\"left\"><tbody>
+                  <tr><td>Body</td><td class=\"amt\">${character.stats.body}</td></tr>
+                  <tr><td>Mind</td><td class=\"amt\">${character.stats.mind}</td></tr>
+                  <tr><td>Soul</td><td class=\"amt\">${character.stats.soul}</td></tr>
+                  <tr><td><strong>Stats Cost</strong></td><td class=\"amt\"><strong>${statsCost} CP</strong></td></tr>
+                </tbody></table>
+              </div>
+              <div class=\"box\">
+                <h2>Attributes</h2>
+                ${character.attributes.length ? `<table class=\"left\"><tbody>${attrsRows}</tbody></table>` : '<div class=\"muted\">None</div>'}
+                <table><tbody><tr><td><strong>Attributes Cost</strong></td><td class=\"amt\"><strong>${attributesCost} CP</strong></td></tr></tbody></table>
+              </div>
+              <div class=\"box\">
+                <h2>Defects</h2>
+                ${character.defects.length ? `<table class=\"left\"><tbody>${defectsRows}</tbody></table>` : '<div class=\"muted\">None</div>'}
+                <table><tbody><tr><td><strong>Defects Refund</strong></td><td class=\"amt\"><strong>-${Math.abs(defectsCost)} CP</strong></td></tr></tbody></table>
+              </div>
+              <div class=\"box\">
+                <table><tbody>
+                  <tr><td><strong>Total Spent</strong></td><td class=\"amt\"><strong>${character.totalCP - character.availableCP} CP</strong></td></tr>
+                  <tr><td><strong>Remaining</strong></td><td class=\"amt\"><strong>${character.availableCP} CP</strong></td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <div class=\"divider\">
+              <h2>Assets</h2>
+              <div class=\"muted\">None</div>
+            </div>
+          </div>
         </div>
-        <div class="section">
-          <h2>Attributes</h2>
-          ${character.attributes.length ? `<table><tbody>${attrsRows}</tbody></table>` : '<div>No attributes selected</div>'}
-          <div class="right-total"><div class="label">Attributes Cost</div><div>${attributesCost} CP</div></div>
-        </div>
-        <div class="section">
-          <h2>Defects</h2>
-          ${character.defects.length ? `<table><tbody>${defectsRows}</tbody></table>` : '<div>No defects selected</div>'}
-          <div class="right-total"><div class="label">Defects Refund</div><div>-${Math.abs(defectsCost)} CP</div></div>
-        </div>
-        ${(() => {
-          const blocks = [character.notes, character.background, character.personality]
-            .map(v => (v ? String(v).trim() : ''))
-            .filter(Boolean);
-          if (blocks.length === 0) return '';
-          const safe = blocks
-            .map(p => p.replace(/</g,'&lt;').replace(/>/g,'&gt;'))
-            .join('<br/><br/>');
-          return `
-          <div class=\"section\">
-            <h2>Character Notes</h2>
-            <div>${safe}</div>
-          </div>`;
-        })()}
-        <div class="section">
-          <div class="right-total"><div class="label">Total Spent</div><div>${character.totalCP - character.availableCP} CP</div></div>
-          <div class="right-total"><div class="label">Remaining</div><div>${character.availableCP} CP</div></div>
-        </div>
-        ${(() => {
-          const notes = character.attributes
-            .filter(a => a.notes && String(a.notes).trim().length > 0)
-            .map(a => `<div><strong>${a.template.name}:</strong> ${String(a.notes).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`)
-            .join('');
-          if (!notes) return '';
-          return `
-          <div class=\"section\">
-            <h2>Attribute Notes</h2>
-            ${notes}
-          </div>`;
-        })()}
         <script>window.onload = () => window.print();</script>
       </body>
       </html>`;
