@@ -213,7 +213,7 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
     },
     stat_mods: {
       derived: {
-        "Attack Combat Value": 1
+        "ACV": 1
       }
     }
   }, 'physical'),
@@ -577,6 +577,11 @@ export const ATTRIBUTES_LIBRARY: AttributeTemplate[] = [
       4: { level: 4, description: "+4 to Defence CV" },
       5: { level: 5, description: "+5 to Defence CV" },
       6: { level: 6, description: "+6 to Defence CV" }
+    },
+    stat_mods: {
+      derived: {
+        "DCV": 1
+      }
     }
   }, 'physical'),
   createBaseAttribute({

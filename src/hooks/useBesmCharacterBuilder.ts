@@ -96,10 +96,15 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const level = attr.level || 1;
 
       if ((statMods as any).dynamic && (attr as any)?.template?.key === 'augmented' && (attr.customInputs as any)?.stat_target) {
-        const target = (attr.customInputs as any).stat_target;
-        if (target === 'Body') bodyMods += level;
-        if (target === 'Mind') mindMods += level;
-        if (target === 'Soul') soulMods += level;
+        const active = (attr.customInputs as any)?.active;
+        if (active === false) {
+          // explicitly disabled; do not apply Augmented bonus
+        } else {
+          const target = (attr.customInputs as any).stat_target;
+          if (target === 'Body') bodyMods += level;
+          if (target === 'Mind') mindMods += level;
+          if (target === 'Soul') soulMods += level;
+        }
       }
 
       if ((statMods as any).base) {

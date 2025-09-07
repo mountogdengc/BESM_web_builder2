@@ -29,6 +29,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
   const [selectedLimiter, setSelectedLimiter] = useState<LimiterTemplate | null>(null);
   const [selectedAssignments, setSelectedAssignments] = useState(1);
   const [notes, setNotes] = useState('');
+  const [focus, setFocus] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -77,6 +78,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
     setSelectedLimiter(limiter);
     setSelectedAssignments(1);
     setNotes('');
+    setFocus('');
   };
 
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -103,6 +105,12 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
         id: uuidv4(),
         template: selectedLimiter,
         assignments: selectedAssignments,
+        // Include optional focus for Armour: Emphasised/Optimised
+        focus: (() => {
+          const needsFocus = (attribute.key === 'armour') && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised');
+          const val = (focus || '').trim();
+          return needsFocus && val ? val : undefined;
+        })(),
         notes: notes.trim()
       };
 
@@ -303,13 +311,29 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
               />
             </div>
 
+            {/* Armour-specific focus field for Emphasised/Optimised */}
+            {selectedLimiter && attribute.key === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised') && (
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: 4, fontWeight: 'bold' }}>Focus (required)</label>
+                <input
+                  type="text"
+                  value={focus}
+                  onChange={(e) => setFocus(e.target.value)}
+                  placeholder={selectedLimiter.key === 'emphasised' ? 'e.g., Fire, Acid, Psychic' : 'e.g., Slashing, Piercing, Ballistic'}
+                  style={{ width: '100%', padding: 8, border: '1px solid var(--besm-light-gray)', borderRadius: 4 }}
+                  className="sheet-input"
+                />
+                <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>Specify what the Armour is {selectedLimiter.name.toLowerCase()} against.</div>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
                     Assignments: {selectedAssignments}
                   </span>
-                  <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)' }}>
+                  <span style={{ fontWeight: 'bold', color: 'var(--besm-purple)', marginLeft: 8 }}>
                     Max: {selectedLimiter.max_selections || 1}
                   </span>
                 </div>
@@ -324,6 +348,10 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
               <button
                 onClick={handleAddLimiter}
                 style={primaryButtonStyles}
+                disabled={(() => {
+                  const needsFocus = selectedLimiter && attribute.key === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised');
+                  return !!needsFocus && !focus.trim();
+                })()}
               >
                 Add Limiter
               </button>

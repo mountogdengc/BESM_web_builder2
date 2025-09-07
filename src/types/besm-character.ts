@@ -108,6 +108,8 @@ export interface AttributeLimiter {
   id: string;
   template: LimiterTemplate;
   assignments?: number; // number of assignments/picks selected by user
+  // Optional focus text for limiters that require a specified focus (e.g., Armour: Emphasised/Optimised)
+  focus?: string;
   notes: string;
 }
 

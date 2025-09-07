@@ -34,10 +34,11 @@ interface CompanionBuilderModalProps {
   onClose: () => void;
   initial?: Partial<CompanionConfig>;
   onSave: (config: CompanionConfig) => void;
+  defaultLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 // Tab identifiers
-type TabKey = 'stats' | 'attributes' | 'defects' | 'derived' | 'description';
+type TabKey = 'stats' | 'attributes' | 'defects' | 'description';
 
 // Helper: clamp to integer >= 0
 const clampNonNegativeInt = (n: number) => Math.max(0, Math.trunc(Number.isFinite(n as number) ? n as number : 0));
@@ -46,7 +47,6 @@ const tabOrder: { key: TabKey; label: string }[] = [
   { key: 'stats', label: 'Stats' },
   { key: 'attributes', label: 'Attributes' },
   { key: 'defects', label: 'Defects' },
-  { key: 'derived', label: 'Derived Values' },
   { key: 'description', label: 'Description' },
 ];
 
@@ -93,14 +93,15 @@ const secondaryButton: React.CSSProperties = {
 
 // Circular stepper styles for stats (- value +)
 const circleBase: React.CSSProperties = {
-  width: 36,
-  height: 36,
+  width: 38,
+  height: 38,
   borderRadius: '50%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   fontWeight: 800,
-  border: '2px solid black',
+  border: 'none',
+  boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
   userSelect: 'none',
 };
 const circlePink: React.CSSProperties = {
@@ -121,10 +122,20 @@ const circleBlue: React.CSSProperties = {
   color: '#fff',
 };
 
-export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ open, onClose, initial, onSave }) => {
+// Shared panel for tab content to normalize height across tabs
+const contentPanelStyle: React.CSSProperties = {
+  border: '2px solid var(--besm-purple)',
+  borderRadius: 8,
+  padding: 16,
+  background: 'var(--besm-light-bg)',
+  height: 460,          // fixed tab height to prevent growth
+  overflowY: 'auto',    // scroll if content overflows
+};
+
+export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ open, onClose, initial, onSave, defaultLevel }) => {
   // Name and Level
   const [name, setName] = useState<string>(initial?.name ?? 'Companion (4 CP)');
-  const [level, setLevel] = useState<1 | 2 | 3 | 4 | 5 | 6>((initial?.level as any) ?? 4);
+  const [level, setLevel] = useState<1 | 2 | 3 | 4 | 5 | 6>((initial?.level as any) ?? (defaultLevel as any) ?? 4);
 
   // Tabs
   const [activeTab, setActiveTab] = useState<TabKey>('stats');
@@ -201,8 +212,37 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
       if (!mappedKeys.has(k)) other[k] = v;
     }
 
-    return { body, mind, soul, hp, ep, acv, dcv, sv, dm, sp, sop, scv, armorRating, other };
-  }, [stats, derivedBonuses]);
+    // Movement calculations (base formulas, body-scaled)
+    // Apply a simple "Fast" special movement multiplier if present in selected attributes
+    const fastMultiplier = (() => {
+      try {
+        return (selectedAttrs || []).reduce((mult, a) => {
+          const key = (a.template as any)?.key || (a.template as any)?.name?.toLowerCase();
+          const name = (a.template as any)?.name?.toLowerCase() || '';
+          const notes = (a.notes || '').toLowerCase();
+          if (key === 'special_movement' || name.includes('special movement')) {
+            if (name.includes('fast') || notes.includes('fast')) return mult * 2;
+          }
+          return mult;
+        }, 1);
+      } catch { return 1; }
+    })();
+
+    const calcSpeed = (base: number) => (body * base) * fastMultiplier; // meters per round
+    const movement = {
+      walk: calcSpeed(1),
+      jog: calcSpeed(1.5),
+      run: calcSpeed(2),
+      sprint: calcSpeed(4),
+      swim: calcSpeed(0.5),
+      crawl: calcSpeed(0.25),
+      standingHighJump: body * 0.125,
+      standingLongJump: body * 0.25,
+      runningLongJump: body * 1,
+    };
+
+    return { body, mind, soul, hp, ep, acv, dcv, sv, dm, sp, sop, scv, armorRating, movement, other };
+  }, [stats, derivedBonuses, selectedAttrs]);
 
   // Reset state on open and preload initial selections
   useEffect(() => {
@@ -371,6 +411,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
           value={name}
           onChange={(e) => setName(e.target.value)}
           style={textInputStyle}
+          className="sheet-input"
           placeholder="Companion Name"
         />
       </div>
@@ -384,6 +425,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
           value={level}
           onChange={handleLevelChange}
           style={numberInputStyle}
+          className="sheet-input"
         />
       </div>
       <div style={{ marginLeft: 'auto', textAlign: 'right', minWidth: 260 }}>
@@ -426,7 +468,15 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         {/* Body */}
         <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 10, background: '#fff' }}>
           <div style={{ fontFamily: 'var(--font-header)', color: 'var(--besm-pink)', fontWeight: 900, textTransform: 'uppercase', marginBottom: 6 }}>Body</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('body', -1); }
+              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('body', 1); }
+            }}
+            aria-label="Body level stepper"
+          >
             <button type="button" onClick={() => bumpStat('body', -1)} style={circlePinkLight}>-</button>
             <div style={circleBlue}>{stats.body}</div>
             <button type="button" onClick={() => bumpStat('body', 1)} style={circlePink}>+</button>
@@ -435,7 +485,15 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         {/* Mind */}
         <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 10, background: '#fff' }}>
           <div style={{ fontFamily: 'var(--font-header)', color: 'var(--besm-pink)', fontWeight: 900, textTransform: 'uppercase', marginBottom: 6 }}>Mind</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('mind', -1); }
+              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('mind', 1); }
+            }}
+            aria-label="Mind level stepper"
+          >
             <button type="button" onClick={() => bumpStat('mind', -1)} style={circlePinkLight}>-</button>
             <div style={circleBlue}>{stats.mind}</div>
             <button type="button" onClick={() => bumpStat('mind', 1)} style={circlePink}>+</button>
@@ -444,10 +502,50 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         {/* Soul */}
         <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 10, background: '#fff' }}>
           <div style={{ fontFamily: 'var(--font-header)', color: 'var(--besm-pink)', fontWeight: 900, textTransform: 'uppercase', marginBottom: 6 }}>Soul</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('soul', -1); }
+              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('soul', 1); }
+            }}
+            aria-label="Soul level stepper"
+          >
             <button type="button" onClick={() => bumpStat('soul', -1)} style={circlePinkLight}>-</button>
             <div style={circleBlue}>{stats.soul}</div>
             <button type="button" onClick={() => bumpStat('soul', 1)} style={circlePink}>+</button>
+          </div>
+        </div>
+      </div>
+      {/* Derived values preview under the three stats */}
+      <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 12, background: '#fff' }}>
+          <div style={{ fontFamily: 'var(--font-header)', color: 'var(--besm-pink)', fontWeight: 900, textTransform: 'uppercase', marginBottom: 8 }}>Derived Values</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', rowGap: 6, columnGap: 12 }}>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Health Points (HP)</div><div style={{ fontWeight: 800 }}>{derivedPreview.hp}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Energy Points (EP)</div><div style={{ fontWeight: 800 }}>{derivedPreview.ep}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Attack Combat Value (ACV)</div><div style={{ fontWeight: 800 }}>{derivedPreview.acv}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Defense Combat Value (DCV)</div><div style={{ fontWeight: 800 }}>{derivedPreview.dcv}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Shock Value (SV)</div><div style={{ fontWeight: 800 }}>{derivedPreview.sv}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Damage Multiplier (DM)</div><div style={{ fontWeight: 800 }}>{derivedPreview.dm}x</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Sanity Points (SaP)</div><div style={{ fontWeight: 800 }}>{derivedPreview.sp}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Social Combat Value (SCV)</div><div style={{ fontWeight: 800 }}>{derivedPreview.scv}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Social Points (SoP)</div><div style={{ fontWeight: 800 }}>{derivedPreview.sop}</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Armour Rating</div><div style={{ fontWeight: 800 }}>{derivedPreview.armorRating}</div>
+          </div>
+        </div>
+        <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 12, background: '#fff' }}>
+          <div style={{ fontFamily: 'var(--font-header)', color: 'var(--besm-pink)', fontWeight: 900, textTransform: 'uppercase', marginBottom: 8 }}>Movement</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', rowGap: 6, columnGap: 12 }}>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Walk</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.walk.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Jog</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.jog.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Run</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.run.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Sprint</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.sprint.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Swim</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.swim.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Crawl</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.crawl.toFixed(1)} m/rd</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Standing High Jump</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.standingHighJump.toFixed(2)} m</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Standing Long Jump</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.standingLongJump.toFixed(2)} m</div>
+            <div style={{ color: 'var(--besm-dark-text)' }}>Running Long Jump</div><div style={{ fontWeight: 800 }}>{derivedPreview.movement.runningLongJump.toFixed(2)} m</div>
           </div>
         </div>
       </div>
@@ -465,6 +563,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               value={attrSearch}
               onChange={(e) => setAttrSearch(e.target.value)}
               style={textInputStyle}
+              className="sheet-input"
             />
           </div>
           <div style={{ maxHeight: 260, overflow: 'auto' }}>
@@ -492,7 +591,19 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               </div>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
                 <label style={labelStyle}>Level</label>
-                <input type="number" min={1} step={1} value={sa.level} onChange={(e) => updateAttrLevel(sa.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} />
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); updateAttrLevel(sa.id, sa.level - 1); }
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); updateAttrLevel(sa.id, sa.level + 1); }
+                  }}
+                  aria-label={`${sa.template.name} level stepper`}
+                >
+                  <button type="button" onClick={() => updateAttrLevel(sa.id, sa.level - 1)} style={circlePinkLight} aria-label={`Decrease ${sa.template.name} level`}>-</button>
+                  <div style={circleBlue} aria-live="polite">{sa.level}</div>
+                  <button type="button" onClick={() => updateAttrLevel(sa.id, sa.level + 1)} style={circlePink} aria-label={`Increase ${sa.template.name} level`}>+</button>
+                </div>
                 <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calcEffectiveLevel(sa)}</div>
                 <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(sa.template as any, sa.level)} CP</div>
               </div>
@@ -518,6 +629,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               value={defectSearch}
               onChange={(e) => setDefectSearch(e.target.value)}
               style={textInputStyle}
+              className="sheet-input"
             />
           </div>
           <div style={{ maxHeight: 260, overflow: 'auto' }}>
@@ -545,13 +657,13 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               </div>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
                 <label style={labelStyle}>Rank</label>
-                <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} />
+                <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} className="sheet-input" />
                 <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template as any, sd.rank)} CP</div>
               </div>
               {sd.template.requires_description && (
                 <div style={{ marginTop: 8 }}>
                   <label style={labelStyle}>Notes / Details</label>
-                  <textarea value={sd.notes || ''} onChange={(e) => updateDefectNotes(sd.id, e.target.value)} rows={3} style={{ ...textInputStyle, resize: 'vertical' }} placeholder="Describe specifics for this defect" />
+                  <textarea value={sd.notes || ''} onChange={(e) => updateDefectNotes(sd.id, e.target.value)} rows={3} style={{ ...textInputStyle, resize: 'vertical' }} className="sheet-input" placeholder="Describe specifics for this defect" />
                 </div>
               )}
             </div>
@@ -561,35 +673,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     </div>
   );
 
-  const derivedTab = (
-    <div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8 }}>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Body</div><div style={{ fontWeight: 700 }}>{derivedPreview.body}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Mind</div><div style={{ fontWeight: 700 }}>{derivedPreview.mind}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Soul</div><div style={{ fontWeight: 700 }}>{derivedPreview.soul}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>HP</div><div style={{ fontWeight: 700 }}>{derivedPreview.hp}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>EP</div><div style={{ fontWeight: 700 }}>{derivedPreview.ep}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SV</div><div style={{ fontWeight: 700 }}>{derivedPreview.sv}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>ACV</div><div style={{ fontWeight: 700 }}>{derivedPreview.acv}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>DCV</div><div style={{ fontWeight: 700 }}>{derivedPreview.dcv}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>DM</div><div style={{ fontWeight: 700 }}>{derivedPreview.dm}x</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SaP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sp}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SCV</div><div style={{ fontWeight: 700 }}>{derivedPreview.scv}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>SoP</div><div style={{ fontWeight: 700 }}>{derivedPreview.sop}</div></div>
-        <div><div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Armour Rating</div><div style={{ fontWeight: 700 }}>{derivedPreview.armorRating}</div></div>
-      </div>
-      {Object.keys(derivedPreview.other || {}).length > 0 && (
-        <div style={{ marginTop: 10 }}>
-          <div style={{ fontWeight: 700, color: 'var(--besm-black)', marginBottom: 4 }}>Other Derived Bonuses</div>
-          <ul style={{ margin: 0, paddingLeft: 16 }}>
-            {Object.entries(derivedPreview.other).map(([k, v]) => (
-              <li key={k} style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>{k}: +{v}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
+  
 
   const descriptionTab = (
     <div>
@@ -599,6 +683,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         onChange={(e) => setDescription(e.target.value)}
         rows={6}
         style={{ ...textInputStyle, resize: 'vertical' }}
+        className="sheet-input"
         placeholder="Background, appearance, role, etc."
       />
     </div>
@@ -608,11 +693,10 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     <Modal isOpen={open} onClose={onClose} title="Edit Companion" maxWidth="900px">
       {header}
       {tabs}
-      <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 8, padding: 16, background: 'var(--besm-light-bg)' }}>
+      <div style={contentPanelStyle}>
         {activeTab === 'stats' && statsTab}
         {activeTab === 'attributes' && attributesTab}
         {activeTab === 'defects' && defectsTab}
-        {activeTab === 'derived' && derivedTab}
         {activeTab === 'description' && descriptionTab}
       </div>
 

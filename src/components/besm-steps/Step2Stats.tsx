@@ -218,6 +218,20 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
 
   const availableCP = character.totalCP - character.totalPointsSpent;
 
+  // Compute Augmented bonuses per stat from current character attributes
+  const augmentedBonus = (() => {
+    let body = 0, mind = 0, soul = 0;
+    (character.attributes || []).forEach(attr => {
+      if (attr?.template?.key === 'augmented' && attr.level && attr.customInputs?.stat_target) {
+        const target = String(attr.customInputs.stat_target);
+        if (target === 'Body') body += attr.level;
+        if (target === 'Mind') mind += attr.level;
+        if (target === 'Soul') soul += attr.level;
+      }
+    });
+    return { body, mind, soul };
+  })();
+
   const calculateDerivedValues = () => {
     // 1. Start with base stats
     const { body: baseBody, mind: baseMind, soul: baseSoul } = character.stats;
@@ -378,6 +392,8 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
             soul: 'Willpower, charisma, and spiritual strength. Affects Energy Points and Defense Combat Value.',
           };
           const currentValue = character.stats[stat];
+          const aug = stat === 'body' ? augmentedBonus.body : stat === 'mind' ? augmentedBonus.mind : augmentedBonus.soul;
+          const effectiveValue = currentValue + aug;
 
           return (
             <div key={stat} style={styles.statControl}>
@@ -403,7 +419,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
                 </button>
 
                 <div style={styles.statValue} aria-live="polite" aria-label={`${stat} value`}>
-                  {currentValue}
+                  {effectiveValue}
                 </div>
 
                 <button
@@ -416,7 +432,12 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
               </div>
 
               <div style={styles.statCost}>
-                Cost: {calculateCost(currentValue)} CP ({currentValue} × 2 CP)
+                Cost (base only): {calculateCost(currentValue)} CP
+                {aug > 0 && (
+                  <div style={{ fontSize: '0.85rem', color: 'var(--besm-dark-text)' }}>
+                    Base {currentValue} + Augmented {aug} = {effectiveValue}
+                  </div>
+                )}
               </div>
             </div>
           );

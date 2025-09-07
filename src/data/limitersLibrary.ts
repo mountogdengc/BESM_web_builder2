@@ -414,6 +414,14 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     picks: 1
   },
   {
+    name: "Optimised",
+    key: "optimised",
+    description: "Optimised against a common threat; performance is skewed toward a chosen focus. Source: BESM4e.",
+    compatible_with: ["armour"],
+    source: "BESM4e",
+    picks: 1
+  },
+  {
     name: "Exclusive",
     key: "exclusive",
     description: "Only affects a narrowly specified target set; others are unaffected. Source: BESM4e.",

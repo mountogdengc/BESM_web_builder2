@@ -303,6 +303,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const [minionsConfig, setMinionsConfig] = useState<MinionsConfig | undefined>(undefined);
   // Skills editor modal state
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
+  // Collapsible notes UI
+  const [showNotes, setShowNotes] = useState(false);
 
   // Ensure Skills attribute is added/updated with current level before opening modal
   const openSkillsModalWithSync = () => {
@@ -344,6 +346,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         const txt = (attribute.customInputs as any)?.gearSpecific as string | undefined;
         if (txt) out.push(txt);
       }
+      // Alternate Identity: list of identities entered by the user
+      if (key === 'alternate_identity' || nameLower === 'alternate identity') {
+        const ids = (attribute.customInputs as any)?.alternateIdentities as string | undefined;
+        if (ids && ids.trim()) out.push(ids.trim());
+      }
       // Item name from ItemBuilderModal
       if (key === 'items' || nameLower === 'item') {
         const itemName = (attribute.customInputs as any)?.itemConfig?.name as string | undefined;
@@ -371,18 +378,53 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       }
       return out;
     })();
+    // For Augmented, display the targeted stat and value
+    const augmentedSection: string[] = (() => {
+      const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
+      if (key === 'augmented') {
+        const stat = (attribute.customInputs as any)?.stat_target;
+        const lvl = attribute.level || 1;
+        if (stat) return [`${stat}: ${lvl}`];
+      }
+      return [];
+    })();
+
+    // For Change State, display the chosen state type
+    const changeStateSection: string[] = (() => {
+      const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
+      if (key === 'change_state' || (attribute.template?.name || '').toLowerCase() === 'change state') {
+        const st = (attribute.customInputs as any)?.state_type;
+        if (st) return [`State: ${st}`];
+      }
+      return [];
+    })();
+
+    // For Cognition, show chosen type (Precognition or Postcognition)
+    const cognitionSection: string[] = (() => {
+      const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
+      if (key === 'cognition') {
+        const t = (attribute.customInputs as any)?.cognition_type;
+        if (t) return [t];
+      }
+      return [];
+    })();
+
     const enhancementsSection: string[] = ([...(attribute.enhancements || [])]
       .sort((a, b) => a.template.name.localeCompare(b.template.name))
       .map(e => `${e.template.name} -${e.template.picks || 1}`));
     const limitersSection: string[] = ([...(attribute.limiters || [])]
       .sort((a, b) => a.template.name.localeCompare(b.template.name))
-      .map(l => `${l.template.name} +${l.assignments ?? (l.template.picks ?? 1)}`));
+      .map(l => {
+        const picks = l.assignments ?? (l.template.picks ?? 1);
+        const focus = (l as any)?.focus ? `: ${(l as any).focus}` : '';
+        return `${l.template.name}${focus} +${picks}`;
+      }));
     const techniquesSection: string[] = (attribute.selectedOptions && attribute.selectedOptions.length > 0)
       ? [attribute.selectedOptions.join(', ')]
       : [];
 
-    // Always list: primary names first, then techniques/options, then enhancements, then limiters
-    parts.push(...primaryNames, ...(techniquesSection.length ? techniquesSection : []), ...enhancementsSection, ...limitersSection);
+    // Always list: Augmented/Change State/Cognition first (if any), then primary names, then techniques/options, then enhancements, then limiters
+    parts.push(...augmentedSection, ...changeStateSection, ...cognitionSection, ...primaryNames, ...(techniquesSection.length ? techniquesSection : []), ...enhancementsSection, ...limitersSection);
 
     if (parts.length === 0) {
       return '';
@@ -443,6 +485,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const renderAttributeOptions = () => {
     // Do not render options picker for Skills; it uses a dedicated SP editor modal
     if (selectedAttribute && selectedAttribute.key === 'skills') return null;
+    // Do not render dropdowns for Combat Technique; we'll use a free-text field instead
+    if (selectedAttribute && (selectedAttribute.key === 'combat_technique' || selectedAttribute.name.toLowerCase() === 'combat technique')) return null;
     if (selectedAttribute && selectedAttribute.options_per_level && selectedAttribute.options_per_level.length > 0) {
       return Array.from({ length: attributeLevel }, (_, i) => (
         <div key={i} style={{ marginTop: '10px' }}>
@@ -729,6 +773,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           open={isCompanionOpen}
           onClose={() => setIsCompanionOpen(false)}
           initial={companionConfig}
+          defaultLevel={((editingAttribute?.level as any) ?? (attributeLevel as any) ?? 4) as 1 | 2 | 3 | 4 | 5 | 6}
           onSave={(cfg) => {
             setCompanionConfig(cfg);
             setIsCompanionOpen(false);
@@ -1123,6 +1168,99 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
 
               {renderAttributeOptions()}
 
+              {/* Combat Technique: free-text list like Alternate Identity */}
+              {selectedAttribute && ((selectedAttribute.key === 'combat_technique') || (selectedAttribute.name.toLowerCase() === 'combat technique')) && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Techniques</label>
+                  <textarea
+                    value={(selectedOptions || []).join(', ')}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const parsed = raw
+                        .split(/[,\n]/)
+                        .map(s => s.trim())
+                        .filter(Boolean)
+                        .slice(0, Math.max(0, attributeLevel));
+                      setSelectedOptions(parsed);
+                    }}
+                    placeholder={`List techniques (comma or newline separated). Level ${attributeLevel} allows ${attributeLevel} technique${attributeLevel>1?'s':''}.`}
+                    style={{ width: '100%', minHeight: '60px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
+                    className="sheet-input"
+                  />
+                  <div style={{ marginTop: 6, fontSize: 12, color: 'var(--besm-dark-text)' }}>
+                    {selectedOptions.length}/{attributeLevel} selected
+                  </div>
+                </div>
+              )}
+
+              {/* Augmented: choose stat target and toggle active state */}
+              {selectedAttribute && ((selectedAttribute.key === 'augmented') || (selectedAttribute.name.toLowerCase() === 'augmented')) && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Stat Affected</label>
+                  <select
+                    value={String((customInputs as any)?.stat_target || '')}
+                    onChange={(e) => setCustomInputs(prev => ({ ...prev, stat_target: e.target.value }))}
+                    style={styles.filterSelect}
+                    className="sheet-select"
+                  >
+                    <option value="">-- Select a Stat --</option>
+                    <option value="Body">Body</option>
+                    <option value="Mind">Mind</option>
+                    <option value="Soul">Soul</option>
+                  </select>
+                </div>
+              )}
+
+              {/* Change State: choose the state type */}
+              {selectedAttribute && ((selectedAttribute.key === 'change_state') || (selectedAttribute.name.toLowerCase() === 'change state')) && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>State Type</label>
+                  <select
+                    value={String((customInputs as any)?.state_type || '')}
+                    onChange={(e) => setCustomInputs(prev => ({ ...prev, state_type: e.target.value }))}
+                    style={styles.filterSelect}
+                    className="sheet-select"
+                  >
+                    <option value="">-- Select a State --</option>
+                    <option value="Liquid">Liquid</option>
+                    <option value="Gaseous">Gaseous</option>
+                    <option value="Incorporeal">Incorporeal</option>
+                    <option value="Energy">Energy</option>
+                  </select>
+                </div>
+              )}
+
+              {/* Cognition: choose type */}
+              {selectedAttribute && ((selectedAttribute.key === 'cognition') || (selectedAttribute.name.toLowerCase() === 'cognition')) && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Cognition Type</label>
+                  <select
+                    value={String((customInputs as any)?.cognition_type || '')}
+                    onChange={(e) => setCustomInputs(prev => ({ ...prev, cognition_type: e.target.value }))}
+                    style={styles.filterSelect}
+                    className="sheet-select"
+                  >
+                    <option value="">-- Select Type --</option>
+                    <option value="Precognition">Precognition</option>
+                    <option value="Postcognition">Postcognition</option>
+                  </select>
+                </div>
+              )}
+
+              {/* Alternate Identity: user-provided list of identities */}
+              {selectedAttribute && ((selectedAttribute.key === 'alternate_identity') || (selectedAttribute.name.toLowerCase() === 'alternate identity')) && (
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Alternate Identities</label>
+                  <textarea
+                    value={String((customInputs as any)?.alternateIdentities || '')}
+                    onChange={(e) => setCustomInputs(prev => ({ ...prev, alternateIdentities: e.target.value }))}
+                    placeholder={`List identities (comma or newline separated). Level ${attributeLevel} allows ${attributeLevel} identity${attributeLevel>1?'ies':'y'}.`}
+                    style={{ width: '100%', minHeight: '60px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
+                    className="sheet-input"
+                  />
+                </div>
+              )}
+
               {/* Mobile-only attribute description placed after controls */}
               <p className="desc-mobile" style={styles.description}>{selectedAttribute.description}</p>
 
@@ -1289,7 +1427,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                       .map(limiter => (
                       <li key={limiter.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
                         <div style={{display: 'flex', justifyContent: 'space-between'}}>
-                          <span style={{fontWeight: 'bold'}}>{limiter.template.name}</span>
+                          <span style={{fontWeight: 'bold'}}>{limiter.template.name}{(limiter as any)?.focus ? `: ${(limiter as any).focus}` : ''}</span>
                           <div>
                             <span style={{marginRight: '10px'}}>Picks: {limiter.assignments ?? limiter.template.picks}</span>
                             <button 
@@ -1315,16 +1453,27 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 </div>
               )}
 
-              {/* Attribute notes input */}
+              {/* Attribute notes input (collapsible) */}
               <div style={{ marginTop: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Description / Notes</label>
-                <textarea
-                  value={attributeNotes}
-                  onChange={(e) => setAttributeNotes(e.target.value)}
-                  placeholder="Add a description for this attribute..."
-                  style={{ width: '100%', minHeight: '70px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
-                  className="sheet-input"
-                />
+                <button
+                  type="button"
+                  onClick={() => setShowNotes(!showNotes)}
+                  style={{ padding: '8px 12px', backgroundColor: 'var(--besm-yellow)', color: '#000', border: '2px solid black', borderRadius: 5, fontWeight: 'bold' }}
+                >
+                  {showNotes ? 'Hide Notes' : 'Show Notes'} {(!showNotes && attributeNotes) ? '🛈' : ''}
+                </button>
+                {showNotes && (
+                  <div style={{ marginTop: '8px' }}>
+                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Description / Notes</label>
+                    <textarea
+                      value={attributeNotes}
+                      onChange={(e) => setAttributeNotes(e.target.value)}
+                      placeholder="Add a description for this attribute..."
+                      style={{ width: '100%', minHeight: '70px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
+                      className="sheet-input"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Cost and effective level */}
@@ -1500,7 +1649,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     }
                     return baseName;
                   })()}</span>
-                  <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {attr.notes && String(attr.notes).trim().length > 0 && (
+                      <span title="Has notes" style={{ fontSize: 11, background: 'var(--besm-light-bg)', border: '1px solid var(--besm-light-gray)', borderRadius: 999, padding: '2px 6px' }}>🛈 Notes</span>
+                    )}
+                    <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
+                  </div>
                 </div>
                 <div>{(() => { const enh = (attr.enhancements||[]).length; const lim = (attr.limiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0); const eff = Math.max(1, (attr.level||1) - enh + lim); return `Level: ${attr.level}${(enh||lim)?` (${eff})`:''}`; })()}</div>
                 <div>Cost: {attr.cpCost} CP</div>
