@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 interface ModalProps {
   isOpen: boolean;
@@ -55,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="modal-overlay-high-priority"
       style={{
@@ -68,7 +69,7 @@ export const Modal: React.FC<ModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 9999,
+        zIndex: 2147483646,
       }}
       onMouseDown={(e) => {
         // Close only when clicking directly on the overlay, not on children
@@ -90,7 +91,7 @@ export const Modal: React.FC<ModalProps> = ({
           position: 'relative',
           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
           fontFamily: 'var(--font-main)',
-          zIndex: 10000,
+          zIndex: 2147483647,
         }}
         onMouseDown={(e) => {
           // Prevent overlay handler from firing when interacting inside
@@ -142,6 +143,7 @@ export const Modal: React.FC<ModalProps> = ({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
