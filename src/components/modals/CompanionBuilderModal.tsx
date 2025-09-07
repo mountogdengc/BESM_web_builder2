@@ -689,18 +689,23 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                   {filteredAttrLib.map(tpl => (
                     <div key={tpl.key} style={{ padding: 8, borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <div
-                          style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
-                          tabIndex={0}
-                          aria-describedby="entity-sr-desc"
-                          onMouseEnter={(e) => showTip(tpl.description || '', e)}
-                          onMouseMove={moveTip}
-                          onMouseLeave={() => { hideTip(); }}
-                          onFocus={(e) => { setSrText(tpl.description || ''); showTipAtElement(tpl.description || '', e.currentTarget); }}
-                          onBlur={() => { hideTip(); setSrText(''); }}
-                        >
-                          {tpl.name}
+                        <div>
+                          <div
+                            style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
+                            tabIndex={0}
+                            aria-describedby="entity-sr-desc"
+                            onMouseEnter={(e) => showTip(tpl.description || '', e)}
+                            onMouseMove={moveTip}
+                            onMouseLeave={() => { hideTip(); }}
+                            onFocus={(e) => { setSrText(tpl.description || ''); showTipAtElement(tpl.description || '', e.currentTarget); }}
+                            onBlur={() => { hideTip(); setSrText(''); }}
+                          >
+                            {tpl.name}
+                          </div>
+                          <div style={{ fontSize: 12, color: '#666' }}>{tpl.cost_per_level ?? 0} CP / level</div>
                         </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <button
                           type="button"
                           aria-label={`More info about ${tpl.name}`}
@@ -708,9 +713,6 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                           onClick={(e) => openInfoAtElement(tpl.description || '', (e.currentTarget as HTMLElement))}
                           style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
                         >i</button>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>{tpl.cost_per_level ?? 0} CP/Lvl</div>
                         <button style={secondaryButton} onClick={() => addAttr(tpl)}>Add</button>
                       </div>
                     </div>
