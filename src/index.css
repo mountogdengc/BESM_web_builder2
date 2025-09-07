@@ -905,3 +905,27 @@ border-top: 13px solid var(--besm-card-bg);
         transform: scale(0.8) rotate(0deg);
     }
 }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable smooth scrolling and heavy parallax */
+  html:focus-within { scroll-behavior: auto; }
+  body { background-attachment: scroll; }
+
+  /* Minimize all animations and transitions */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Explicitly turn off app-specific animations/effects */
+  .pow-effect { animation: none !important; }
+  .action-burst { animation: none !important; }
+  .stat-value { animation: none !important; }
+  .comic-button::before { transition: none !important; }
+  .comic-button:hover, .comic-button:active { transform: none !important; box-shadow: none !important; }
+  .step-pill, .step-pill .step-number, .progress-bar, .nav-button { transition: none !important; }
+}

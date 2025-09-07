@@ -7,6 +7,8 @@ interface ModalProps {
   children: React.ReactNode;
   maxWidth?: string;
   maxHeight?: string;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -15,12 +17,16 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   children,
   maxWidth = '80%',
-  maxHeight = '80vh'
+  maxHeight = '80vh',
+  closeOnBackdropClick = true,
+  closeOnEscape = true,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
+      if (!closeOnEscape) return;
       if (event.key === 'Escape') {
         onClose();
       }
@@ -30,6 +36,14 @@ export const Modal: React.FC<ModalProps> = ({
       document.addEventListener('keydown', handleEsc);
       document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
       document.body.classList.add('modal-open'); // Disable interactions behind modal and adjust z-index stacking
+      // Move focus to first focusable element for accessibility
+      setTimeout(() => {
+        const root = modalRef.current;
+        if (!root) return;
+        const selectors = 'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])';
+        const focusables = Array.from(root.querySelectorAll<HTMLElement>(selectors)).filter(el => !el.hasAttribute('disabled'));
+        (focusables[0] || closeBtnRef.current || root).focus();
+      }, 0);
     }
 
     return () => {
@@ -37,7 +51,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = 'auto'; // Restore scrolling when modal is closed
       document.body.classList.remove('modal-open');
     };
-  }, [isOpen]);
+  }, [isOpen, closeOnEscape]);
 
   if (!isOpen) return null;
 
@@ -58,7 +72,7 @@ export const Modal: React.FC<ModalProps> = ({
       }}
       onMouseDown={(e) => {
         // Close only when clicking directly on the overlay, not on children
-        if (e.target === e.currentTarget) {
+        if (closeOnBackdropClick && e.target === e.currentTarget) {
           onClose();
         }
       }}
@@ -82,11 +96,37 @@ export const Modal: React.FC<ModalProps> = ({
           // Prevent overlay handler from firing when interacting inside
           e.stopPropagation();
         }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        onKeyDown={(e) => {
+          if (e.key !== 'Tab') return;
+          const root = modalRef.current;
+          if (!root) return;
+          const selectors = 'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])';
+          const focusables = Array.from(root.querySelectorAll<HTMLElement>(selectors)).filter(el => !el.hasAttribute('disabled'));
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement as HTMLElement | null;
+          if (e.shiftKey) {
+            if (active === first || !root.contains(active)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (active === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h2 style={{ margin: 0, color: 'var(--besm-purple)', fontSize: '1.5rem' }}>{title}</h2>
+          <h2 id="modal-title" style={{ margin: 0, color: 'var(--besm-purple)', fontSize: '1.5rem' }}>{title}</h2>
           <button
             onClick={onClose}
+            ref={closeBtnRef}
             style={{
               background: 'none',
               border: 'none',

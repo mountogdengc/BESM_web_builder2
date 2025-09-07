@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { ATTRIBUTES_LIBRARY, calculateAttributeCost, getAttributeByKey } from '../../data/attributesLibrary';
 import type { AttributeTemplate } from '../../data/attributesLibrary';
@@ -133,12 +133,41 @@ const contentPanelStyle: React.CSSProperties = {
 };
 
 export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ open, onClose, initial, onSave, defaultLevel }) => {
-  // Name and Level
+  // Name and Level (level is read-only here; managed by the owning attribute)
   const [name, setName] = useState<string>(initial?.name ?? 'Companion (4 CP)');
-  const [level, setLevel] = useState<1 | 2 | 3 | 4 | 5 | 6>((initial?.level as any) ?? (defaultLevel as any) ?? 4);
+  const level = ((initial?.level as any) ?? (defaultLevel as any) ?? 4) as 1 | 2 | 3 | 4 | 5 | 6;
 
   // Tabs
   const [activeTab, setActiveTab] = useState<TabKey>('stats');
+  const [focusedTab, setFocusedTab] = useState<TabKey | null>(null);
+  const tabRefs = useRef<Record<TabKey, HTMLButtonElement | null>>({ stats: null, attributes: null, defects: null, description: null });
+
+  // Accessibility/user preference toggles
+  const [readingMode, setReadingMode] = useState<boolean>(false);
+  const [disableHoverTooltips, setDisableHoverTooltips] = useState<boolean>(false);
+  const [prefsOpen, setPrefsOpen] = useState<boolean>(false);
+  const prefsBtnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!prefsOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPrefsOpen(false); };
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      const btn = prefsBtnRef.current;
+      const menu = document.getElementById('companion-prefs-menu');
+      if (btn && btn.contains(target)) return;
+      if (menu && menu.contains(target)) return;
+      setPrefsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onClick); };
+  }, [prefsOpen]);
+  // Dirty tracking to prevent accidental loss of data
+  const [isDirty, setIsDirty] = useState<boolean>(false);
+  const markDirty = () => setIsDirty(true);
+  // In-app confirm dialog for cancel/close
+  const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
 
   // Stats
   const [stats, setStats] = useState<CompanionStats>({
@@ -147,11 +176,17 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     soul: clampNonNegativeInt(initial?.stats?.soul ?? 0),
   });
 
-  // Description
+  // Description and basic identity/meta fields
   const [description, setDescription] = useState<string>(initial?.description ?? '');
+  const [identity, setIdentity] = useState<string>('');
+  const [homeworld, setHomeworld] = useState<string>('');
+  const [race, setRace] = useState<string>('');
+  const [gender, setGender] = useState<string>('');
+  const [heightTxt, setHeightTxt] = useState<string>('');
+  const [weightTxt, setWeightTxt] = useState<string>('');
 
   // Budget: Companion gives 10 CP per attribute level (BESM rule)
-  const budgetCP = useMemo(() => (Number(level) || 0) * 10, [level]);
+  const budgetCP = (Number(level) || 0) * 10;
 
   // Selected attributes for the companion (simple: template + level)
   type SelAttr = { id: string; template: AttributeTemplate; level: number; notes?: string; enhancements?: AttributeEnhancement[]; limiters?: AttributeLimiter[] };
@@ -159,10 +194,68 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
   type SelDefect = { id: string; template: DefectTemplate; rank: number; notes?: string };
   const [selectedDefects, setSelectedDefects] = useState<SelDefect[]>([]);
 
+  // Simple tooltip for long descriptions on hover
+  const [tip, setTip] = useState<{ text: string; x: number; y: number; visible: boolean }>({ text: '', x: 0, y: 0, visible: false });
+  const [srText, setSrText] = useState<string>('');
+  const [srAnnounce, setSrAnnounce] = useState<string>('');
+  // Clickable info popover (focusable, dismissable)
+  const [infoPop, setInfoPop] = useState<{ text: string; x: number; y: number; visible: boolean }>({ text: '', x: 0, y: 0, visible: false });
+  const infoCloseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!infoPop.visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInfoPop(prev => ({ ...prev, visible: false }));
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    // Focus the close button for immediate keyboard access
+    setTimeout(() => infoCloseRef.current?.focus(), 0);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [infoPop.visible]);
+  const showTip = (text: string, e: React.MouseEvent) => {
+    if (!text) return;
+    if (disableHoverTooltips) return;
+    setTip({ text, x: e.clientX + 12, y: e.clientY + 12, visible: true });
+  };
+  const moveTip = (e: React.MouseEvent) => {
+    if (disableHoverTooltips) return;
+    setTip(prev => prev.visible ? { ...prev, x: e.clientX + 12, y: e.clientY + 12 } : prev);
+  };
+  const hideTip = () => setTip(prev => ({ ...prev, visible: false }));
+  const showTipAtElement = (text: string, el: HTMLElement) => {
+    if (!text || !el) return;
+    const rect = el.getBoundingClientRect();
+    setTip({ text, x: rect.left + 12, y: rect.bottom + 8, visible: true });
+  };
+  const openInfoAtElement = (text: string, el: HTMLElement) => {
+    if (!text || !el) return;
+    const rect = el.getBoundingClientRect();
+    setInfoPop({ text, x: rect.left + 12, y: rect.bottom + 8, visible: true });
+  };
+  const closeInfo = () => setInfoPop(prev => ({ ...prev, visible: false }));
+
+  // Handle guarded close to prevent data loss
+  const handleRequestClose = () => {
+    if (isDirty) { setConfirmOpen(true); return; }
+    onClose();
+  };
+
+  // Tiered stat cost per BESM rule used elsewhere: 2/pt to 12, then 4/pt after
+  const statCostTotal = (value: number) => {
+    if (value <= 0) return 0;
+    return value <= 12 ? value * 2 : 24 + (value - 12) * 4;
+  };
+  const statsCost = useMemo(() => (
+    statCostTotal(stats.body) +
+    statCostTotal(stats.mind) +
+    statCostTotal(stats.soul)
+  ), [stats]);
+
   // Compute CP spent from selected attributes (Enhancements/Limiters to be added later, do not affect cost per rules)
   const attrsCost = useMemo(() => selectedAttrs.reduce((sum, a) => sum + calculateAttributeCost(a.template as any, a.level), 0), [selectedAttrs]);
   const defectsRefund = useMemo(() => selectedDefects.reduce((sum, d) => sum + calculateDefectBonus(d.template as any, d.rank), 0), [selectedDefects]);
-  const computedSpentCP = Math.max(0, attrsCost - defectsRefund);
+  const computedSpentCP = Math.max(0, statsCost + attrsCost - defectsRefund);
   const remainingCP = Math.max(0, budgetCP - computedSpentCP);
 
   // Aggregate derived bonuses from selected attributes that declare stat_mods.derived
@@ -297,13 +390,17 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     }
   }, [open, initial]);
 
-  const handleLevelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = Math.min(6, Math.max(1, Math.trunc(Number(e.target.value) || 1)));
-    setLevel(next as 1 | 2 | 3 | 4 | 5 | 6);
-  };
+  // Level is supplied by the owning attribute; editing is disabled in this modal
 
+  const MAX_STAT = 20;
   const bumpStat = (key: keyof CompanionStats, delta: number) => {
-    setStats(s => ({ ...s, [key]: Math.max(0, (s[key] as number || 0) + delta) }));
+    setStats(s => {
+      const next = Math.max(0, (s[key] as number || 0) + delta);
+      const out = { ...s, [key]: next };
+      setSrAnnounce(`${String(key).charAt(0).toUpperCase() + String(key).slice(1)} set to ${next}`);
+      markDirty();
+      return out;
+    });
   };
   // Attribute selection helpers
   const [attrSearch, setAttrSearch] = useState('');
@@ -317,9 +414,17 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     const exists = selectedAttrs.some(sa => sa.template.key === tpl.key);
     if (exists) return;
     setSelectedAttrs(prev => [...prev, { id: `${tpl.key}-${Date.now()}`, template: tpl, level: 1, enhancements: [], limiters: [] }]);
+    markDirty();
   };
-  const removeAttr = (id: string) => setSelectedAttrs(prev => prev.filter(a => a.id !== id));
-  const updateAttrLevel = (id: string, lvl: number) => setSelectedAttrs(prev => prev.map(a => a.id === id ? { ...a, level: Math.max(1, Math.trunc(lvl || 1)) } : a));
+  const removeAttr = (id: string) => { setSelectedAttrs(prev => prev.filter(a => a.id !== id)); markDirty(); };
+  const updateAttrLevel = (id: string, lvl: number) => setSelectedAttrs(prev => prev.map(a => {
+    if (a.id !== id) return a;
+    const maxL = (a.template as any)?.max_level ?? 20;
+    const next = Math.min(maxL, Math.max(1, Math.trunc(lvl || 1)));
+    setSrAnnounce(`${a.template.name} level set to ${next}`);
+    markDirty();
+    return { ...a, level: next };
+  }));
 
   // Enhancement / Limiter modals integration
   const [enhModalOpen, setEnhModalOpen] = useState(false);
@@ -359,17 +464,32 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     if (exists) return;
     const initialRank = Math.min(1, tpl.max_rank || 1) || 1;
     setSelectedDefects(prev => [...prev, { id: `${tpl.key}-${Date.now()}`, template: tpl, rank: initialRank }]);
+    markDirty();
   };
-  const removeDefect = (id: string) => setSelectedDefects(prev => prev.filter(d => d.id !== id));
-  const updateDefectRank = (id: string, r: number) => setSelectedDefects(prev => prev.map(d => d.id === id ? { ...d, rank: Math.min(Math.max(1, Math.trunc(r || 1)), d.template.max_rank) } : d));
-  const updateDefectNotes = (id: string, notes: string) => setSelectedDefects(prev => prev.map(d => d.id === id ? { ...d, notes } : d));
+  const removeDefect = (id: string) => { setSelectedDefects(prev => prev.filter(d => d.id !== id)); markDirty(); };
+  const updateDefectRank = (id: string, r: number) => setSelectedDefects(prev => prev.map(d => {
+    if (d.id !== id) return d;
+    markDirty();
+    return { ...d, rank: Math.min(Math.max(1, Math.trunc(r || 1)), d.template.max_rank) };
+  }));
+  const updateDefectNotes = (id: string, notes: string) => setSelectedDefects(prev => prev.map(d => { if (d.id !== id) return d; markDirty(); return { ...d, notes }; }));
 
   const handleSave = () => {
+    const metaLines = [
+      identity && `Identity / Alias: ${identity}`,
+      homeworld && `Homeworld / Habitat: ${homeworld}`,
+      race && `Race: ${race}`,
+      gender && `Gender: ${gender}`,
+      heightTxt && `Height: ${heightTxt}`,
+      weightTxt && `Weight: ${weightTxt}`,
+    ].filter(Boolean).join('\n');
+    const combinedDescription = [metaLines, description?.trim()].filter(Boolean).join('\n\n');
+
     const payload: CompanionConfig = {
       name: name?.trim() || 'Companion',
       level: level,
       stats,
-      description: description?.trim() || undefined,
+      description: combinedDescription || undefined,
       spentCP: computedSpentCP,
       attributes: selectedAttrs.map(a => ({
         key: a.template.key,
@@ -397,6 +517,8 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
       }
     };
     onSave(payload);
+    setSrAnnounce('Companion saved');
+    setIsDirty(false);
     onClose();
   };
 
@@ -409,29 +531,20 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         <input
           type="text"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => { setName(e.target.value); markDirty(); }}
           style={textInputStyle}
           className="sheet-input"
           placeholder="Companion Name"
         />
       </div>
-      <div style={{ width: 140 }}>
+      {/* Companion Level is managed on the attribute itself; shown here for reference only */}
+      <div style={{ minWidth: 140 }}>
         <label style={labelStyle}>Companion Level</label>
-        <input
-          type="number"
-          min={1}
-          max={6}
-          step={1}
-          value={level}
-          onChange={handleLevelChange}
-          style={numberInputStyle}
-          className="sheet-input"
-        />
+        <div style={{ fontWeight: 800, color: 'var(--besm-dark-text)', padding: '8px 10px' }}>Level {level}</div>
       </div>
       <div style={{ marginLeft: 'auto', textAlign: 'right', minWidth: 260 }}>
         <div style={{ color: 'var(--besm-dark-text)', fontWeight: 700 }}>CP Budget: {budgetCP}</div>
-        <div style={{ color: 'var(--besm-dark-text)' }}>CP Spent: {computedSpentCP}</div>
-        <div style={{ color: 'var(--besm-dark-text)', fontSize: 12 }}>Cost: {attrsCost} • Refund: {defectsRefund}</div>
+        <div style={{ color: 'var(--besm-dark-text)', fontWeight: 700 }}>CP Spent: {computedSpentCP}</div>
         <div style={{ color: 'var(--besm-purple)', fontWeight: 800 }}>CP Remaining: {remainingCP}</div>
         <div style={{ marginTop: 6, background: '#eee', height: 8, borderRadius: 999, overflow: 'hidden' }}>
           <div style={{ width: `${Math.min(100, Math.round((computedSpentCP / Math.max(1, budgetCP)) * 100))}%`, height: '100%', background: 'var(--besm-pink)' }} />
@@ -441,29 +554,98 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
   );
 
   const tabs = (
-    <div style={{ display: 'flex', gap: 8, margin: '8px 0 12px 0' }}>
-      {tabOrder.map(t => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, margin: '8px 0 12px 0', position: 'relative' }} role="tablist" aria-label="Companion editor sections">
+      <div style={{ display: 'flex', gap: 8 }}>
+        {tabOrder.map((t, idx) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={activeTab === t.key}
+            aria-controls={`companion-tabpanel-${t.key}`}
+            tabIndex={0}
+            ref={(el) => { tabRefs.current[t.key] = el; }}
+            onFocus={() => setFocusedTab(t.key)}
+            onBlur={() => setFocusedTab(null)}
+            onClick={() => setActiveTab(t.key)}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              e.preventDefault();
+              const count = tabOrder.length;
+              const currentIndex = idx;
+              const nextIndex = e.key === 'ArrowRight'
+                ? (currentIndex + 1) % count
+                : (currentIndex - 1 + count) % count;
+              const nextKey = tabOrder[nextIndex].key;
+              setActiveTab(nextKey);
+              setFocusedTab(nextKey);
+              const nextBtn = tabRefs.current[nextKey];
+              if (nextBtn) nextBtn.focus();
+            }}
+            style={{
+              ...buttonBase,
+              background: activeTab === t.key ? 'var(--besm-purple)' : 'white',
+              color: activeTab === t.key ? 'white' : 'var(--besm-dark-text)',
+              border: '2px solid var(--besm-purple)',
+              outline: 'none',
+              boxShadow: focusedTab === t.key
+                ? '0 0 0 3px #ffffff, 0 0 0 6px var(--besm-pink)'
+                : 'none',
+              transition: 'box-shadow 120ms ease-in-out'
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
         <button
-          key={t.key}
-          onClick={() => setActiveTab(t.key)}
+          ref={prefsBtnRef}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={prefsOpen}
+          onClick={() => setPrefsOpen(v => !v)}
           style={{
             ...buttonBase,
-            background: activeTab === t.key ? 'var(--besm-purple)' : 'white',
-            color: activeTab === t.key ? 'white' : 'var(--besm-dark-text)',
+            background: 'white',
+            color: 'var(--besm-dark-text)',
             border: '2px solid var(--besm-purple)'
           }}
+          title="Preferences"
         >
-          {t.label}
+          ⚙
         </button>
-      ))}
+      </div>
+      {prefsOpen && (
+        <div
+          id="companion-prefs-menu"
+          role="menu"
+          style={{ position: 'absolute', right: 0, top: '100%', marginTop: 6, background: '#fff', border: '2px solid var(--besm-purple)', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.2)', padding: 6, zIndex: 10002, minWidth: 180 }}
+        >
+          <button
+            role="menuitemcheckbox"
+            aria-checked={readingMode}
+            onClick={() => setReadingMode(v => !v)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '6px 8px', border: '1px solid #eee', background: '#fff', color: 'var(--besm-dark-text)', borderRadius: 6, cursor: 'pointer' }}
+          >
+            <span>Reading</span>
+            <span>{readingMode ? '✔' : ''}</span>
+          </button>
+          <button
+            role="menuitemcheckbox"
+            aria-checked={disableHoverTooltips}
+            onClick={() => setDisableHoverTooltips(v => !v)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '6px 8px', border: '1px solid #eee', background: '#fff', color: 'var(--besm-dark-text)', borderRadius: 6, cursor: 'pointer', marginTop: 6 }}
+          >
+            <span>No Hover</span>
+            <span>{disableHoverTooltips ? '✔' : ''}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 
   const statsTab = (
     <div>
-      <p style={{ marginTop: 0, marginBottom: 10, color: 'var(--besm-dark-text)' }}>
-        Stats represent your companion's basic capabilities.
-      </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
         {/* Body */}
         <div style={{ border: '2px solid var(--besm-purple)', borderRadius: 12, padding: 10, background: '#fff' }}>
@@ -474,11 +656,13 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('body', -1); }
               if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('body', 1); }
+              if (e.key === 'Home') { e.preventDefault(); setStats(s => { const out = { ...s, body: 0 }; setSrAnnounce('Body set to 0'); return out; }); }
+              if (e.key === 'End') { e.preventDefault(); setStats(s => { const out = { ...s, body: MAX_STAT }; setSrAnnounce(`Body set to ${MAX_STAT}`); return out; }); }
             }}
             aria-label="Body level stepper"
           >
             <button type="button" onClick={() => bumpStat('body', -1)} style={circlePinkLight}>-</button>
-            <div style={circleBlue}>{stats.body}</div>
+            <div style={circleBlue} aria-live="polite" aria-atomic="true">{stats.body}</div>
             <button type="button" onClick={() => bumpStat('body', 1)} style={circlePink}>+</button>
           </div>
         </div>
@@ -491,11 +675,13 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('mind', -1); }
               if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('mind', 1); }
+              if (e.key === 'Home') { e.preventDefault(); setStats(s => { const out = { ...s, mind: 0 }; setSrAnnounce('Mind set to 0'); return out; }); }
+              if (e.key === 'End') { e.preventDefault(); setStats(s => { const out = { ...s, mind: MAX_STAT }; setSrAnnounce(`Mind set to ${MAX_STAT}`); return out; }); }
             }}
             aria-label="Mind level stepper"
           >
             <button type="button" onClick={() => bumpStat('mind', -1)} style={circlePinkLight}>-</button>
-            <div style={circleBlue}>{stats.mind}</div>
+            <div style={circleBlue} aria-live="polite" aria-atomic="true">{stats.mind}</div>
             <button type="button" onClick={() => bumpStat('mind', 1)} style={circlePink}>+</button>
           </div>
         </div>
@@ -508,11 +694,13 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpStat('soul', -1); }
               if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpStat('soul', 1); }
+              if (e.key === 'Home') { e.preventDefault(); setStats(s => { const out = { ...s, soul: 0 }; setSrAnnounce('Soul set to 0'); return out; }); }
+              if (e.key === 'End') { e.preventDefault(); setStats(s => { const out = { ...s, soul: MAX_STAT }; setSrAnnounce(`Soul set to ${MAX_STAT}`); return out; }); }
             }}
             aria-label="Soul level stepper"
           >
             <button type="button" onClick={() => bumpStat('soul', -1)} style={circlePinkLight}>-</button>
-            <div style={circleBlue}>{stats.soul}</div>
+            <div style={circleBlue} aria-live="polite" aria-atomic="true">{stats.soul}</div>
             <button type="button" onClick={() => bumpStat('soul', 1)} style={circlePink}>+</button>
           </div>
         </div>
@@ -566,27 +754,68 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               className="sheet-input"
             />
           </div>
-          <div style={{ maxHeight: 260, overflow: 'auto' }}>
+          <div style={{ height: 330, overflow: 'auto' }}>
             {filteredAttrLib.map(tpl => (
               <div key={tpl.key} style={{ padding: 8, borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <div style={{ fontWeight: 700 }}>{tpl.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>{tpl.cost_per_level ?? 0} CP/Lvl</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div
+                    style={{ fontWeight: 700 }}
+                    tabIndex={0}
+                    aria-describedby="companion-sr-desc"
+                    onMouseEnter={(e) => showTip(tpl.description || '', e)}
+                    onMouseMove={moveTip}
+                    onMouseLeave={() => { hideTip(); }}
+                    onFocus={(e) => { setSrText(tpl.description || ''); showTipAtElement(tpl.description || '', e.currentTarget); }}
+                    onBlur={() => { hideTip(); setSrText(''); }}
+                  >
+                    {tpl.name}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`More info about ${tpl.name}`}
+                    aria-haspopup="dialog"
+                    onClick={(e) => openInfoAtElement(tpl.description || '', (e.currentTarget as HTMLElement))}
+                    style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                  >i</button>
                 </div>
-                <button style={secondaryButton} onClick={() => addAttr(tpl)}>Add</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>{tpl.cost_per_level ?? 0} CP/Lvl</div>
+                  <button style={secondaryButton} onClick={() => addAttr(tpl)}>Add</button>
+                </div>
               </div>
             ))}
           </div>
         </div>
         <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Selected Attributes</div>
+          <div style={{ height: 330, overflow: 'auto', paddingRight: 4 }}>
           {selectedAttrs.length === 0 && (
             <div style={{ color: 'var(--besm-dark-text)' }}>No attributes selected.</div>
           )}
           {selectedAttrs.map(sa => (
             <div key={sa.id} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, marginBottom: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ fontWeight: 700 }}>{sa.template.name}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div
+                    style={{ fontWeight: 700 }}
+                    tabIndex={0}
+                    aria-describedby="companion-sr-desc"
+                    onMouseEnter={(e) => showTip((sa.template as any).description || '', e)}
+                    onMouseMove={moveTip}
+                    onMouseLeave={() => { hideTip(); }}
+                    onFocus={(e) => { setSrText((sa.template as any).description || ''); showTipAtElement((sa.template as any).description || '', e.currentTarget); }}
+                    onBlur={() => { hideTip(); setSrText(''); }}
+                  >
+                    {sa.template.name}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`More info about ${sa.template.name}`}
+                    aria-haspopup="dialog"
+                    onClick={(e) => openInfoAtElement((sa.template as any).description || '', (e.currentTarget as HTMLElement))}
+                    style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                  >i</button>
+                </div>
                 <button style={{ ...secondaryButton, background: 'var(--besm-red)', color: 'white' }} onClick={() => removeAttr(sa.id)}>Remove</button>
               </div>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
@@ -597,11 +826,13 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); updateAttrLevel(sa.id, sa.level - 1); }
                     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); updateAttrLevel(sa.id, sa.level + 1); }
+                    if (e.key === 'Home') { e.preventDefault(); updateAttrLevel(sa.id, 1); }
+                    if (e.key === 'End') { e.preventDefault(); const maxL = (sa.template as any)?.max_level ?? 20; updateAttrLevel(sa.id, maxL); }
                   }}
                   aria-label={`${sa.template.name} level stepper`}
                 >
                   <button type="button" onClick={() => updateAttrLevel(sa.id, sa.level - 1)} style={circlePinkLight} aria-label={`Decrease ${sa.template.name} level`}>-</button>
-                  <div style={circleBlue} aria-live="polite">{sa.level}</div>
+                  <div style={circleBlue} aria-live="polite" aria-atomic="true">{sa.level}</div>
                   <button type="button" onClick={() => updateAttrLevel(sa.id, sa.level + 1)} style={circlePink} aria-label={`Increase ${sa.template.name} level`}>+</button>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calcEffectiveLevel(sa)}</div>
@@ -613,6 +844,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </div>
@@ -632,11 +864,18 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               className="sheet-input"
             />
           </div>
-          <div style={{ maxHeight: 260, overflow: 'auto' }}>
+          <div style={{ height: 330, overflow: 'auto' }}>
             {filteredDefectsLib.map(tpl => (
               <div key={tpl.key} style={{ padding: 8, borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontWeight: 700 }}>{tpl.name}</div>
+                  <div
+                    style={{ fontWeight: 700 }}
+                    onMouseEnter={(e) => showTip(tpl.description || '', e)}
+                    onMouseMove={moveTip}
+                    onMouseLeave={hideTip}
+                  >
+                    {tpl.name}
+                  </div>
                   <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Refund {tpl.cp_refund} CP / rank • Max {tpl.max_rank}</div>
                 </div>
                 <button style={secondaryButton} onClick={() => addDefect(tpl)}>Add</button>
@@ -646,28 +885,50 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         </div>
         <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Selected Defects</div>
-          {selectedDefects.length === 0 && (
-            <div style={{ color: 'var(--besm-dark-text)' }}>No defects selected.</div>
-          )}
-          {selectedDefects.map(sd => (
-            <div key={sd.id} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, marginBottom: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ fontWeight: 700 }}>{sd.template.name}</div>
-                <button style={{ ...secondaryButton, background: 'var(--besm-red)', color: 'white' }} onClick={() => removeDefect(sd.id)}>Remove</button>
-              </div>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
-                <label style={labelStyle}>Rank</label>
-                <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} className="sheet-input" />
-                <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template as any, sd.rank)} CP</div>
-              </div>
-              {sd.template.requires_description && (
-                <div style={{ marginTop: 8 }}>
-                  <label style={labelStyle}>Notes / Details</label>
-                  <textarea value={sd.notes || ''} onChange={(e) => updateDefectNotes(sd.id, e.target.value)} rows={3} style={{ ...textInputStyle, resize: 'vertical' }} className="sheet-input" placeholder="Describe specifics for this defect" />
+          <div style={{ height: 330, overflow: 'auto', paddingRight: 4 }}>
+            {selectedDefects.length === 0 && (
+              <div style={{ color: 'var(--besm-dark-text)' }}>No defects selected.</div>
+            )}
+            {selectedDefects.map(sd => (
+              <div key={sd.id} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, marginBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div
+                      style={{ fontWeight: 700 }}
+                      tabIndex={0}
+                      aria-describedby="companion-sr-desc"
+                      onMouseEnter={(e) => showTip((sd.template as any).description || '', e)}
+                      onMouseMove={moveTip}
+                      onMouseLeave={() => { hideTip(); }}
+                      onFocus={(e) => { setSrText((sd.template as any).description || ''); showTipAtElement((sd.template as any).description || '', e.currentTarget); }}
+                      onBlur={() => { hideTip(); setSrText(''); }}
+                    >
+                      {sd.template.name}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`More info about ${sd.template.name}`}
+                      aria-haspopup="dialog"
+                      onClick={(e) => openInfoAtElement((sd.template as any).description || '', (e.currentTarget as HTMLElement))}
+                      style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                    >i</button>
+                  </div>
+                  <button style={{ ...secondaryButton, background: 'var(--besm-red)', color: 'white' }} onClick={() => removeDefect(sd.id)}>Remove</button>
                 </div>
-              )}
-            </div>
-          ))}
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
+                  <label style={labelStyle}>Rank</label>
+                  <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} className="sheet-input" />
+                  <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template as any, sd.rank)} CP</div>
+                </div>
+                  {sd.template.requires_description && (
+                    <div style={{ marginTop: 8 }}>
+                      <label style={labelStyle}>Notes / Details</label>
+                      <textarea value={sd.notes || ''} onChange={(e) => updateDefectNotes(sd.id, e.target.value)} rows={3} style={{ ...textInputStyle, resize: 'vertical' }} className="sheet-input" placeholder="Describe specifics for this defect" />
+                    </div>
+                  )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -677,20 +938,53 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
 
   const descriptionTab = (
     <div>
+      {/* Reading mode toggleable container */}
+      <div style={readingMode ? { lineHeight: 1.6, letterSpacing: 0.3 } as React.CSSProperties : undefined}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+        <div>
+          <label style={labelStyle}>Identity / Alias</label>
+          <input type="text" value={identity} onChange={(e) => { setIdentity(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., The Silver Fox" />
+        </div>
+        <div>
+          <label style={labelStyle}>Homeworld / Habitat</label>
+          <input type="text" value={homeworld} onChange={(e) => { setHomeworld(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., Veldora Prime" />
+        </div>
+        <div>
+          <label style={labelStyle}>Race</label>
+          <input type="text" value={race} onChange={(e) => { setRace(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., Andronian" />
+        </div>
+        <div>
+          <label style={labelStyle}>Gender</label>
+          <input type="text" value={gender} onChange={(e) => { setGender(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., Female" />
+        </div>
+        <div>
+          <label style={labelStyle}>Height</label>
+          <input type="text" value={heightTxt} onChange={(e) => { setHeightTxt(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., 1.8 m" />
+        </div>
+        <div>
+          <label style={labelStyle}>Weight</label>
+          <input type="text" value={weightTxt} onChange={(e) => { setWeightTxt(e.target.value); markDirty(); }} style={textInputStyle} className="sheet-input" placeholder="e.g., 72 kg" />
+        </div>
+      </div>
       <label style={labelStyle}>Description / Notes</label>
       <textarea
         value={description}
-        onChange={(e) => setDescription(e.target.value)}
+        onChange={(e) => { setDescription(e.target.value); markDirty(); }}
         rows={6}
-        style={{ ...textInputStyle, resize: 'vertical' }}
+        style={{ ...textInputStyle, resize: 'vertical', height: 160 }}
         className="sheet-input"
         placeholder="Background, appearance, role, etc."
       />
+      </div>
     </div>
   );
 
   return (
-    <Modal isOpen={open} onClose={onClose} title="Edit Companion" maxWidth="900px">
+    <Modal isOpen={open} onClose={handleRequestClose} title="Edit Companion" maxWidth="900px" closeOnBackdropClick={false} closeOnEscape={false}>
+      {/* Hidden SR instructions */}
+      <div style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} aria-live="polite">
+        Companion editor. Tabs are Stats, Attributes, Defects, and Description. Use Left and Right arrow keys to switch tabs. Use arrow keys to change steppers; Home and End jump to minimum and maximum.
+      </div>
       {header}
       {tabs}
       <div style={contentPanelStyle}>
@@ -702,7 +996,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
         <div>
-          <button style={secondaryButton} onClick={onClose}>Cancel</button>
+          <button style={secondaryButton} onClick={handleRequestClose}>Cancel</button>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button style={secondaryButton} onClick={() => {/* Placeholder for import from library */}}>Import from Library</button>
@@ -710,7 +1004,86 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
           <button style={primaryButton} onClick={handleSave}>Save</button>
         </div>
       </div>
+      {/* Screen-reader description region */}
+      <div id="companion-sr-desc" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} aria-live="polite" aria-atomic="true">{srText}</div>
+      {/* Screen-reader announcements for steppers */}
+      <div id="companion-sr-announce" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} aria-live="polite" aria-atomic="true">{srAnnounce}</div>
 
+      {/* Screen-reader description region */}
+      <div id="companion-sr-desc" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} aria-live="polite" aria-atomic="true">{srText}</div>
+      {/* Screen-reader announcements for steppers */}
+      <div id="companion-sr-announce" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} aria-live="polite" aria-atomic="true">{srAnnounce}</div>
+
+      {tip.visible && tip.text && (
+        <div
+          style={{
+            position: 'fixed',
+            left: tip.x,
+            top: tip.y,
+            width: 320,
+            maxWidth: 320,
+            background: 'white',
+            border: '1px solid #ccc',
+            borderRadius: 6,
+            padding: '8px 10px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+            color: 'var(--besm-dark-text)',
+            fontSize: 12,
+            lineHeight: 1.35,
+            zIndex: 10001,
+            pointerEvents: 'none',
+            whiteSpace: 'normal',
+          }}
+        >
+          {tip.text}
+        </div>
+      )}
+
+      {infoPop.visible && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, background: 'transparent', zIndex: 10001 }} onClick={closeInfo} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Description"
+            style={{
+              position: 'fixed',
+              left: infoPop.x,
+              top: infoPop.y,
+              width: 360,
+              maxWidth: 360,
+              background: 'white',
+              border: '2px solid var(--besm-purple)',
+              borderRadius: 8,
+              padding: 12,
+              boxShadow: '0 4px 10px rgba(0,0,0,0.25)',
+              color: 'var(--besm-dark-text)',
+              fontSize: 12,
+              lineHeight: 1.4,
+              zIndex: 10002,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <div style={{ fontWeight: 800, color: 'var(--besm-purple)' }}>Details</div>
+              <button ref={infoCloseRef} onClick={closeInfo} style={{ border: '1px solid #ccc', background: '#fff', padding: '2px 8px', borderRadius: 6, cursor: 'pointer' }}>Close</button>
+            </div>
+            <div>{infoPop.text || 'No description available.'}</div>
+          </div>
+        </>
+      )}
+
+      {confirmOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 10003, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div role="dialog" aria-modal="true" aria-label="Discard changes" style={{ background: '#fff', color: 'var(--besm-dark-text)', border: '2px solid var(--besm-purple)', borderRadius: 8, padding: 16, width: 360, boxShadow: '0 6px 16px rgba(0,0,0,0.35)' }}>
+            <div style={{ fontWeight: 800, marginBottom: 8 }}>Discard changes?</div>
+            <div style={{ fontSize: 13, marginBottom: 12 }}>You have unsaved changes. Are you sure you want to close without saving?</div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button onClick={() => setConfirmOpen(false)} style={{ ...secondaryButton }}>Keep Editing</button>
+              <button onClick={() => { setConfirmOpen(false); setIsDirty(false); onClose(); }} style={{ ...primaryButton, background: 'var(--besm-red)' }}>Discard</button>
+            </div>
+          </div>
+        </div>
+      )}
       {enhModalOpen && activeAttrForMods && (
         <EnhancementsModal
           isOpen={enhModalOpen}
