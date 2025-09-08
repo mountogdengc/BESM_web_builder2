@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Character } from '../types/character';
-import { RANK_VALUES } from '../data/gameData';
-import { Upload, Camera, Move, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { Camera, Move, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 const FASERIPD = [
   { key: 'fighting', label: 'F' },
@@ -14,6 +13,9 @@ const FASERIPD = [
   { key: 'dynamic', label: 'D' },
 ];
 
+// Inline rank constants (previously imported from gameData)
+const RANK_VALUES: string[] = ['SH00','PR02','PR04','TY06','GD10','EX20','RM30','IN40','AM50','MG75','UN100','AS150','LG200','WN500','DV1000','GL3000','CZ5000','+1RS'];
+
 const RANK_LABELS: Record<string, string> = {
   PR04: 'PR', TY06: 'TY', GD10: 'GD', EX20: 'EX', RM30: 'RM', IN40: 'IN', AM50: 'AM', MG75: 'MG', UN100: 'UN', AS150: 'AS', LG200: 'LG', WN500: 'WN', DV1000: 'DV', GL3000: 'GL', CZ5000: 'CZ'
 };
@@ -25,21 +27,10 @@ const CAMPAIGN_LIMITS: Record<string, string> = {
   godlike: 'DV1000',
 };
 
-const SUPER_EMOJIS = ['🦸', '🦸‍♂️', '🦸‍♀️', '🦹', '🦹‍♂️', '🦹‍♀️'];
-function getRandomEmoji(name: string) {
-  let code = 0;
-  for (let i = 0; i < name.length; i++) code += name.charCodeAt(i);
-  return SUPER_EMOJIS[code % SUPER_EMOJIS.length];
-}
-
 function getRankScale(campaignRank: Character['campaignRank']) {
   const limit = CAMPAIGN_LIMITS[campaignRank];
   const idx = RANK_VALUES.indexOf(limit);
   return RANK_VALUES.slice(1, idx + 2); // PR04 up to +1RS
-}
-
-function getRankIndex(rank: string, scale: string[]) {
-  return scale.indexOf(rank);
 }
 
 // Define the color stops for each rank
@@ -87,7 +78,6 @@ export const CharacterCard: React.FC<{ character: Character }> = ({ character })
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scale = getRankScale(character.campaignRank);
-  const portraitEmoji = getRandomEmoji(character.name || 'Hero');
   const [confirmedPortrait, setConfirmedPortrait] = useState<string | null>(null);
 
   // Helper to get the fill percent for a stat

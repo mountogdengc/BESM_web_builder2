@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import { BesmCharacter, CharacterAttribute, CharacterDefect } from '../types/besm-character';
+import { AttributeTemplate } from '../data/attributesLibrary';
+import { DefectTemplate } from '../data/defectsLibrary';
 import { RaceTemplate, RaceTemplateAttribute, RaceTemplateDefect } from '../data/raceTemplatesLibrary';
 import { ClassTemplate, ClassTemplateAttribute, ClassTemplateDefect } from '../data/classTemplatesLibrary';
 import { SizeTemplate, SizeTemplateAttribute, SizeTemplateDefect } from '../data/sizeTemplatesLibrary';
@@ -13,6 +15,17 @@ export const useTemplateManager = (
   character: BesmCharacter,
   updateCharacter: (updates: Partial<BesmCharacter>) => void
 ) => {
+  // Helpers to safely extract a key identifier from union types
+  const getAttrKey = (a: TemplateAttribute): string => {
+    if ('key' in a && a.key) return a.key as string;
+    if ('custom_name' in a && a.custom_name) return a.custom_name as string;
+    return '';
+  };
+  const getDefectKey = (d: TemplateDefect): string => {
+    if ('key' in d && d.key) return d.key as string;
+    if ('custom_name' in d && d.custom_name) return d.custom_name as string;
+    return '';
+  };
   // Apply a template to the character
   const applyTemplate = useCallback((template: RaceTemplate | ClassTemplate | SizeTemplate) => {
     if (!template) return false;
@@ -23,50 +36,77 @@ export const useTemplateManager = (
 
     // Add attributes from template
     template.attributes.forEach((attr: TemplateAttribute) => {
-      const points = 'points' in attr ? attr.points || 0 : 0;
-      const level = 'level' in attr ? attr.level || 1 : 1;
-      const customName = 'custom_name' in attr ? attr.custom_name : '';
-      const key = 'key' in attr ? attr.key : '';
-      const description = 'user_description' in attr 
-        ? attr.user_description 
-        : 'details' in attr 
-          ? attr.details 
-          : '';
-      
+      const points = 'points' in attr ? (attr.points || 0) : 0;
+      const level = 'level' in attr ? (attr.level || 1) : 1;
+      const customName = 'custom_name' in attr ? (attr.custom_name || '') : '';
+      const keyVal = 'key' in attr ? (attr.key || '') : '';
+      const description = 'user_description' in attr ? (attr.user_description || '') : '';
+
       cpSpent += points;
-      
-      newAttributes.push({
+
+      // Build a lightweight AttributeTemplate for compatibility
+      const templateObj = {
+        id: keyVal || customName.toLowerCase().replace(/\s+/g, '-'),
+        name: customName || keyVal || 'Unnamed Attribute',
+        key: keyVal || customName,
+        category: 'special',
+        description: description,
+        source: 'Template',
+        baseCost: 0,
+        hasLevels: true,
+        levels: {},
+      } as unknown as AttributeTemplate;
+
+      const newAttr: CharacterAttribute = {
         id: `attr-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        name: customName || 'Unnamed Attribute',
+        template: templateObj,
         level,
-        points,
-        description: description || '',
         cpCost: points,
-        notes: ''
-      });
+        notes: '',
+        source: 'template',
+        isCustom: false,
+        customInputs: {},
+        enhancements: [],
+        defects: [],
+        limiters: [],
+        selectedOptions: [],
+      };
+      newAttributes.push(newAttr);
     });
 
     // Add defects from template
     template.defects.forEach((defect: TemplateDefect) => {
-      const cpRefund = 'cp_refund' in defect ? defect.cp_refund || 0 : 0;
-      const rank = 'rank' in defect ? defect.rank || 1 : 1;
-      const customName = 'custom_name' in defect ? defect.custom_name : '';
-      const description = 'user_description' in defect 
-        ? defect.user_description 
-        : 'details' in defect 
-          ? defect.details 
-          : '';
-      
+      const cpRefund = 'cp_refund' in defect ? (defect.cp_refund || 0) : 0;
+      const rank = 'rank' in defect ? (defect.rank || 1) : 1;
+      const customName = 'custom_name' in defect ? (defect.custom_name || '') : '';
+      const keyVal = 'key' in defect ? (defect.key || '') : '';
+      const description = 'user_description' in defect ? (defect.user_description || '') : '';
+
       cpSpent -= cpRefund;
-      
-      newDefects.push({
+
+      const defectTpl = {
+        id: keyVal || customName.toLowerCase().replace(/\s+/g, '-'),
+        name: customName || keyVal || 'Unnamed Defect',
+        key: keyVal || customName,
+        description,
+        cp_refund: cpRefund,
+        rank_type: 'Lesser',
+        max_rank: 3,
+        ranks: [],
+        category: 'general',
+        source: 'Template',
+      } as DefectTemplate;
+
+      const newDef: CharacterDefect = {
         id: `defect-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        name: customName || 'Unnamed Defect',
+        template: defectTpl,
         rank,
         cpRefund,
-        description: description || '',
-        notes: ''
-      });
+        notes: '',
+        source: 'template',
+        customInputs: {},
+      };
+      newDefects.push(newDef);
     });
 
     // Update character with template data
@@ -115,20 +155,16 @@ export const useTemplateManager = (
     });
 
     // Remove attributes and defects from this template
-    const templateAttributeNames = new Set(
-      currentTemplate.attributes.map(a => a.custom_name || a.name || '')
-    );
+    const templateAttributeKeys = new Set(currentTemplate.attributes.map(a => getAttrKey(a)));
     
-    const templateDefectNames = new Set(
-      currentTemplate.defects.map(d => d.custom_name || d.name || '')
-    );
+    const templateDefectKeys = new Set(currentTemplate.defects.map(d => getDefectKey(d)));
     
     const remainingAttributes = character.attributes.filter(
-      attr => !templateAttributeNames.has(attr.template.name)
+      attr => !templateAttributeKeys.has(attr.template.key || attr.template.name)
     );
     
     const remainingDefects = character.defects.filter(
-      defect => !templateDefectNames.has(defect.template.name)
+      defect => !templateDefectKeys.has(defect.template.key || defect.template.name)
     );
 
     // Update character

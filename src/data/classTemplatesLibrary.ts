@@ -12,7 +12,7 @@ export interface ClassTemplateAttribute {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null | Record<string, any>;
+  user_input: string | null | Record<string, unknown>;
 }
 
 export interface ClassTemplateStat {
@@ -30,7 +30,7 @@ export interface ClassTemplateDefect {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null | Record<string, any>;
+  user_input: string | null | Record<string, unknown>;
 }
 
 export interface ClassTemplate {

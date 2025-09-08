@@ -1933,7 +1933,7 @@ export const GeneratedFantasyCosts: Record<string, SkillsCostMap> = {
       2
     ]
   }
-} as any;
+};
 
 export const GeneratedFutureCosts: Record<string, SkillsCostMap> = {
   "Cyberpunk/Retropunk": {
@@ -4828,7 +4828,7 @@ export const GeneratedFutureCosts: Record<string, SkillsCostMap> = {
       1
     ]
   }
-} as any;
+};
 
 export const GeneratedHistoricalCosts: Record<string, SkillsCostMap> = {
   "20th Century War": {
@@ -9411,7 +9411,7 @@ export const GeneratedHistoricalCosts: Record<string, SkillsCostMap> = {
       1
     ]
   }
-} as any;
+};
 
 export const GeneratedUnavailableByGenre: Record<string, Record<string, string[]>> = {
   "Fantasy": {
@@ -9480,4 +9480,5 @@ export const GeneratedUnavailableByGenre: Record<string, Record<string, string[]
       "Piloting"
     ]
   }
-} as any;
+};
+

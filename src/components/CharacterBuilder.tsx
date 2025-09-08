@@ -1,6 +1,10 @@
 import { useBesmCharacterBuilder } from '../hooks/useBesmCharacterBuilder';
 import { useState } from 'react';
-import type { BesmCharacter, CharacterDefect, AlternateFormConfig, MinionsConfig } from '../types/besm-character';
+import type { BesmCharacter, CharacterDefect, AlternateFormConfig, MinionsConfig, CharacterAttribute, AttributeEnhancement, AttributeLimiter } from '../types/besm-character';
+import type { AttributeTemplate } from '../data/attributesLibrary';
+import type { ClassTemplate } from '../data/classTemplatesLibrary';
+import type { RaceTemplate } from '../data/raceTemplatesLibrary';
+import type { SizeTemplate } from '../data/sizeTemplatesLibrary';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
 import { Step1CharacterConcept } from './besm-steps/Step1CharacterConcept';
@@ -63,10 +67,11 @@ export function CharacterBuilder() {
   const [powerLevelCP, setPowerLevelCP] = useState<number>(0);
 
   // Type guard to check if an object is a valid BesmCharacter update
-  const isBesmCharacterUpdate = (updates: any): updates is Partial<BesmCharacter> => {
+  const isBesmCharacterUpdate = (updates: unknown): updates is Partial<BesmCharacter> => {
     // If stats are included, they must match the expected shape
-    if (updates.stats) {
-      const { stats } = updates;
+    if (typeof updates === 'object' && updates !== null && 'stats' in updates) {
+      const { stats } = updates as Partial<BesmCharacter>;
+      if (!stats) return true;
       return (
         (stats.body === undefined || typeof stats.body === 'number') &&
         (stats.mind === undefined || typeof stats.mind === 'number') &&
@@ -109,7 +114,7 @@ export function CharacterBuilder() {
     updateStat(stat, value);
   };
 
-  const handleClassTemplateChange = (template: any) => {
+  const handleClassTemplateChange = (template: ClassTemplate | null | undefined) => {
     if (template) {
       applyClassTemplate(template);
     } else {
@@ -117,7 +122,7 @@ export function CharacterBuilder() {
     }
   };
 
-  const handleRaceTemplateChange = (template: any) => {
+  const handleRaceTemplateChange = (template: RaceTemplate | null | undefined) => {
     if (template) {
       applyRaceTemplate(template);
     } else {
@@ -126,7 +131,7 @@ export function CharacterBuilder() {
     }
   };
 
-  const handleSizeTemplateChange = (template: any) => {
+  const handleSizeTemplateChange = (template: SizeTemplate | null | undefined) => {
     if (template) {
       applySizeTemplate(template);
     } else {
@@ -135,11 +140,11 @@ export function CharacterBuilder() {
   };
 
   const handleAttributeAdd = (
-    attribute: any,
+    attribute: AttributeTemplate,
     level: number,
-    customInputs?: Record<string, any>,
-    enhancements?: any[],
-    limiters?: any[],
+    customInputs?: Record<string, unknown>,
+    enhancements?: AttributeEnhancement[],
+    limiters?: AttributeLimiter[],
     selectedOptions?: string[],
     notes?: string
   ) => {
@@ -163,9 +168,9 @@ export function CharacterBuilder() {
     id: string,
     updates: {
       level?: number;
-      customInputs?: Record<string, any>;
-      enhancements?: any[];
-      limiters?: any[];
+      customInputs?: Record<string, unknown>;
+      enhancements?: AttributeEnhancement[];
+      limiters?: AttributeLimiter[];
       selectedOptions?: string[];
       notes?: string;
       alternateForm?: AlternateFormConfig;
@@ -173,7 +178,7 @@ export function CharacterBuilder() {
       minions?: MinionsConfig;
     }
   ) => {
-    updateAttribute(id, updates as any);
+    updateAttribute(id, updates as Partial<CharacterAttribute>);
   };
 
   const handleAttributeRemove = (id: string) => {

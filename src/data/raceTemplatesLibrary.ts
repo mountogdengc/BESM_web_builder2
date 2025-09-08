@@ -12,7 +12,7 @@ export interface RaceTemplateAttribute {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null | Record<string, any>;
+  user_input: string | null | Record<string, unknown>;
 }
 
 export interface RaceTemplateStat {
@@ -33,7 +33,7 @@ export interface RaceTemplateDefect {
   enhancements: string[];
   limiters: string[];
   options: string[];
-  user_input: string | null | Record<string, any>;
+  user_input: string | null | Record<string, unknown>;
 }
 
 export interface RaceTemplate {

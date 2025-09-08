@@ -18,6 +18,19 @@ export type CompanionStats = {
   soul: number;
 };
 
+// Helper: restrict unknown level to allowed companion levels
+const allowedLevels = [1, 2, 3, 4, 5, 6] as const;
+type CompanionLevel = typeof allowedLevels[number];
+function toCompanionLevel(v: unknown, fallback: CompanionLevel = 4): CompanionLevel {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' ? Number(v) : NaN);
+  const found = allowedLevels.find(l => l === n);
+  return found ?? fallback;
+}
+
+// Safe readers for optional template metadata occasionally present in data
+type OptionalAttrMeta = { max_level?: number; description?: string; stat_mods?: { derived?: Record<string, number> } };
+type OptionalDefectMeta = { description?: string };
+
 export type CompanionConfig = {
   name: string;
   level: 1 | 2 | 3 | 4 | 5 | 6;
@@ -52,14 +65,6 @@ const tabOrder: { key: TabKey; label: string }[] = [
 
 const labelStyle: React.CSSProperties = { fontWeight: 700, color: 'var(--besm-purple)', marginBottom: 6 };
 
-const numberInputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 10px',
-  border: '2px solid var(--besm-purple)',
-  borderRadius: 8,
-  background: 'white',
-  color: 'var(--besm-dark-text)'
-};
 
 const textInputStyle: React.CSSProperties = {
   width: '100%',
@@ -135,7 +140,7 @@ const contentPanelStyle: React.CSSProperties = {
 export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ open, onClose, initial, onSave, defaultLevel }) => {
   // Name and Level (level is read-only here; managed by the owning attribute)
   const [name, setName] = useState<string>(initial?.name ?? 'Companion (4 CP)');
-  const level = ((initial?.level as any) ?? (defaultLevel as any) ?? 4) as 1 | 2 | 3 | 4 | 5 | 6;
+  const level: 1 | 2 | 3 | 4 | 5 | 6 = toCompanionLevel(initial?.level ?? defaultLevel ?? 4);
 
   // Tabs
   const [activeTab, setActiveTab] = useState<TabKey>('stats');
@@ -193,8 +198,8 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
   ), [stats]);
 
   // Compute CP spent from selected attributes (Enhancements/Limiters to be added later, do not affect cost per rules)
-  const attrsCost = useMemo(() => selectedAttrs.reduce((sum, a) => sum + calculateAttributeCost(a.template as any, a.level), 0), [selectedAttrs]);
-  const defectsRefund = useMemo(() => selectedDefects.reduce((sum, d) => sum + calculateDefectBonus(d.template as any, d.rank), 0), [selectedDefects]);
+  const attrsCost = useMemo(() => selectedAttrs.reduce((sum, a) => sum + calculateAttributeCost(a.template, a.level), 0), [selectedAttrs]);
+  const defectsRefund = useMemo(() => selectedDefects.reduce((sum, d) => sum + calculateDefectBonus(d.template, d.rank), 0), [selectedDefects]);
   const computedSpentCP = Math.max(0, statsCost + attrsCost - defectsRefund);
   const remainingCP = Math.max(0, budgetCP - computedSpentCP);
   const overBudgetBy = Math.max(0, computedSpentCP - budgetCP);
@@ -204,7 +209,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
   const derivedBonuses = useMemo(() => {
     const out: Record<string, number> = {};
     for (const a of selectedAttrs) {
-      const mods = (a.template as any).stat_mods;
+      const mods = (a.template as unknown as OptionalAttrMeta).stat_mods;
       const d = mods?.derived;
       if (!d) continue;
       for (const key of Object.keys(d)) {
@@ -252,8 +257,8 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     const fastMultiplier = (() => {
       try {
         return (selectedAttrs || []).reduce((mult, a) => {
-          const key = (a.template as any)?.key || (a.template as any)?.name?.toLowerCase();
-          const name = (a.template as any)?.name?.toLowerCase() || '';
+          const key = a.template?.key || a.template?.name?.toLowerCase();
+          const name = a.template?.name?.toLowerCase() || '';
           const notes = (a.notes || '').toLowerCase();
           if (key === 'special_movement' || name.includes('special movement')) {
             if (name.includes('fast') || notes.includes('fast')) return mult * 2;
@@ -392,11 +397,6 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
     markDirty();
   };
   const removeDefect = (id: string) => { setSelectedDefects(prev => prev.filter(d => d.id !== id)); markDirty(); };
-  const updateDefectRank = (id: string, r: number) => setSelectedDefects(prev => prev.map(d => {
-    if (d.id !== id) return d;
-    markDirty();
-    return { ...d, rank: Math.min(Math.max(1, Math.trunc(r || 1)), d.template.max_rank) };
-  }));
   const updateDefectNotes = (id: string, notes: string) => setSelectedDefects(prev => prev.map(d => { if (d.id !== id) return d; markDirty(); return { ...d, notes }; }));
 
   const handleSave = () => {
@@ -428,15 +428,15 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         Body: derivedPreview.body,
         Mind: derivedPreview.mind,
         Soul: derivedPreview.soul,
-        HP: derivedPreview.hp,
-        EP: derivedPreview.ep,
-        ACV: derivedPreview.acv,
-        DCV: derivedPreview.dcv,
-        SV: derivedPreview.sv,
-        DM: derivedPreview.dm,
+        hp: derivedPreview.hp,
+        ep: derivedPreview.ep,
+        acv: derivedPreview.acv,
+        dcv: derivedPreview.dcv,
+        sv: derivedPreview.sv,
+        dm: derivedPreview.dm,
         SaP: derivedPreview.sp,
         SoP: derivedPreview.sop,
-        SCV: derivedPreview.scv,
+        scv: derivedPreview.scv,
         'Armour Rating': derivedPreview.armorRating,
         ...derivedPreview.other,
       }
@@ -557,11 +557,20 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         };
         const updateAttrLevelCtx = (id: string, lvl: number) => setSelectedAttrs(prev => prev.map(a => {
           if (a.id !== id) return a;
-          const maxL = (a.template as any)?.max_level ?? 20;
+          const maxL = (a.template as unknown as OptionalAttrMeta)?.max_level ?? 20;
           const next = Math.min(maxL, Math.max(1, Math.trunc(lvl || 1)));
           setSrAnnounce(`${a.template.name} level set to ${next}`);
           markDirty();
           return { ...a, level: next };
+        }));
+
+        // Defect rank stepper helper
+        const setDefectRankCtx = (id: string, r: number) => setSelectedDefects(prev => prev.map(d => {
+          if (d.id !== id) return d;
+          const next = Math.min(d.template.max_rank, Math.max(1, Math.trunc(r || 1)));
+          setSrAnnounce(`${d.template.name} rank set to ${next}`);
+          markDirty();
+          return { ...d, rank: next };
         }));
 
         // Hidden SR instructions
@@ -735,10 +744,10 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                             style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
                             tabIndex={0}
                             aria-describedby="entity-sr-desc"
-                            onMouseEnter={(e) => showTip((sa.template as any).description || '', e)}
+                            onMouseEnter={(e) => showTip(((sa.template as unknown as OptionalAttrMeta).description) || '', e)}
                             onMouseMove={moveTip}
                             onMouseLeave={() => { hideTip(); }}
-                            onFocus={(e) => { setSrText((sa.template as any).description || ''); showTipAtElement((sa.template as any).description || '', e.currentTarget); }}
+                            onFocus={(e) => { const desc = (sa.template as unknown as OptionalAttrMeta).description || ''; setSrText(desc); showTipAtElement(desc, e.currentTarget); }}
                             onBlur={() => { hideTip(); setSrText(''); }}
                           >
                             {sa.template.name}
@@ -747,7 +756,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                             type="button"
                             aria-label={`More info about ${sa.template.name}`}
                             aria-haspopup="dialog"
-                            onClick={(e) => openInfoAtElement((sa.template as any).description || '', (e.currentTarget as HTMLElement))}
+                            onClick={(e) => openInfoAtElement(((sa.template as unknown as OptionalAttrMeta).description) || '', (e.currentTarget as HTMLElement))}
                             style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
                           >i</button>
                         </div>
@@ -762,7 +771,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                             if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); updateAttrLevelCtx(sa.id, sa.level - 1); }
                             if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); updateAttrLevelCtx(sa.id, sa.level + 1); }
                             if (e.key === 'Home') { e.preventDefault(); updateAttrLevelCtx(sa.id, 1); }
-                            if (e.key === 'End') { e.preventDefault(); const maxL = (sa.template as any)?.max_level ?? 20; updateAttrLevelCtx(sa.id, maxL); }
+                            if (e.key === 'End') { e.preventDefault(); const maxL = (sa.template as unknown as OptionalAttrMeta)?.max_level ?? 20; updateAttrLevelCtx(sa.id, maxL); }
                           }}
                           aria-label={`${sa.template.name} level stepper`}
                         >
@@ -771,7 +780,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                           <button type="button" onClick={() => updateAttrLevelCtx(sa.id, sa.level + 1)} style={circlePink} aria-label={`Increase ${sa.template.name} level`}>+</button>
                         </div>
                         <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calcEffectiveLevel(sa)}</div>
-                        <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(sa.template as any, sa.level)} CP</div>
+                        <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(sa.template, sa.level)} CP</div>
                       </div>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
                         <button style={{ ...secondaryButton, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openEnhancementsFor(sa)}>Enhancements ({countEnhancementPicks(sa)})</button>
@@ -846,10 +855,10 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                             style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
                             tabIndex={0}
                             aria-describedby="entity-sr-desc"
-                            onMouseEnter={(e) => showTip((sd.template as any).description || '', e)}
+                            onMouseEnter={(e) => showTip(((sd.template as unknown as OptionalDefectMeta).description) || '', e)}
                             onMouseMove={moveTip}
                             onMouseLeave={() => { hideTip(); }}
-                            onFocus={(e) => { setSrText((sd.template as any).description || ''); showTipAtElement((sd.template as any).description || '', e.currentTarget); }}
+                            onFocus={(e) => { const desc = (sd.template as unknown as OptionalDefectMeta).description || ''; setSrText(desc); showTipAtElement(desc, e.currentTarget); }}
                             onBlur={() => { hideTip(); setSrText(''); }}
                           >
                             {sd.template.name}
@@ -858,7 +867,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                             type="button"
                             aria-label={`More info about ${sd.template.name}`}
                             aria-haspopup="dialog"
-                            onClick={(e) => openInfoAtElement((sd.template as any).description || '', (e.currentTarget as HTMLElement))}
+                            onClick={(e) => openInfoAtElement(((sd.template as unknown as OptionalDefectMeta).description) || '', (e.currentTarget as HTMLElement))}
                             style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
                           >i</button>
                         </div>
@@ -866,8 +875,22 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                       </div>
                       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
                         <label style={labelStyle}>Rank</label>
-                        <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...numberInputStyle, width: 100 }} className="sheet-input" />
-                        <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template as any, sd.rank)} CP</div>
+                        <div
+                          style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setDefectRankCtx(sd.id, sd.rank - 1); }
+                            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setDefectRankCtx(sd.id, sd.rank + 1); }
+                            if (e.key === 'Home') { e.preventDefault(); setDefectRankCtx(sd.id, 1); }
+                            if (e.key === 'End') { e.preventDefault(); setDefectRankCtx(sd.id, sd.template.max_rank); }
+                          }}
+                          aria-label={`${sd.template.name} rank stepper`}
+                        >
+                          <button type="button" onClick={() => setDefectRankCtx(sd.id, sd.rank - 1)} style={circlePinkLight} aria-label={`Decrease ${sd.template.name} rank`}>-</button>
+                          <div style={circleBlue} aria-live="polite" aria-atomic="true">{sd.rank}</div>
+                          <button type="button" onClick={() => setDefectRankCtx(sd.id, sd.rank + 1)} style={circlePink} aria-label={`Increase ${sd.template.name} rank`}>+</button>
+                        </div>
+                        <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template, sd.rank)} CP</div>
                       </div>
                       {sd.template.requires_description && (
                         <div style={{ marginTop: 8 }}>
@@ -918,7 +941,7 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
                 value={description}
                 onChange={(e) => { setDescription(e.target.value); markDirty(); }}
                 rows={6}
-                style={{ ...textInputStyle, resize: 'vertical', height: 160 }}
+                style={{ ...textInputStyle, resize: 'vertical', height: 230 }}
                 className="sheet-input"
                 placeholder="Background, appearance, role, etc."
               />

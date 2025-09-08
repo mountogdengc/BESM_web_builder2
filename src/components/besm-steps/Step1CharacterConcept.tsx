@@ -147,7 +147,6 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
       marginTop: '12px',
       overflowX: 'auto',          // allow horizontal scroll
       overflowY: 'hidden',        // avoid vertical scrollbar here
-      WebkitOverflowScrolling: 'touch' as any, // momentum scrolling on iOS
     },
     table: {
       minWidth: '100%',
@@ -210,7 +209,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="playerName"
               name="playerName"
-              value={(character as any).playerName || ''}
+              value={character.playerName ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -223,7 +222,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="gmName"
               name="gmName"
-              value={(character as any).gmName || ''}
+              value={character.gmName ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -239,7 +238,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="habitat"
               name="habitat"
-              value={(character as any).habitat || ''}
+              value={character.habitat ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -252,7 +251,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="gender"
               name="gender"
-              value={(character as any).gender || ''}
+              value={character.gender ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -268,7 +267,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="height"
               name="height"
-              value={(character as any).height || ''}
+              value={character.height ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -281,7 +280,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
               type="text"
               id="weight"
               name="weight"
-              value={(character as any).weight || ''}
+              value={character.weight ?? ''}
               onChange={handleInputChange}
               style={styles.input}
               className="sheet-input"
@@ -434,7 +433,7 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
           <select
             id="selectedGenre"
             name="selectedGenre"
-            value={(character as any).selectedGenre ?? 'Multi-Genre'}
+            value={character.selectedGenre ?? 'Multi-Genre'}
             onChange={(e) => onCharacterChange({ selectedGenre: e.target.value, selectedSubgenre: null })}
             style={styles.select}
             className="sheet-select"
@@ -452,14 +451,14 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       </div>
 
-      {((character as any).selectedGenre === 'Modern Day') && (
+      {(character.selectedGenre === 'Modern Day') && (
         <div style={styles.section}>
           <div style={styles.formGroup}>
             <label htmlFor="selectedSubgenre" style={styles.label}>Modern Day Subgenre</label>
             <select
               id="selectedSubgenre"
               name="selectedSubgenre"
-              value={(character as any).selectedSubgenre ?? ''}
+              value={character.selectedSubgenre ?? ''}
               onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
               style={styles.select}
               className="sheet-select"
@@ -476,14 +475,14 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       )}
 
-      {((character as any).selectedGenre === 'Fantasy') && (
+      {(character.selectedGenre === 'Fantasy') && (
         <div style={styles.section}>
           <div style={styles.formGroup}>
             <label htmlFor="selectedSubgenreFantasy" style={styles.label}>Fantasy Subgenre</label>
             <select
               id="selectedSubgenreFantasy"
               name="selectedSubgenreFantasy"
-              value={(character as any).selectedSubgenre ?? ''}
+              value={character.selectedSubgenre ?? ''}
               onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
               style={styles.select}
               className="sheet-select"
@@ -500,14 +499,14 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       )}
 
-      {((character as any).selectedGenre === 'Future') && (
+      {(character.selectedGenre === 'Future') && (
         <div style={styles.section}>
           <div style={styles.formGroup}>
             <label htmlFor="selectedSubgenreFuture" style={styles.label}>Future Subgenre</label>
             <select
               id="selectedSubgenreFuture"
               name="selectedSubgenreFuture"
-              value={(character as any).selectedSubgenre ?? ''}
+              value={character.selectedSubgenre ?? ''}
               onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
               style={styles.select}
               className="sheet-select"
@@ -524,14 +523,14 @@ export const Step1CharacterConcept: React.FC<Step1CharacterConceptProps> = ({
         </div>
       )}
 
-      {((character as any).selectedGenre === 'Historical') && (
+      {(character.selectedGenre === 'Historical') && (
         <div style={styles.section}>
           <div style={styles.formGroup}>
             <label htmlFor="selectedSubgenreHistorical" style={styles.label}>Historical Subgenre</label>
             <select
               id="selectedSubgenreHistorical"
               name="selectedSubgenreHistorical"
-              value={(character as any).selectedSubgenre ?? ''}
+              value={character.selectedSubgenre ?? ''}
               onChange={(e) => onCharacterChange({ selectedSubgenre: e.target.value || null })}
               style={styles.select}
               className="sheet-select"

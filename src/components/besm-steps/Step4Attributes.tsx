@@ -1,5 +1,5 @@
 import React, { useState, useEffect, CSSProperties, useMemo } from 'react';
-import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig, MinionsConfig } from '../../types/besm-character';
+import { BesmCharacter, CharacterAttribute, AttributeEnhancement, AlternateFormConfig, MinionsConfig, AttributeLimiter } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import EnhancementsModal from '../modals/EnhancementsModal';
 import LimitersModal from '../modals/LimitersModal';
@@ -31,11 +31,26 @@ interface ExtendedAttributeTemplate extends AttributeTemplate {
 
 interface Step4AttributesProps {
   character: BesmCharacter;
-  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, any>, enhancements?: AttributeEnhancement[], limiters?: any[], selectedOptions?: string[], notes?: string) => void;
-  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, any>; enhancements?: AttributeEnhancement[]; limiters?: any[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig, metamorphosis?: AlternateFormConfig, minions?: MinionsConfig }) => void;
+  onAttributeAdd: (attribute: AttributeTemplate, level: number, customInputs?: Record<string, unknown>, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], selectedOptions?: string[], notes?: string) => void;
+  onAttributeUpdate: (id: string, updates: { level?: number; customInputs?: Record<string, unknown>; enhancements?: AttributeEnhancement[]; limiters?: AttributeLimiter[], selectedOptions?: string[], notes?: string, alternateForm?: AlternateFormConfig, metamorphosis?: AlternateFormConfig, minions?: MinionsConfig }) => void;
   onAttributeRemove: (id: string) => void;
   onCharacterChange: (updates: Partial<BesmCharacter>) => void;
 }
+
+// Narrow view of dynamic custom inputs we use in this component
+type CustomInputsPartial = {
+  gearSpecific?: string;
+  alternateIdentities?: string;
+  custom_description?: string;
+  itemConfig?: ItemConfig;
+  alternateFormDraft?: AlternateFormConfig;
+  metamorphosisDraft?: AlternateFormConfig;
+  minionsConfig?: MinionsConfig;
+  companionConfig?: CompanionConfig;
+  state_type?: string;
+  cognition_type?: string;
+  stat_target?: string;
+};
 
 // Define styles as React inline styles objects
 const styles: Record<string, CSSProperties> = {
@@ -290,7 +305,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Metamorphosis builder modal state (mirrors AF)
   const [isMetaBuilderOpen, setIsMetaBuilderOpen] = useState(false);
   const [metaDraft, setMetaDraft] = useState<AlternateFormConfig | undefined>(undefined);
-  const [customInputs, setCustomInputs] = useState<Record<string, any>>({});
+  const [customInputs, setCustomInputs] = useState<Record<string, unknown>>({});
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   // Companion builder modal state
   const [isCompanionOpen, setIsCompanionOpen] = useState(false);
@@ -343,37 +358,37 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       const nameLower = attribute.template?.name?.toLowerCase();
       // Gear specific text
       if (key === 'gear' || nameLower === 'gear') {
-        const txt = (attribute.customInputs as any)?.gearSpecific as string | undefined;
+        const txt = (attribute.customInputs as CustomInputsPartial)?.gearSpecific;
         if (txt) out.push(txt);
       }
       // Alternate Identity: list of identities entered by the user
       if (key === 'alternate_identity' || nameLower === 'alternate identity') {
-        const ids = (attribute.customInputs as any)?.alternateIdentities as string | undefined;
+        const ids = (attribute.customInputs as CustomInputsPartial)?.alternateIdentities;
         if (ids && ids.trim()) out.push(ids.trim());
       }
       // Item name from ItemBuilderModal
       if (key === 'items' || nameLower === 'item') {
-        const itemName = (attribute.customInputs as any)?.itemConfig?.name as string | undefined;
+        const itemName = (attribute.customInputs as CustomInputsPartial)?.itemConfig?.name;
         if (itemName) out.push(itemName);
       }
       // Alternate Form name from saved attribute or draft while adding
       if (key === 'alternate_form' || nameLower === 'alternate form') {
-        const afName = (attribute as any)?.alternateForm?.name || (attribute.customInputs as any)?.alternateFormDraft?.name;
+        const afName = attribute.alternateForm?.name || (attribute.customInputs as CustomInputsPartial)?.alternateFormDraft?.name;
         if (afName) out.push(String(afName));
       }
       // Metamorphosis name from saved attribute or draft while adding
       if (key === 'metamorphosis' || nameLower === 'metamorphosis') {
-        const metaName = (attribute as any)?.metamorphosis?.name || (attribute.customInputs as any)?.metamorphosisDraft?.name;
+        const metaName = attribute.metamorphosis?.name || (attribute.customInputs as CustomInputsPartial)?.metamorphosisDraft?.name;
         if (metaName) out.push(String(metaName));
       }
       // Minions name
       if (key === 'minions' || nameLower === 'minions') {
-        const minionsName = (attribute as any)?.minions?.name || (attribute.customInputs as any)?.minionsConfig?.name;
+        const minionsName = attribute.minions?.name || (attribute.customInputs as CustomInputsPartial)?.minionsConfig?.name;
         if (minionsName) out.push(String(minionsName));
       }
       // Companion name
       if (key === 'companion' || nameLower === 'companion') {
-        const companionName = (attribute.customInputs as any)?.companionConfig?.name;
+        const companionName = (attribute.customInputs as CustomInputsPartial)?.companionConfig?.name;
         if (companionName) out.push(String(companionName));
       }
       return out;
@@ -382,7 +397,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     const augmentedSection: string[] = (() => {
       const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
       if (key === 'augmented') {
-        const stat = (attribute.customInputs as any)?.stat_target;
+        const stat = (attribute.customInputs as CustomInputsPartial)?.stat_target;
         const lvl = attribute.level || 1;
         if (stat) return [`${stat}: ${lvl}`];
       }
@@ -393,7 +408,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     const changeStateSection: string[] = (() => {
       const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
       if (key === 'change_state' || (attribute.template?.name || '').toLowerCase() === 'change state') {
-        const st = (attribute.customInputs as any)?.state_type;
+        const st = (attribute.customInputs as CustomInputsPartial)?.state_type;
         if (st) return [`State: ${st}`];
       }
       return [];
@@ -403,7 +418,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     const cognitionSection: string[] = (() => {
       const key = (attribute.template?.key || attribute.template?.name?.toLowerCase());
       if (key === 'cognition') {
-        const t = (attribute.customInputs as any)?.cognition_type;
+        const t = (attribute.customInputs as CustomInputsPartial)?.cognition_type;
         if (t) return [t];
       }
       return [];
@@ -416,7 +431,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       .sort((a, b) => a.template.name.localeCompare(b.template.name))
       .map(l => {
         const picks = l.assignments ?? (l.template.picks ?? 1);
-        const focus = (l as any)?.focus ? `: ${(l as any).focus}` : '';
+        const focus = (l as Partial<AttributeLimiter>)?.focus ? `: ${(l as Partial<AttributeLimiter>).focus}` : '';
         return `${l.template.name}${focus} +${picks}`;
       }));
     const techniquesSection: string[] = (attribute.selectedOptions && attribute.selectedOptions.length > 0)
@@ -439,7 +454,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   
   // Limiter modal state
   const [isLimiterModalOpen, setIsLimiterModalOpen] = useState(false);
-  const [currentLimiters, setCurrentLimiters] = useState<any[]>([]);
+  const [currentLimiters, setCurrentLimiters] = useState<AttributeLimiter[]>([]);
 
   useEffect(() => {
     setAttributes(ATTRIBUTES_LIBRARY);
@@ -511,10 +526,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   const handleAddOrUpdateAttribute = () => {
     try {
       addToast('Processing attribute change...', 'info');
-    } catch {}
+    } catch { /* ignore: toast optional */ }
     if (selectedAttribute) {
       const cost = calculateAttributeCost();
-      const available = Number.isFinite(Number((character as any)?.availableCP)) ? Number((character as any).availableCP) : undefined;
+      const available = Number.isFinite(Number((character as unknown as { availableCP?: number })?.availableCP))
+        ? Number((character as unknown as { availableCP?: number }).availableCP)
+        : undefined;
       const payload = {
         level: attributeLevel,
         customInputs: (() => {
@@ -525,19 +542,19 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           }
           // Merge item config into custom inputs for Item attribute
           if (selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && itemConfig) {
-            (base as any).itemConfig = itemConfig;
+            (base as Record<string, unknown>).itemConfig = itemConfig;
           }
           // Stash Minions config in custom inputs for Minions attribute
           if (selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && minionsConfig) {
-            (base as any).minionsConfig = minionsConfig;
+            (base as Record<string, unknown>).minionsConfig = minionsConfig;
           }
           // Stash Alternate Form draft in customInputs when adding new Alternate Form
           if (selectedAttribute && (selectedAttribute.key === 'alternate_form' || selectedAttribute.name.toLowerCase() === 'alternate form') && afDraft) {
-            (base as any).alternateFormDraft = afDraft;
+            (base as Record<string, unknown>).alternateFormDraft = afDraft;
           }
           // Stash Metamorphosis draft in customInputs when adding new Metamorphosis
           if (selectedAttribute && (selectedAttribute.key === 'metamorphosis' || selectedAttribute.name.toLowerCase() === 'metamorphosis') && metaDraft) {
-            (base as any).metamorphosisDraft = metaDraft;
+            (base as Record<string, unknown>).metamorphosisDraft = metaDraft;
           }
           return Object.keys(base).length > 0 ? base : undefined;
         })(),
@@ -551,18 +568,18 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         try {
           const name = editingAttribute.template?.name || selectedAttribute.name;
           addToast(`Updated ${name} to Level ${attributeLevel}`, 'info');
-        } catch {}
+        } catch { /* ignore: toast optional */ }
       } else {
         // Warn if over budget, but allow adding so user can manage later
         if (available != null && available < cost) {
           try {
             addToast(`Note: Adding ${selectedAttribute.name} (Cost ${cost} CP) exceeds available CP by ${cost - available}. You can adjust later.`, 'info');
-          } catch {}
+          } catch { /* ignore: toast optional */ }
         }
         onAttributeAdd(selectedAttribute, attributeLevel, payload.customInputs, currentEnhancements, currentLimiters, payload.selectedOptions, attributeNotes);
         try {
           addToast(`Added Attribute: ${selectedAttribute.name} (Lvl ${attributeLevel})`, 'success');
-        } catch {}
+        } catch { /* ignore: toast optional */ }
       }
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -610,7 +627,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     setIsLimiterModalOpen(false);
   };
   
-  const handleAddLimiter = (limiter: any) => {
+  const handleAddLimiter = (limiter: AttributeLimiter) => {
     setCurrentLimiters(prev => [...prev, limiter]);
     setIsLimiterModalOpen(false);
   };
@@ -626,7 +643,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     try {
       const nm = toRemove?.template?.name || 'Attribute';
       addToast(`Removed ${nm}`, 'info');
-    } catch {}
+    } catch { /* ignore: toast optional */ }
     if (editingAttribute?.id === attributeId) {
       setSelectedAttribute(null);
       setEditingAttribute(null);
@@ -636,8 +653,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   };
 
   // Use shared helpers for formatting
-  const formatRefs = (attr: any) => formatRefsShared(attr);
-  const cleanDescription = (attr: any) => cleanDescriptionShared(attr);
+  const formatRefs = (attr: AttributeTemplate) => formatRefsShared(attr);
+  const cleanDescription = (attr: AttributeTemplate) => cleanDescriptionShared(attr);
 
   const filteredAttributes = attributes
     .filter(attribute => {
@@ -648,14 +665,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       const matchesSearch = name.includes(search) || description.includes(search) || (!!refsStr && refsStr.includes(search));
 
       // Human/Supernatural filter
-      const isHuman = (attribute as any).is_human_attribute ?? (attribute as any).isHumanAttribute ?? false;
+      const isHuman = (attribute as ExtendedAttributeTemplate).is_human_attribute ?? (attribute as ExtendedAttributeTemplate).isHumanAttribute ?? false;
       const matchesHuman =
         humanFilter === 'all' ||
         (humanFilter === 'human' && !!isHuman) ||
         (humanFilter === 'nonhuman' && !isHuman);
 
       // Source filter
-      const matchesSource = matchesSourceShared(attribute as any, sourceFilter);
+      const matchesSource = matchesSourceShared(attribute as AttributeTemplate, sourceFilter);
 
       return matchesSearch && matchesHuman && matchesSource;
     })
@@ -665,7 +682,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
     if (!selectedAttribute) return 0;
     // Special case: Item attribute cost = floor(item points / 2), minimum 0
     if (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') {
-      const points = (customInputs as any)?.itemConfig?.spentCP ?? itemConfig?.spentCP ?? 0;
+      const points = (customInputs as CustomInputsPartial)?.itemConfig?.spentCP ?? itemConfig?.spentCP ?? 0;
       return Math.max(0, Math.floor((Number(points) || 0) / 2));
     }
     
@@ -712,7 +729,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       // Preload companion config when editing a Companion attribute
       const isCompanion = editingAttribute.template?.key === 'companion' || editingAttribute.template?.name?.toLowerCase() === 'companion';
       if (isCompanion) {
-        const cfg = (editingAttribute.customInputs as any)?.companionConfig;
+        const cfg = (editingAttribute.customInputs as CustomInputsPartial)?.companionConfig;
         setCompanionConfig(cfg);
       } else {
         setCompanionConfig(undefined);
@@ -720,7 +737,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       // Preload item config when editing an Item attribute
       const isItem = editingAttribute.template?.key === 'items' || editingAttribute.template?.name?.toLowerCase() === 'item';
       if (isItem) {
-        const icfg = (editingAttribute.customInputs as any)?.itemConfig as ItemConfig | undefined;
+        const icfg = (editingAttribute.customInputs as CustomInputsPartial)?.itemConfig as ItemConfig | undefined;
         setItemConfig(icfg);
       } else {
         setItemConfig(undefined);
@@ -728,7 +745,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       // Preload minions config when editing a Minions attribute
       const isMinions = editingAttribute.template?.key === 'minions' || editingAttribute.template?.name?.toLowerCase() === 'minions';
       if (isMinions) {
-        const mcfg = (editingAttribute as any)?.minions ?? (editingAttribute.customInputs as any)?.minionsConfig;
+        const mcfg = editingAttribute.minions || (editingAttribute.customInputs as CustomInputsPartial)?.minionsConfig;
         setMinionsConfig(mcfg);
       } else {
         setMinionsConfig(undefined);
@@ -773,7 +790,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           open={isCompanionOpen}
           onClose={() => setIsCompanionOpen(false)}
           initial={companionConfig}
-          defaultLevel={((editingAttribute?.level as any) ?? (attributeLevel as any) ?? 4) as 1 | 2 | 3 | 4 | 5 | 6}
+          defaultLevel={(() => {
+            const base = editingAttribute?.level ?? attributeLevel ?? 4;
+            const clamped = Math.max(1, Math.min(6, Number(base) || 4));
+            return clamped as 1 | 2 | 3 | 4 | 5 | 6;
+          })()}
           onSave={(cfg) => {
             setCompanionConfig(cfg);
             setIsCompanionOpen(false);
@@ -807,7 +828,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           level={attributeLevel}
           effectiveLevel={(() => {
             const enh = (currentEnhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
-            const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+            const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
             return Math.max(1, attributeLevel - enh + lim);
           })()}
           character={character}
@@ -817,7 +838,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             setIsMinionsOpen(false);
             // If editing an existing attribute, immediately persist via update so hook normalizes to attribute.minions
             if (editingAttribute?.id) {
-              onAttributeUpdate(editingAttribute.id, { minions: cfg } as any);
+              onAttributeUpdate(editingAttribute.id, { minions: cfg });
             }
             if (!attributeNotes) {
               setAttributeNotes(`Minions: ${cfg.name} • Per-Min Budget ${cfg.perMinionBudgetCP} CP • Spent ${cfg.spentCP} CP`);
@@ -905,12 +926,12 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 const isUniqueSel = selKey === 'unique_attribute' || selName.toLowerCase() === 'unique attribute';
                 const editingIsUnique = !!(editingAttribute && ((editingAttribute.template?.key === 'unique_attribute') || (editingAttribute.template?.name || '').toLowerCase() === 'unique attribute'));
                 if (editingIsUnique) {
-                  const custom = (editingAttribute?.customInputs as any)?.custom_description;
+                  const custom = (editingAttribute?.customInputs as CustomInputsPartial)?.custom_description as string | undefined;
                   if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
                 }
                 if (isUniqueSel) {
                   // Fallback to any in-progress custom input if available
-                  const custom = (customInputs as any)?.custom_description;
+                  const custom = (customInputs as CustomInputsPartial)?.custom_description as string | undefined;
                   if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
                 }
                 return selName;
@@ -997,7 +1018,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   level={attributeLevel}
                   effectiveLevel={(() => {
                     const enh = (currentEnhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
-                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                     return Math.max(1, attributeLevel - enh + lim);
                   })()}
                   character={character}
@@ -1007,7 +1028,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     setIsMinionsOpen(false);
                     // If editing an existing attribute, immediately persist via update so hook normalizes to attribute.minions
                     if (editingAttribute?.id) {
-                      onAttributeUpdate(editingAttribute.id, { minions: cfg } as any);
+                      onAttributeUpdate(editingAttribute.id, { minions: cfg });
                     }
                     if (!attributeNotes) {
                       setAttributeNotes(`Minions: ${cfg.name} • Per-Min Budget ${cfg.perMinionBudgetCP} CP • Spent ${cfg.spentCP} CP`);
@@ -1059,7 +1080,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   </button>
                   {(() => {
                     const enh = currentEnhancements?.length || 0;
-                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                     const eff = Math.max(1, attributeLevel - enh + lim);
                     const existing = editingAttribute?.alternateForm || afDraft;
                     const budget = existing?.budgetCP ?? eff * 5;
@@ -1084,7 +1105,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   </button>
                   {(() => {
                     const enh = currentEnhancements?.length || 0;
-                    const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                    const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                     const eff = Math.max(1, attributeLevel - enh + lim);
                     const existing = editingAttribute?.metamorphosis || metaDraft;
                     const budget = existing?.budgetCP ?? eff * 5;
@@ -1108,9 +1129,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     Edit Companion
                   </button>
                   {(() => {
-                    const cfg = companionConfig as any;
-                    const budget = (cfg?.level ? cfg.level * 10 : (attributeLevel * 10));
-                    const spent = cfg?.spentCP ?? 0;
+                    const budget = (companionConfig?.level ? companionConfig.level * 10 : (attributeLevel * 10));
+                    const spent = companionConfig?.spentCP ?? 0;
                     return (
                       <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
                         Budget: {budget} CP • Spent: {spent} CP
@@ -1130,7 +1150,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     Edit Item
                   </button>
                   {(() => {
-                    const points = (itemConfig?.spentCP ?? (customInputs as any)?.itemConfig?.spentCP ?? 0) as number;
+                    const points = (itemConfig?.spentCP ?? (customInputs as CustomInputsPartial)?.itemConfig?.spentCP ?? 0) as number;
                     const attrCost = Math.max(0, Math.floor((Number(points) || 0) / 2));
                     return (
                       <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
@@ -1151,9 +1171,8 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     Edit Minions
                   </button>
                   {(() => {
-                    const cfg = minionsConfig as any;
-                    const budget = cfg?.perMinionBudgetCP ?? Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5;
-                    const spent = cfg?.spentCP ?? 0;
+                    const budget = (minionsConfig?.perMinionBudgetCP ?? Math.max(1, attributeLevel - (currentEnhancements?.length||0) + (currentLimiters||[]).reduce((s,l)=> s + (l.assignments ?? l.template?.picks ?? 1),0)) * 5);
+                    const spent = minionsConfig?.spentCP ?? 0;
                     return (
                       <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
                         Per-Min Budget: {budget} CP • Spent: {spent} CP
@@ -1198,7 +1217,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{ marginTop: '12px' }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Stat Affected</label>
                   <select
-                    value={String((customInputs as any)?.stat_target || '')}
+                    value={String((customInputs as CustomInputsPartial)?.stat_target || '')}
                     onChange={(e) => setCustomInputs(prev => ({ ...prev, stat_target: e.target.value }))}
                     style={styles.filterSelect}
                     className="sheet-select"
@@ -1216,7 +1235,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{ marginTop: '12px' }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>State Type</label>
                   <select
-                    value={String((customInputs as any)?.state_type || '')}
+                    value={String((customInputs as CustomInputsPartial)?.state_type || '')}
                     onChange={(e) => setCustomInputs(prev => ({ ...prev, state_type: e.target.value }))}
                     style={styles.filterSelect}
                     className="sheet-select"
@@ -1235,7 +1254,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{ marginTop: '12px' }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Cognition Type</label>
                   <select
-                    value={String((customInputs as any)?.cognition_type || '')}
+                    value={String((customInputs as CustomInputsPartial)?.cognition_type || '')}
                     onChange={(e) => setCustomInputs(prev => ({ ...prev, cognition_type: e.target.value }))}
                     style={styles.filterSelect}
                     className="sheet-select"
@@ -1252,7 +1271,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 <div style={{ marginTop: '12px' }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Alternate Identities</label>
                   <textarea
-                    value={String((customInputs as any)?.alternateIdentities || '')}
+                    value={String((customInputs as CustomInputsPartial)?.alternateIdentities || '')}
                     onChange={(e) => setCustomInputs(prev => ({ ...prev, alternateIdentities: e.target.value }))}
                     placeholder={`List identities (comma or newline separated). Level ${attributeLevel} allows ${attributeLevel} identity${attributeLevel>1?'ies':'y'}.`}
                     style={{ width: '100%', minHeight: '60px', padding: '8px', border: '1px solid var(--besm-light-gray)', borderRadius: '6px', resize: 'vertical' }}
@@ -1283,7 +1302,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                     {(() => {
                       const enh = currentEnhancements?.length || 0;
-                      const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                      const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template.picks ?? 1), 0);
                       const eff = Math.max(1, attributeLevel - enh + lim);
                       return (
                         <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {attributeLevel} ({eff})</span>
@@ -1304,7 +1323,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                                 const baseName = fa?.template?.name || '';
                                 const key = (fa?.template?.key || baseName.toLowerCase());
                                 if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
-                                  const custom = (fa as any)?.customInputs?.custom_description;
+                                  const custom = (fa as { customInputs?: { custom_description?: string } })?.customInputs?.custom_description;
                                   if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
                                 }
                                 return baseName;
@@ -1330,7 +1349,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                     {(() => {
                       const enh = currentEnhancements?.length || 0;
-                      const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template.picks ?? 1), 0);
+                      const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template.picks ?? 1), 0);
                       const eff = Math.max(1, attributeLevel - enh + lim);
                       return (
                         <span style={{ background: 'var(--besm-light-bg)', padding: '4px 8px', borderRadius: 999, fontSize: 12 }}>Level: {attributeLevel} ({eff})</span>
@@ -1351,7 +1370,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                                 const baseName = fa?.template?.name || '';
                                 const key = (fa?.template?.key || baseName.toLowerCase());
                                 if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
-                                  const custom = (fa as any)?.customInputs?.custom_description;
+                                  const custom = (fa as { customInputs?: { custom_description?: string } })?.customInputs?.custom_description;
                                   if (typeof custom === 'string' && custom.trim().length > 0) return custom.trim();
                                 }
                                 return baseName;
@@ -1427,7 +1446,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                       .map(limiter => (
                       <li key={limiter.id} style={{marginBottom: '8px', padding: '8px', backgroundColor: 'white', borderRadius: '4px', border: '1px solid var(--besm-light-gray)'}}>
                         <div style={{display: 'flex', justifyContent: 'space-between'}}>
-                          <span style={{fontWeight: 'bold'}}>{limiter.template.name}{(limiter as any)?.focus ? `: ${(limiter as any).focus}` : ''}</span>
+                          <span style={{fontWeight: 'bold'}}>{limiter.template.name}{(limiter as Partial<AttributeLimiter>)?.focus ? `: ${(limiter as Partial<AttributeLimiter>).focus}` : ''}</span>
                           <div>
                             <span style={{marginRight: '10px'}}>Picks: {limiter.assignments ?? limiter.template.picks}</span>
                             <button 
@@ -1527,7 +1546,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 const isEditingAF = editingAttribute && (editingAttribute.template.key === 'alternate_form' || editingAttribute.template.name.toLowerCase() === 'alternate form');
                 if (!isSelectedAF && !isEditingAF) return null;
                 const enh = currentEnhancements?.length || 0;
-                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                 const eff = Math.max(1, attributeLevel - enh + lim);
                 const budgetOverride = eff * 5;
                 const existingConfig = isEditingAF ? editingAttribute!.alternateForm : afDraft;
@@ -1561,7 +1580,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                 const isEditingMeta = editingAttribute && (editingAttribute.template.key === 'metamorphosis' || editingAttribute.template.name.toLowerCase() === 'metamorphosis');
                 if (!isSelectedMeta && !isEditingMeta) return null;
                 const enh = currentEnhancements?.length || 0;
-                const lim = (currentLimiters || []).reduce((s, l: any) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
+                const lim = (currentLimiters || []).reduce((s, l) => s + (l.assignments ?? l.template?.picks ?? 1), 0);
                 const eff = Math.max(1, attributeLevel - enh + lim);
                 const budgetOverride = eff * 5;
                 const existingConfig = isEditingMeta ? editingAttribute!.metamorphosis : metaDraft;
@@ -1642,7 +1661,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     const baseName = attr?.template?.name || '';
                     const key = (attr?.template?.key || baseName.toLowerCase());
                     if (key === 'unique_attribute' || baseName.toLowerCase() === 'unique attribute') {
-                      const custom = (attr?.customInputs as any)?.custom_description;
+                      const custom = (attr?.customInputs as CustomInputsPartial)?.custom_description as string | undefined;
                       if (typeof custom === 'string' && custom.trim().length > 0) {
                         return custom.trim();
                       }
@@ -1656,7 +1675,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     <button style={styles.removeButton} onClick={() => handleRemoveAttribute(attr.id)}>×</button>
                   </div>
                 </div>
-                <div>{(() => { const enh = (attr.enhancements||[]).length; const lim = (attr.limiters||[]).reduce((s,l:any)=> s + (l.assignments ?? l.template?.picks ?? 1),0); const eff = Math.max(1, (attr.level||1) - enh + lim); return `Level: ${attr.level}${(enh||lim)?` (${eff})`:''}`; })()}</div>
+                <div>{(() => { const enh = (attr.enhancements||[]).length; const lim = (attr.limiters||[]).reduce((s,l)=> s + (l.assignments ?? l.template?.picks ?? 1),0); const eff = Math.max(1, (attr.level||1) - enh + lim); return `Level: ${attr.level}${(enh||lim)?` (${eff})`:''}`; })()}</div>
                 <div>Cost: {attr.cpCost} CP</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--besm-drk-blue)', marginTop: '4px' }}>
                   {formatAttributeDetails(attr)}

@@ -1,8 +1,11 @@
+/* eslint-disable no-empty */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState, useRef } from 'react';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { getAttributeByKey, calculateAttributeCost } from '../../data/attributesLibrary';
 import { getDefectByKey, calculateDefectBonus } from '../../data/defectsLibrary';
 import { BesmCharacter } from '../../types/besm-character';
+import { normalizeDerived } from '../../utils/derived';
 import { useToast } from '../../contexts/ToastContext';
 
 interface Step7FinalTouchesProps {
@@ -24,7 +27,6 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   const [background, setBackground] = useState(character.background || '');
   const [personality, setPersonality] = useState(character.personality || '');
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   
   const handleSaveChanges = () => {
@@ -181,13 +183,14 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         .filter(Boolean) as any[];
       for (const comp of companions) {
         const stats = { body: comp?.stats?.body ?? 0, mind: comp?.stats?.mind ?? 0, soul: comp?.stats?.soul ?? 0 };
+        const d = normalizeDerived(comp?.derived);
         const derived = {
-          healthPoints: comp?.derived?.HP ?? comp?.derived?.['Health Points'],
-          energyPoints: comp?.derived?.EP ?? comp?.derived?.['Energy Points'],
-          attackCombatValue: comp?.derived?.ACV ?? comp?.derived?.['Attack Combat Value'],
-          defenseCombatValue: comp?.derived?.DCV ?? comp?.derived?.['Defense Combat Value'],
-          damage: comp?.derived?.DM ?? comp?.derived?.['Damage Multiplier'],
-        } as any;
+          healthPoints: d.hp,
+          energyPoints: d.ep,
+          attackCombatValue: d.acv,
+          defenseCombatValue: d.dcv,
+          damage: d.dm,
+        } as const;
         const cAttrs = Array.isArray(comp?.attributes) ? comp.attributes.slice(0, 20).map((a: any) => {
           const tpl = a?.key ? getAttributeByKey(a.key) : undefined;
           const level = Math.max(1, Math.trunc(a?.level || 1));
@@ -382,21 +385,21 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
   const handlePrintWorksheet = () => {
     const attrsRows = character.attributes.length
       ? character.attributes
-          .map(a => `<tr><td class=\"col-name\">${a.template.name}${(a.notes && String(a.notes).trim().length>0)?' 🛈':''}</td><td class=\"col-mid\">L${a.level}</td><td class=\"col-amt\">${a.cpCost} CP</td></tr>`)
+          .map(a => `<tr><td class="col-name">${a.template.name}${(a.notes && String(a.notes).trim().length>0)?' 🛈':''}</td><td class="col-mid">L${a.level}</td><td class="col-amt">${a.cpCost} CP</td></tr>`)
           .join('')
       : '';
 
     const defectsRows = character.defects.length
       ? character.defects
-          .map(d => `<tr><td class=\"col-name\">${d.template.name}</td><td class=\"col-mid\">Rank ${d.rank}</td><td class=\"col-amt\">-${Math.abs(d.cpRefund)} CP</td></tr>`)
+          .map(d => `<tr><td class="col-name">${d.template.name}</td><td class="col-mid">Rank ${d.rank}</td><td class="col-amt">-${Math.abs(d.cpRefund)} CP</td></tr>`)
           .join('')
       : '';
 
     const html = `<!doctype html>
       <html>
       <head>
-        <meta charset=\"utf-8\" />
-        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${character.name || 'Character'} — Character Worksheet</title>
         <style>
           *{ box-sizing:border-box }
@@ -416,42 +419,42 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
         </style>
       </head>
       <body>
-        <div class=\"page\">
+        <div class="page">
           <h1>Character Worksheet</h1>
-          <div class=\"grid\">
+          <div class="grid">
             <div>
-              <div class=\"box\">
-                <div class=\"muted\">${character.name || 'Unnamed Character'}</div>
+              <div class="box">
+                <div class="muted">${character.name || 'Unnamed Character'}</div>
               </div>
-              <div class=\"box\">
+              <div class="box">
                 <h2>Stats</h2>
-                <table class=\"left\"><tbody>
-                  <tr><td>Body</td><td class=\"amt\">${character.stats.body}</td></tr>
-                  <tr><td>Mind</td><td class=\"amt\">${character.stats.mind}</td></tr>
-                  <tr><td>Soul</td><td class=\"amt\">${character.stats.soul}</td></tr>
-                  <tr><td><strong>Stats Cost</strong></td><td class=\"amt\"><strong>${statsCost} CP</strong></td></tr>
+                <table class="left"><tbody>
+                  <tr><td>Body</td><td class="amt">${character.stats.body}</td></tr>
+                  <tr><td>Mind</td><td class="amt">${character.stats.mind}</td></tr>
+                  <tr><td>Soul</td><td class="amt">${character.stats.soul}</td></tr>
+                  <tr><td><strong>Stats Cost</strong></td><td class="amt"><strong>${statsCost} CP</strong></td></tr>
                 </tbody></table>
               </div>
-              <div class=\"box\">
+              <div class="box">
                 <h2>Attributes</h2>
-                ${character.attributes.length ? `<table class=\"left\"><tbody>${attrsRows}</tbody></table>` : '<div class=\"muted\">None</div>'}
-                <table><tbody><tr><td><strong>Attributes Cost</strong></td><td class=\"amt\"><strong>${attributesCost} CP</strong></td></tr></tbody></table>
+                ${character.attributes.length ? `<table class="left"><tbody>${attrsRows}</tbody></table>` : '<div class="muted">None</div>'}
+                <table><tbody><tr><td><strong>Attributes Cost</strong></td><td class="amt"><strong>${attributesCost} CP</strong></td></tr></tbody></table>
               </div>
-              <div class=\"box\">
+              <div class="box">
                 <h2>Defects</h2>
-                ${character.defects.length ? `<table class=\"left\"><tbody>${defectsRows}</tbody></table>` : '<div class=\"muted\">None</div>'}
-                <table><tbody><tr><td><strong>Defects Refund</strong></td><td class=\"amt\"><strong>-${Math.abs(defectsCost)} CP</strong></td></tr></tbody></table>
+                ${character.defects.length ? `<table class="left"><tbody>${defectsRows}</tbody></table>` : '<div class="muted">None</div>'}
+                <table><tbody><tr><td><strong>Defects Refund</strong></td><td class="amt"><strong>-${Math.abs(defectsCost)} CP</strong></td></tr></tbody></table>
               </div>
-              <div class=\"box\">
+              <div class="box">
                 <table><tbody>
-                  <tr><td><strong>Total Spent</strong></td><td class=\"amt\"><strong>${character.totalCP - character.availableCP} CP</strong></td></tr>
-                  <tr><td><strong>Remaining</strong></td><td class=\"amt\"><strong>${character.availableCP} CP</strong></td></tr>
+                  <tr><td><strong>Total Spent</strong></td><td class="amt"><strong>${character.totalCP - character.availableCP} CP</strong></td></tr>
+                  <tr><td><strong>Remaining</strong></td><td class="amt"><strong>${character.availableCP} CP</strong></td></tr>
                 </tbody></table>
               </div>
             </div>
-            <div class=\"divider\">
+            <div class="divider">
               <h2>Assets</h2>
-              <div class=\"muted\">None</div>
+              <div class="muted">None</div>
             </div>
           </div>
         </div>
@@ -938,12 +941,6 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character]);
 
-  // Detect mobile (iOS/Android) to switch away from iframe, which often fails with blob: URLs
-  useEffect(() => {
-    const ua = navigator.userAgent || '';
-    const mobile = /iPhone|iPad|iPod|Android/i.test(ua);
-    setIsMobile(mobile);
-  }, []);
 
   return (
     <div className="final-touches-step">
@@ -977,9 +974,11 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
           style={{ display: 'none' }}
           onChange={handleImportFileChange}
         />
-        <button className="export-button" onClick={handleListPdfFields} style={{ padding: '8px 12px', backgroundColor: '#64748b', color: 'white' }}>
-          List PDF Fields
-        </button>
+        {import.meta.env.DEV && (
+          <button className="export-button" onClick={handleListPdfFields} style={{ padding: '8px 12px', backgroundColor: '#64748b', color: 'white' }}>
+            List PDF Fields
+          </button>
+        )}
         {onReset && (
           <button onClick={onReset} className="reset-button" style={{ padding: '8px 12px', backgroundColor: '#dc3545', color: 'white', borderRadius: 4 }}>
             Reset Character
@@ -1421,13 +1420,15 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
           >
             Import Character (JSON)
           </button>
-          <button
-            className="export-button"
-            style={{ marginLeft: '12px', backgroundColor: '#64748b' }}
-            onClick={handleListPdfFields}
-          >
-            List PDF Fields
-          </button>
+          {import.meta.env.DEV && (
+            <button
+              className="export-button"
+              style={{ marginLeft: '12px', backgroundColor: '#64748b' }}
+              onClick={handleListPdfFields}
+            >
+              List PDF Fields
+            </button>
+          )}
           <button
             className="export-button"
             style={{ marginLeft: '12px', backgroundColor: '#0ea5e9' }}

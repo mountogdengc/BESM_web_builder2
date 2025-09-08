@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
+import { PowContext } from '../contexts/PowContext';
 
 interface PowEffect {
   id: number;
@@ -6,10 +7,6 @@ interface PowEffect {
   left: number;
   top: number;
 }
-
-const PowContext = createContext<(text?: string) => void>(() => {});
-
-export const usePow = () => useContext(PowContext);
 
 export const PowProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [effects, setEffects] = useState<PowEffect[]>([]);

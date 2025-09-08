@@ -28,15 +28,17 @@ export interface BaseAttribute {
   cost_per_level?: number | null;
   relevant_stat?: string | null;
   is_human_attribute?: boolean;
-  stat_mods?: any;
-  user_input_required?: any[];
-  modifiers_legacy?: any[];
+  // Legacy shapes retained for import/back-compat; keep as unknown to avoid leaking `any`
+  stat_mods?: unknown;
+  user_input_required?: unknown[];
+  modifiers_legacy?: unknown[];
 }
 
 export interface AttributeLevel {
   level: number;
   description: string;
-  effects?: Record<string, any>;
+  // Free-form effect bag; use unknown to avoid `any`
+  effects?: Record<string, unknown>;
 }
 
 export interface AttributePrerequisite {
@@ -72,5 +74,5 @@ export interface CharacterAttribute extends BaseAttribute {
   cpCost: number;
   notes: string;
   source: string;
-  customInputs?: Record<string, any>;
+  customInputs?: Record<string, unknown>;
 }

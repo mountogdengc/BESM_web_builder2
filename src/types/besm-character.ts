@@ -59,6 +59,9 @@ export interface BesmCharacter {
     defenseCombatValue: number;
     damage: number;
     armorRating: number;
+    // BESM-specific: Social Combat Value and Shock Value
+    scv?: number;
+    sv?: number;
   };
   // Applied templates tracking for add/remove
   appliedTemplates?: AppliedTemplate[];
@@ -121,7 +124,7 @@ export interface CharacterAttribute {
   notes: string;
   source: TemplateSource;
   isCustom: boolean;
-  customInputs: Record<string, any>;
+  customInputs: Record<string, unknown>;
   enhancements: AttributeEnhancement[];
   defects: AttributeDefect[];
   limiters: AttributeLimiter[];
@@ -141,7 +144,7 @@ export interface CharacterDefect {
   cpRefund: number;
   notes: string;
   source: TemplateSource;
-  customInputs?: Record<string, any>;
+  customInputs?: Record<string, unknown>;
 }
 
 export interface CharacterSkill {
@@ -153,7 +156,7 @@ export interface CharacterSkill {
   attribute: string;
   notes: string;
   source: TemplateSource;
-  customInputs?: Record<string, any>;
+  customInputs?: Record<string, unknown>;
   category?: string;
   // Skills-specific optional fields
   specialization?: string;

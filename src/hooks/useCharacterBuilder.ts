@@ -1,6 +1,17 @@
 import { useState, useCallback } from 'react';
 import { Character, RankPool } from '../types/character';
-import { RANK_POOLS, RANK_VALUES } from '../data/gameData';
+
+// Inline rank constants (was in ../data/gameData)
+const RANK_VALUES: readonly string[] = [
+  'FE02','PR04','TY06','GD10','EX20','RM30','IN40','AM50','MG75','UN100','AS150','LG200','WN500','DV1000','GL3000','CZ5000'
+];
+
+const RANK_POOLS: Record<Character['campaignRank'], RankPool> = {
+  street: { FE02: 6, PR04: 6, TY06: 8, GD10: 4, EX20: 2, RM30: 0, IN40: 0, AM50: 0, MG75: 0, UN100: 0, AS150: 0, LG200: 0, WN500: 0, DV1000: 0, GL3000: 0, CZ5000: 0 },
+  mid:    { FE02: 6, PR04: 6, TY06: 8, GD10: 6, EX20: 4, RM30: 2, IN40: 0, AM50: 0, MG75: 0, UN100: 0, AS150: 0, LG200: 0, WN500: 0, DV1000: 0, GL3000: 0, CZ5000: 0 },
+  world:  { FE02: 6, PR04: 6, TY06: 8, GD10: 8, EX20: 6, RM30: 4, IN40: 2, AM50: 1, MG75: 0, UN100: 0, AS150: 0, LG200: 0, WN500: 0, DV1000: 0, GL3000: 0, CZ5000: 0 },
+  godlike:{ FE02: 6, PR04: 6, TY06: 8, GD10: 10,EX20: 8, RM30: 6, IN40: 4, AM50: 2, MG75: 1, UN100: 1, AS150: 0, LG200: 0, WN500: 0, DV1000: 0, GL3000: 0, CZ5000: 0 },
+};
 
 const createEmptyCharacter = (): Character => ({
   name: '',
@@ -68,11 +79,21 @@ export const useCharacterBuilder = () => {
     });
   }, [updateCharacter]);
 
+  // Minimal types to remove `any` and satisfy lints
+  type OriginBonus = { type: string; value?: string; amount: number };
+  type Origin = {
+    id: string;
+    name: string;
+    hitches?: string[];
+    bonuses: OriginBonus[];
+    special?: string[];
+  } | null;
+
   // Apply origin bonuses and hitches when origin is selected
-  const applyOriginEffects = useCallback((character: Character, newOrigin: any) => {
+  const applyOriginEffects = useCallback((character: Character, newOrigin: Origin) => {
     if (!newOrigin) return character;
 
-    let updatedCharacter = { ...character };
+    const updatedCharacter: Character = { ...character };
 
     // Special handling for Artificial Intelligence origin
     if (newOrigin.id === 'artificial') {
@@ -129,7 +150,7 @@ export const useCharacterBuilder = () => {
     }
 
     // Apply automatic ability bonuses (like Mystical origin's Psyche boost)
-    newOrigin.bonuses.forEach((bonus: any) => {
+    newOrigin.bonuses.forEach((bonus: OriginBonus) => {
       if (bonus.type === 'ability' && bonus.value === 'psyche') {
         // Automatically apply Psyche bonus for Mystical origin
         const currentRank = updatedCharacter.abilities.psyche;
@@ -260,7 +281,7 @@ export const useCharacterBuilder = () => {
 
   // Combine two ranks of the same level into one higher rank
   const combineRanks = useCallback((rank: keyof RankPool) => {
-    if (rank === 'WN1000') return false; // Can't combine highest rank
+    if (rank === 'CZ5000') return false; // Can't combine highest rank
     if (rank === 'TY06') return false; // TY06 cannot be combined during character creation
     
     // Don't allow combining the +1RS rank above campaign limit to prevent going +2RS
@@ -365,13 +386,34 @@ export const useCharacterBuilder = () => {
   }, []);
 
   // Get available ability ranks for a specific ability, considering origin bonuses
+  // Check if an ability has an origin bonus available (moved above for dependency)
+  const hasOriginBonus = useCallback((ability: keyof Character['abilities']) => {
+    if (!character.origin) return false;
+    if (character.origin.id === 'artificial' && ability === 'psyche') return false;
+    return character.origin.bonuses.some(bonus => {
+      if (bonus.type !== 'ability') return false;
+      if (bonus.value === ability) return true;
+      if (bonus.value === 'any_two_fase' && ['fighting', 'agility', 'strength', 'endurance'].includes(ability)) {
+        type AbilityFlag = keyof NonNullable<Character['originBonusesUsed']>;
+        const usedBonuses: Partial<Record<AbilityFlag, boolean>> = character.originBonusesUsed ?? {};
+        const faseUsed = (['fighting', 'agility', 'strength', 'endurance'] as AbilityFlag[])
+          .filter((a) => !!usedBonuses[a]).length;
+        return faseUsed < 2;
+      }
+      if (bonus.value === 'any_faseripd') return true;
+      if (bonus.value === 'reason_or_other' && (ability === 'reason' || ability === 'intuition')) return true;
+      if (bonus.value === 'training_related' && ['fighting', 'agility', 'strength', 'endurance'].includes(ability)) return true;
+      return false;
+    });
+  }, [character.origin, character.originBonusesUsed]);
+
   const getAvailableAbilityRanks = useCallback((ability: keyof Character['abilities']) => {
     // Special handling for AI Psyche - only allow 0
     if (character.origin?.id === 'artificial' && ability === 'psyche') {
       return ['0'];
     }
 
-    const baseRanks = RANK_VALUES.filter(rank => {
+    const baseRanks = RANK_VALUES.filter((rank: string) => {
       if (rank === 'TY06') return true;
       if (rank === character.abilities[ability]) return true;
       
@@ -402,36 +444,8 @@ export const useCharacterBuilder = () => {
       }
     }
 
-    return baseRanks.sort((a, b) => RANK_VALUES.indexOf(a) - RANK_VALUES.indexOf(b));
-  }, [character.abilities, character.origin, isAboveCampaignLimit, canUseAboveLimitRank, canSpendRank]);
-
-  // Check if an ability has an origin bonus available
-  const hasOriginBonus = useCallback((ability: keyof Character['abilities']) => {
-    if (!character.origin) return false;
-    
-    // AI characters cannot have Psyche bonuses
-    if (character.origin.id === 'artificial' && ability === 'psyche') return false;
-    
-    return character.origin.bonuses.some(bonus => {
-      if (bonus.type !== 'ability') return false;
-      
-      // Check for specific ability bonuses
-      if (bonus.value === ability) return true;
-      
-      // Check for group bonuses that could apply to this ability
-      if (bonus.value === 'any_two_fase' && ['fighting', 'agility', 'strength', 'endurance'].includes(ability)) {
-        // For Artificial origin, check if we haven't used 2 bonuses yet
-        const usedBonuses = character.originBonusesUsed || {};
-        const faseUsed = ['fighting', 'agility', 'strength', 'endurance'].filter(a => usedBonuses[a as keyof typeof usedBonuses]).length;
-        return faseUsed < 2;
-      }
-      if (bonus.value === 'any_faseripd') return true;
-      if (bonus.value === 'reason_or_other' && (ability === 'reason' || ability === 'intuition')) return true;
-      if (bonus.value === 'training_related' && ['fighting', 'agility', 'strength', 'endurance'].includes(ability)) return true;
-      
-      return false;
-    });
-  }, [character.origin, character.originBonusesUsed]);
+    return baseRanks.sort((a: string, b: string) => RANK_VALUES.indexOf(a) - RANK_VALUES.indexOf(b));
+  }, [character.abilities, character.origin, isAboveCampaignLimit, canUseAboveLimitRank, canSpendRank, hasOriginBonus]);
 
   // Use an origin bonus for a specific ability
   const useOriginBonus = useCallback((ability: keyof Character['abilities']) => {
