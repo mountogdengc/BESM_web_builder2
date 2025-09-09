@@ -53,8 +53,8 @@ export const ItemBuilderModal: React.FC<ItemBuilderModalProps> = ({ open, onClos
   }, [defectSearch]);
 
   // compute points in item (attributes - defects)
-  const attrsCost = useMemo(() => selectedAttrs.reduce((sum, a) => sum + calculateAttributeCost(a.template as any, a.level), 0), [selectedAttrs]);
-  const defectsRefund = useMemo(() => selectedDefects.reduce((sum, d) => sum + calculateDefectBonus(d.template as any, d.rank), 0), [selectedDefects]);
+  const attrsCost = useMemo(() => selectedAttrs.reduce((sum, a) => sum + calculateAttributeCost(a.template, a.level), 0), [selectedAttrs]);
+  const defectsRefund = useMemo(() => selectedDefects.reduce((sum, d) => sum + calculateDefectBonus(d.template, d.rank), 0), [selectedDefects]);
   const computedSpentCP = Math.max(0, attrsCost - defectsRefund);
   const itemAttributeCost = Math.max(0, Math.floor(computedSpentCP / 2));
 
@@ -214,7 +214,7 @@ export const ItemBuilderModal: React.FC<ItemBuilderModalProps> = ({ open, onClos
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
                   <label style={labelStyle}>Level</label>
                   <input type="number" min={1} step={1} value={sa.level} onChange={(e) => updateAttrLevel(sa.id, Number(e.target.value))} style={{ ...textInputStyle, width: 100 }} />
-                  <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(sa.template as any, sa.level)} CP</div>
+                  <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(sa.template, sa.level)} CP</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
                   <button style={{ ...secondaryButton, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openEnhancementsFor(sa)}>Enhancements</button>
@@ -257,7 +257,7 @@ export const ItemBuilderModal: React.FC<ItemBuilderModalProps> = ({ open, onClos
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
                   <label style={labelStyle}>Rank</label>
                   <input type="number" min={1} max={sd.template.max_rank} step={1} value={sd.rank} onChange={(e) => updateDefectRank(sd.id, Number(e.target.value))} style={{ ...textInputStyle, width: 100 }} />
-                  <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template as any, sd.rank)} CP</div>
+                  <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {calculateDefectBonus(sd.template, sd.rank)} CP</div>
                 </div>
                 {sd.template.requires_description && (
                   <div style={{ marginTop: 8 }}>

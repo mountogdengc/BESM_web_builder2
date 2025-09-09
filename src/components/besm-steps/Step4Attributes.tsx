@@ -143,8 +143,10 @@ const styles: Record<string, CSSProperties> = {
     fontSize: '0.9rem',
   },
   attributeDetails: {
-    padding: '16px',
+    paddingTop: '16px',
+    paddingRight: '16px',
     paddingBottom: '24px',
+    paddingLeft: '16px',
     border: '2px solid var(--besm-purple)',
     borderRadius: '8px',
     backgroundColor: 'var(--besm-light-bg)',

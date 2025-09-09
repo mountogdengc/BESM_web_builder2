@@ -29,7 +29,6 @@ interface MinionsBuilderModalProps {
 const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   open,
   onClose,
-  attributeId,
   level,
   effectiveLevel,
   character,
@@ -230,13 +229,13 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
   const minionsTemplate = useMemo(() => getAttributeByKey('minions'), []);
   const minionCountLabel = useMemo(() => {
-    const levels: any = (minionsTemplate as any)?.levels || {};
+    const levels = minionsTemplate?.levels as Record<number, string | { description?: string }> | undefined;
     const actualLevel = level || 1;
-    const raw = levels[String(actualLevel)];
+    const raw = levels?.[actualLevel];
     if (!raw) return '';
     if (typeof raw === 'string') return raw;
     // AttributeLevel object: use its description field
-    if (typeof raw === 'object' && raw.description) return String(raw.description);
+    if (typeof raw === 'object' && typeof raw.description === 'string') return raw.description;
     return '';
   }, [minionsTemplate, level]);
 
@@ -266,7 +265,6 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   };
   const headerStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 };
   const pillStyle: React.CSSProperties = { background: 'var(--besm-light-bg)', color: 'var(--besm-dark-text)', padding: '6px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600 };
-  const circleBase: React.CSSProperties = { width: 36, height: 36, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, border: '2px solid black', userSelect: 'none' };
   // Note: keep only used style constants to avoid lints
 
   const modalNode = (

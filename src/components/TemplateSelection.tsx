@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  RaceTemplate, 
-  ClassTemplate, 
-  SizeTemplate,
-  getRaceTemplateByName,
-  getClassTemplateByName,
-  getSizeTemplateByName,
-  getAllRaceTemplates,
-  getAllClassTemplates,
-  getAllSizeTemplates
-} from '../data';
+import type { RaceTemplate } from '../data/raceTemplatesLibrary';
+import { getAllRaceTemplates } from '../data/raceTemplatesLibrary';
+import type { ClassTemplate } from '../data/classTemplatesLibrary';
+import { getAllClassTemplates } from '../data/classTemplatesLibrary';
+import type { SizeTemplate } from '../data/sizeTemplatesLibrary';
+import { getAllSizeTemplates } from '../data/sizeTemplatesLibrary';
 
 interface TemplateSelectionProps {
   onTemplateSelect: (template: RaceTemplate | ClassTemplate | SizeTemplate) => void;
@@ -22,6 +17,10 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = ({ onTemplateSelect,
   const [templateType, setTemplateType] = useState<TemplateType>('race');
   const [templates, setTemplates] = useState<(RaceTemplate | ClassTemplate | SizeTemplate)[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Helper to normalize display name between Race/Class/Size template types
+  const getTemplateName = (t: RaceTemplate | ClassTemplate | SizeTemplate): string =>
+    ("race_name" in t ? t.race_name : (t as ClassTemplate | SizeTemplate).name) || '';
 
   // Load templates based on selected type
   useEffect(() => {
@@ -42,7 +41,7 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = ({ onTemplateSelect,
 
   // Filter templates based on search term
   const filteredTemplates = templates.filter(template => 
-    template.name.toLowerCase().includes(searchTerm.toLowerCase())
+    getTemplateName(template).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleTemplateSelect = (template: RaceTemplate | ClassTemplate | SizeTemplate) => {
@@ -50,19 +49,19 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = ({ onTemplateSelect,
   };
 
   const renderTemplateCard = (template: RaceTemplate | ClassTemplate | SizeTemplate) => {
-    const isSelected = selectedTemplate?.name === template.name && 
-                      'template' in selectedTemplate && 
-                      selectedTemplate.template === templateType;
+    const selectedName = selectedTemplate ? (('race_name' in selectedTemplate) ? selectedTemplate.race_name : (selectedTemplate as ClassTemplate | SizeTemplate).name) : undefined;
+    const isSelected = !!selectedTemplate && selectedName === getTemplateName(template) && 
+                      'template' in selectedTemplate && selectedTemplate.template === templateType;
 
     return (
       <div 
-        key={`${templateType}-${template.name}`}
+        key={`${templateType}-${getTemplateName(template)}`}
         className={`p-4 border rounded-lg cursor-pointer transition-colors ${
           isSelected ? 'bg-blue-100 border-blue-500' : 'hover:bg-gray-50 border-gray-200'
         }`}
         onClick={() => handleTemplateSelect(template)}
       >
-        <h3 className="font-medium text-lg">{template.name}</h3>
+        <h3 className="font-medium text-lg">{getTemplateName(template)}</h3>
         
         {'typicalHeight' in template && template.typicalHeight && (
           <p className="text-sm text-gray-600">
@@ -76,17 +75,19 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = ({ onTemplateSelect,
           </p>
         )}
         
-        {'attributes' in template && template.attributes.length > 0 && (
+        {'attributes' in template && (template as { attributes: unknown[] }).attributes.length > 0 && (
           <div className="mt-2">
             <h4 className="text-sm font-medium text-gray-700">Attributes:</h4>
             <ul className="text-xs text-gray-600">
-              {template.attributes.slice(0, 3).map((attr, idx) => (
+              {(template as { attributes: Array<{ custom_name?: string; name?: string; level?: number }> }).attributes
+                .slice(0, 3)
+                .map((attr: { custom_name?: string; name?: string; level?: number }, idx: number) => (
                 <li key={idx} className="truncate">
                   {attr.custom_name || attr.name} (Lv. {attr.level})
                 </li>
               ))}
-              {template.attributes.length > 3 && (
-                <li className="text-blue-600">+{template.attributes.length - 3} more</li>
+              {(template as { attributes: Array<unknown> }).attributes.length > 3 && (
+                <li className="text-blue-600">+{(template as { attributes: Array<unknown> }).attributes.length - 3} more</li>
               )}
             </ul>
           </div>

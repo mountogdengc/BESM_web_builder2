@@ -46,7 +46,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       padding: '12px',
       boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
       width: '100%',
-      boxSizing: 'border-box' as 'border-box',
+      boxSizing: 'border-box' as const,
       border: '2px solid var(--besm-purple)',
       marginBottom: '24px'
     },
@@ -62,7 +62,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
       margin: '0',
       fontFamily: "'Permanent Marker', cursive",
       color: 'var(--besm-pink)',
-      textTransform: 'uppercase' as 'uppercase'
+      textTransform: 'uppercase' as const
     },
     statValue: {
       fontSize: '1.5rem',
@@ -134,7 +134,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     statInput: {
       width: '60px',
       padding: '8px',
-      textAlign: 'center' as 'center',
+      textAlign: 'center' as const,
       borderRadius: '4px',
       border: '1px solid var(--color-border)',
       backgroundColor: 'var(--color-background-light)',
@@ -195,7 +195,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     },
     derivedValuesContainer: {
       display: 'flex',
-      flexDirection: 'column' as 'column',
+      flexDirection: 'column' as const,
       gap: '8px',
     },
     derivedHeader: {
@@ -270,9 +270,10 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
         }
       }
 
-      if (statMods.multipliers) {
-        for (const key in statMods.multipliers) {
-          if (key in multipliers) multipliers[key] *= statMods.multipliers[key];
+      const attrMultipliers = (statMods as { multipliers?: Record<string, number> }).multipliers;
+      if (attrMultipliers) {
+        for (const key in attrMultipliers) {
+          if (key in multipliers) multipliers[key] *= attrMultipliers[key];
         }
       }
     });
@@ -281,10 +282,11 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
     (character.defects || []).forEach(d => {
       const defect = d as CharacterDefect;
       const statMods = defect.template?.stat_mods;
-      if (statMods?.multipliers) {
-        for (const key in statMods.multipliers) {
+      const defMultipliers = (statMods as { multipliers?: Record<string, number> })?.multipliers;
+      if (defMultipliers) {
+        for (const key in defMultipliers) {
           if (key in multipliers) {
-            multipliers[key] *= (statMods.multipliers as any)[key];
+            multipliers[key] *= defMultipliers[key];
           }
         }
       }
@@ -379,7 +381,7 @@ export const Step2Stats: React.FC<Step2StatsProps> = ({
         color: 'var(--besm-pink)',
         textShadow: '1px 1px 0px #ffffff',
         letterSpacing: '1px',
-        textTransform: 'uppercase' as 'uppercase'
+        textTransform: 'uppercase' as const
       }}>
         Step 2: Core Stats
       </h2>

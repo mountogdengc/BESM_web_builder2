@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ENHANCEMENTS_LIBRARY, EnhancementTemplate } from '../../data/enhancementsLibrary';
 import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
-interface EnhancementsLibraryProps {}
+type EnhancementsLibraryProps = Record<string, never>;
 
 export const EnhancementsLibrary: React.FC<EnhancementsLibraryProps> = () => {
   const [searchTerm, setSearchTerm] = useState('');

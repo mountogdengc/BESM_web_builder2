@@ -348,7 +348,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                 const key = (selectedDefect?.key || baseName.toLowerCase());
                 const isUnique = key === 'unique_defect' || baseName.toLowerCase().startsWith('unique defect');
                 if (isUnique) {
-                  const custom = (editingDefect?.customInputs as any)?.custom_name as string | undefined;
+                  const custom = (editingDefect?.customInputs as { custom_name?: string })?.custom_name;
                   if (custom && custom.trim().length > 0) return custom.trim();
                   // Fallback: strip any leading 'Unique Defect' prefix and colon
                   const idx = baseName.indexOf(':');
@@ -484,7 +484,7 @@ const Step5Defects: React.FC<Step5DefectsProps> = ({
                     const key = (defect?.template?.key || baseName.toLowerCase());
                     const isUnique = key === 'unique_defect' || baseName.toLowerCase().startsWith('unique defect');
                     if (isUnique) {
-                      const custom = (defect?.customInputs as any)?.custom_name as string | undefined;
+                      const custom = (defect?.customInputs as { custom_name?: string })?.custom_name;
                       if (custom && custom.trim().length > 0) return custom.trim();
                       const idx = baseName.indexOf(':');
                       if (idx >= 0 && idx + 1 < baseName.length) return baseName.slice(idx + 1).trim();

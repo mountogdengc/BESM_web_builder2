@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, ArrowDown, Plus, Minus } from 'lucide-react';
+import { ArrowUp, ArrowDown } from 'lucide-react';
 import { RankPool } from '../types/character';
 
 interface RankDisplayProps {

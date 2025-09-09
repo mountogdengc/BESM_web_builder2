@@ -21,7 +21,7 @@ export function cleanDescription(item?: WithSources | null): string {
 }
 
 // Compute unique available source values from both legacy primary source and structured refs abbreviations
-export function computeAvailableSources(collection: Array<WithSources | any>): string[] {
+export function computeAvailableSources(collection: Array<WithSources | null | undefined>): string[] {
   const set = new Set<string>();
   (collection || []).forEach(d => {
     if (d?.source) set.add(String(d.source));
@@ -32,7 +32,7 @@ export function computeAvailableSources(collection: Array<WithSources | any>): s
 }
 
 // Check if an item matches a given source filter ('all' matches everything)
-export function matchesSource(item: WithSources | any, filter: string): boolean {
+export function matchesSource(item: WithSources | null | undefined, filter: string): boolean {
   if (!filter || filter === 'all') return true;
   if (item?.source === filter) return true;
   const refs = item?.sourcesRefs as { abbr: string; page: number }[] | undefined;

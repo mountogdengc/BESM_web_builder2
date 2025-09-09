@@ -20,16 +20,15 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
   currentLimiters,
   onAddLimiter
 }) => {
-  // Early return if attribute is null - must be before any hooks
-  if (!attribute) {
-    return null;
-  }
-
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLimiter, setSelectedLimiter] = useState<LimiterTemplate | null>(null);
   const [selectedAssignments, setSelectedAssignments] = useState(1);
   const [notes, setNotes] = useState('');
   const [focus, setFocus] = useState('');
+
+  // Defensive: attribute may be temporarily null/undefined when modal opens
+  const attrKey = attribute?.key || '';
+  const attrName = attribute?.name || 'Attribute';
 
   useEffect(() => {
     if (isOpen) {
@@ -50,8 +49,12 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
   }, [isOpen]);
 
   // Filter limiters that are compatible with the current attribute
-  const compatibleLimiters = LIMITERS_LIBRARY.filter(limiter => 
-    limiter.compatible_with.length === 0 || limiter.compatible_with.includes(attribute.key)
+  const compatibleLimitersAll = LIMITERS_LIBRARY.filter(limiter =>
+    limiter.compatible_with.length === 0 || (attrKey && limiter.compatible_with.includes(attrKey))
+  );
+  // Deduplicate by key in case the library contains accidental duplicates
+  const compatibleLimiters = Array.from(
+    new Map(compatibleLimitersAll.map(l => [l.key, l])).values()
   );
 
   // Filter limiters based on search term
@@ -211,7 +214,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
     <div style={modalStyles} onClick={onClose}>
       <div style={contentStyles} onClick={(e) => e.stopPropagation()}>
         <div style={headerStyles}>
-          <h2>Select Limiters for {attribute.name}</h2>
+          <h2>Select Limiters for {attrName}</h2>
           <button
             onClick={onClose}
             style={{
@@ -237,7 +240,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
         {sortedFilteredLimiters.length === 0 ? (
           <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
             {compatibleLimiters.length === 0 
-              ? `No limiters are compatible with ${attribute.name}`
+              ? `No limiters are compatible with ${attrName}`
               : 'No limiters match your search criteria'
             }
           </div>
@@ -312,7 +315,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
             </div>
 
             {/* Armour-specific focus field for Emphasised/Optimised */}
-            {selectedLimiter && attribute.key === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised') && (
+            {selectedLimiter && attrKey === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised') && (
               <div style={{ marginBottom: '12px' }}>
                 <label style={{ display: 'block', marginBottom: 4, fontWeight: 'bold' }}>Focus (required)</label>
                 <input
@@ -349,7 +352,7 @@ const LimitersModal: React.FC<LimitersModalProps> = ({
                 onClick={handleAddLimiter}
                 style={primaryButtonStyles}
                 disabled={(() => {
-                  const needsFocus = selectedLimiter && attribute.key === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised');
+                  const needsFocus = selectedLimiter && attrKey === 'armour' && (selectedLimiter.key === 'emphasised' || selectedLimiter.key === 'optimised');
                   return !!needsFocus && !focus.trim();
                 })()}
               >

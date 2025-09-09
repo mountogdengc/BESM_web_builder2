@@ -20,11 +20,6 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   currentEnhancements,
   onAddEnhancement
 }) => {
-  // Early return if attribute is null - must be before any hooks
-  if (!attribute) {
-    return null;
-  }
-
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedEnhancement, setSelectedEnhancement] = useState<EnhancementTemplate | null>(null);
   const [notes, setNotes] = useState('');
@@ -47,6 +42,11 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       document.body.classList.remove('modal-open');
     };
   }, [isOpen]);
+
+  // After hooks: if attribute is missing, do not render anything
+  if (!attribute) {
+    return null;
+  }
 
   // Filter enhancements that are compatible with the current attribute
   const compatibleEnhancements = ENHANCEMENTS_LIBRARY.filter(enhancement => 
@@ -101,9 +101,9 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
   };
 
   // Modal styles
-  const styles = {
+  const styles: Record<string, React.CSSProperties> = {
     modalOverlay: {
-      position: 'fixed' as 'fixed',
+      position: 'fixed',
       top: 0,
       left: 0,
       right: 0,
@@ -113,7 +113,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       justifyContent: 'center',
       alignItems: 'center',
       zIndex: 999999,
-      pointerEvents: 'auto' as 'auto',
+      pointerEvents: 'auto',
     },
     modalContent: {
       backgroundColor: 'white',
@@ -123,7 +123,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       maxHeight: '90vh',
       overflow: 'auto',
       padding: '24px',
-      position: 'relative' as 'relative',
+      position: 'relative',
       fontFamily: 'var(--font-main)',
       color: 'var(--besm-dark-text)',
       border: '3px solid var(--besm-purple)',
@@ -131,13 +131,13 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
     header: {
       fontFamily: 'var(--font-header)',
       color: 'var(--besm-purple)',
-      textTransform: 'uppercase' as 'uppercase',
+      textTransform: 'uppercase',
       letterSpacing: '1px',
-      textAlign: 'center' as 'center',
+      textAlign: 'center',
       marginBottom: '16px',
     },
     closeButton: {
-      position: 'absolute' as 'absolute',
+      position: 'absolute',
       top: '12px',
       right: '12px',
       background: 'none',
@@ -156,7 +156,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
     },
     enhancementsList: {
       maxHeight: '300px',
-      overflowY: 'auto' as 'auto',
+      overflowY: 'auto',
       border: '2px solid var(--besm-purple)',
       borderRadius: '8px',
       marginBottom: '16px',
@@ -220,7 +220,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       border: '2px solid black',
       borderRadius: '5px',
       cursor: 'pointer',
-      textTransform: 'uppercase' as 'uppercase',
+      textTransform: 'uppercase',
       letterSpacing: '1px',
       marginTop: '16px',
       width: '100%',
@@ -230,7 +230,7 @@ export const EnhancementsModal: React.FC<EnhancementsModalProps> = ({
       cursor: 'not-allowed',
     },
     noEnhancements: {
-      textAlign: 'center' as 'center',
+      textAlign: 'center',
       padding: '24px',
       color: 'var(--besm-dark-text)',
     }

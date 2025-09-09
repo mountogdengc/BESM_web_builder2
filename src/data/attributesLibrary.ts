@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// @ts-nocheck
 import { BaseAttribute, AttributeLevel, AttributeInputField, AttributeModifier, InputFieldType, AttributeCategory } from '../types/besm-types';
 
 // Narrow types for legacy fields we still support in data
@@ -17,19 +16,21 @@ type LegacyUserInput = {
   options?: string[];
   required?: boolean;
   placeholder?: string;
+  // Legacy extensions used by certain entries
+  autocomplete_by_category?: Record<string, string[]>;
+  autocomplete_options?: string[];
 };
 
 type LegacyModifier = {
   target: string;
   target_key_from_field?: string;
-  modifier_type: string;
+  // Some legacy entries omit this field; treat as optional
+  modifier_type?: string;
   value_per_level?: number;
   type?: string;
   value?: number;
   condition?: string;
 };
-
-type LooseAttributeLevel = AttributeLevel & Record<string, unknown>;
 
 type LegacyAttribute = {
   name: string;
@@ -40,7 +41,8 @@ type LegacyAttribute = {
   description?: string;
   source?: string;
   sourcesRefs?: { abbr: string; page: number }[];
-  levels?: Record<string, string | LooseAttributeLevel>;
+  // Legacy data may contain loosely-shaped level entries
+  levels?: Record<string, unknown>;
   stat_mods?: StatMods;
   user_input_required?: LegacyUserInput[];
   modifiers_legacy?: LegacyModifier[];
@@ -48,6 +50,10 @@ type LegacyAttribute = {
   dynamic_cost?: Record<string, number>;
   options_per_level?: string[];
   category?: AttributeCategory;
+  // Some entries include a precomputed baseCost for convenience
+  baseCost?: number;
+  // Some entries explicitly include this flag
+  hasLevels?: boolean;
 };
 
 export interface AttributeTemplate extends BaseAttribute {

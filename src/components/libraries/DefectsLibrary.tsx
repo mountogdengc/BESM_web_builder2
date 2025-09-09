@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { DEFECTS_LIBRARY, DefectTemplate } from '../../data/defectsLibrary';
 import { formatRefs, cleanDescription } from '../common/sourceRefs';
 
-interface DefectsLibraryProps {}
+type DefectsLibraryProps = Record<string, never>;
 
 export const DefectsLibrary: React.FC<DefectsLibraryProps> = () => {
   const [searchTerm, setSearchTerm] = useState('');

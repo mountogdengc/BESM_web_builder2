@@ -42,7 +42,6 @@ interface AlternateFormBuilderModalProps {
 const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
   open,
   onClose,
-  attributeId,
   level,
   effectiveLevel,
   character,

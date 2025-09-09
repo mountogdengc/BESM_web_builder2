@@ -33,8 +33,10 @@ export function normalizeDerived(derived: DerivedMap | undefined): DerivedMap {
     if (hasUpper) {
       // Copy to lowercase if not already present
       if (!Object.prototype.hasOwnProperty.call(out, lower)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (out as any)[lower] = (out as any)[upper];
+        const val = (out as Record<string, number | undefined>)[upper];
+        if (typeof val === 'number') {
+          (out as Record<string, number>)[lower] = val;
+        }
       }
       if (isDev() && !warned) {
         console.warn('[derived] Detected uppercase derived keys; please migrate to lowercase.', { found: upper });
@@ -53,14 +55,14 @@ export function getDerived(derived: DerivedMap | undefined, key: keyof typeof UP
   if (!derived) return undefined;
   const lowerKey = String(key).toLowerCase();
   if (Object.prototype.hasOwnProperty.call(derived, lowerKey)) {
-    return (derived as any)[lowerKey] as number;
+    return (derived as Record<string, number>)[lowerKey];
   }
   const upperKey = String(key).toUpperCase();
   if (Object.prototype.hasOwnProperty.call(derived, upperKey)) {
     if (isDev()) {
       console.warn(`[derived] Accessed uppercase key '${upperKey}'. Prefer lowercase '${lowerKey}'.`);
     }
-    return (derived as any)[upperKey] as number;
+    return (derived as Record<string, number>)[upperKey];
   }
   return undefined;
 }

@@ -88,8 +88,8 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
       attribute: 'Skills',
       notes: '',
       source: 'base',
-      specialization: (newSkill as any).specialization || '',
-      relevantStat: (newSkill as any).relevantStat || meta?.defaultStat || undefined,
+      specialization: newSkill.specialization || '',
+      relevantStat: newSkill.relevantStat || meta?.defaultStat || undefined,
       customInputs: {},
     };
 
@@ -249,7 +249,7 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
           <div>
             <label style={{ display: 'block', fontSize: '0.9rem' }}>Relevant Stat</label>
             <select
-              value={(newSkill as any).relevantStat || getSkillMetadata((newSkill.name as string) || '')?.defaultStat || ''}
+              value={newSkill.relevantStat || getSkillMetadata((newSkill.name as string) || '')?.defaultStat || ''}
               onChange={(e) => setNewSkill({ ...newSkill, relevantStat: e.target.value })}
               className="level-input sheet-select"
               style={{ width: 140 }}
@@ -264,7 +264,7 @@ export const Step6Skills: React.FC<Step6SkillsProps> = ({
             <label style={{ display: 'block', fontSize: '0.9rem' }}>Specialization (optional)</label>
             <input
               type="text"
-              value={(newSkill as any).specialization || ''}
+              value={newSkill.specialization || ''}
               onChange={(e) => setNewSkill({ ...newSkill, specialization: e.target.value })}
               className="custom-skill-input sheet-input"
               placeholder="e.g., Negotiation, Parkour, Network Security"

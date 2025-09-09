@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal } from '../common/Modal';
 
@@ -26,24 +26,32 @@ export type EntityBuilderContextType = {
   setSrAnnounce: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const noop = () => {};
+const noop = (): void => {};
+const noopSetBoolean: React.Dispatch<React.SetStateAction<boolean>> = () => undefined;
+const noopSetString: React.Dispatch<React.SetStateAction<string>> = () => undefined;
+const noopShowTip = (text: string, e: React.MouseEvent): void => { void text; void e; };
+const noopMoveTip = (e: React.MouseEvent): void => { void e; };
+const noopShowTipAtElement = (text: string, el: HTMLElement): void => { void text; void el; };
+const noopOpenInfoAtElement = (text: string, el: HTMLElement): void => { void text; void el; };
+
 const EntityBuilderContext = createContext<EntityBuilderContextType>({
   readingMode: false,
-  setReadingMode: noop as any,
+  setReadingMode: noopSetBoolean,
   disableHoverTooltips: false,
-  setDisableHoverTooltips: noop as any,
-  showTip: noop,
-  moveTip: noop,
+  setDisableHoverTooltips: noopSetBoolean,
+  showTip: noopShowTip,
+  moveTip: noopMoveTip,
   hideTip: noop,
-  showTipAtElement: noop as any,
-  openInfoAtElement: noop as any,
+  showTipAtElement: noopShowTipAtElement,
+  openInfoAtElement: noopOpenInfoAtElement,
   closeInfo: noop,
   srText: '',
-  setSrText: noop as any,
+  setSrText: noopSetString,
   srAnnounce: '',
-  setSrAnnounce: noop as any,
+  setSrAnnounce: noopSetString,
 });
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useEntityBuilder = () => useContext(EntityBuilderContext);
 
 export type EntityBuilderModalProps = {
@@ -107,38 +115,53 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
         if (typeof parsed.readingMode === 'boolean') setReadingMode(parsed.readingMode);
         if (typeof parsed.disableHoverTooltips === 'boolean') setDisableHoverTooltips(parsed.disableHoverTooltips);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[EBM] Failed to load prefs', err);
+      }
     }
   }, [isOpen, storageKey]);
 
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, JSON.stringify({ readingMode, disableHoverTooltips }));
-    } catch {
-      // ignore
+    } catch (err) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[EBM] Failed to save prefs', err);
+      }
     }
   }, [storageKey, readingMode, disableHoverTooltips]);
 
   // Tooltip helpers
-  const showTip = (text: string, e: React.MouseEvent) => {
+  const showTip = useCallback((text: string, e: React.MouseEvent) => {
     if (!text) return;
     if (disableHoverTooltips) return;
-    try { console.debug('[EBM] showTip', { text: text.slice(0, 24) }); } catch {}
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] showTip', { text: text.slice(0, 24) });
+    }
     setTip({ text, x: e.clientX + 12, y: e.clientY + 12, visible: true });
-  };
-  const moveTip = (e: React.MouseEvent) => {
+  }, [disableHoverTooltips]);
+  const moveTip = useCallback((e: React.MouseEvent) => {
     if (disableHoverTooltips) return;
-    try { console.debug('[EBM] moveTip'); } catch {}
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] moveTip');
+    }
     setTip(prev => (prev.visible ? { ...prev, x: e.clientX + 12, y: e.clientY + 12 } : prev));
-  };
-  const hideTip = () => { try { console.debug('[EBM] hideTip'); } catch {} setTip(prev => ({ ...prev, visible: false })); };
-  const showTipAtElement = (text: string, el: HTMLElement) => {
+  }, [disableHoverTooltips]);
+  const hideTip = useCallback(() => {
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] hideTip');
+    }
+    setTip(prev => ({ ...prev, visible: false }));
+  }, []);
+  const showTipAtElement = useCallback((text: string, el: HTMLElement) => {
     if (!text || !el) return;
-    try { console.debug('[EBM] showTipAtElement', { text: text.slice(0, 24) }); } catch {}
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] showTipAtElement', { text: text.slice(0, 24) });
+    }
     const rect = el.getBoundingClientRect();
     setTip({ text, x: rect.left + 12, y: rect.bottom + 8, visible: true });
-  };
+  }, []);
 
   // Info popover helpers
   useEffect(() => {
@@ -155,19 +178,27 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
     }
   }, [infoPop.visible]);
 
-  const openInfoAtElement = (text: string, el: HTMLElement) => {
+  const openInfoAtElement = useCallback((text: string, el: HTMLElement) => {
     if (!el) return;
-    try { console.debug('[EBM] openInfoAtElement', { text: (text || '').slice(0, 24) }); } catch {}
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] openInfoAtElement', { text: (text || '').slice(0, 24) });
+    }
     // Hide tooltip to avoid overlaying the popover controls
     setTip(prev => prev.visible ? { ...prev, visible: false } : prev);
     const rect = el.getBoundingClientRect();
     setInfoPop({ text, x: rect.left + 12, y: rect.bottom + 8, visible: true });
-  };
-  const closeInfo = () => { try { console.debug('[EBM] closeInfo'); } catch {} setInfoPop(prev => ({ ...prev, visible: false })); };
+  }, []);
+  const closeInfo = useCallback(() => {
+    if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+      console.debug('[EBM] closeInfo');
+    }
+    setInfoPop(prev => ({ ...prev, visible: false }));
+  }, []);
 
   // Preferences gear menu
   const [prefsOpen, setPrefsOpen] = useState(false);
   const prefsBtnRef = useRef<HTMLButtonElement>(null);
+  const [prefsPos, setPrefsPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
   useEffect(() => {
     if (!prefsOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPrefsOpen(false); };
@@ -180,6 +211,19 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
       if (menu && menu.contains(target)) return;
       setPrefsOpen(false);
     };
+    // Compute menu position relative to the gear button so the menu does not overlap it
+    try {
+      const btn = prefsBtnRef.current;
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        const viewportW = window.innerWidth || document.documentElement.clientWidth || 1024;
+        const menuWidth = 200; // approximate width incl. borders/padding
+        const margin = 8;
+        const left = Math.min(Math.max(rect.left, margin), viewportW - menuWidth - margin);
+        const top = rect.bottom + margin; // below the gear
+        setPrefsPos({ left, top });
+      }
+    } catch {}
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onClick);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onClick); };
@@ -200,7 +244,7 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
     setSrText,
     srAnnounce,
     setSrAnnounce,
-  }), [readingMode, disableHoverTooltips, srText, srAnnounce]);
+  }), [readingMode, disableHoverTooltips, srText, srAnnounce, showTip, moveTip, showTipAtElement, openInfoAtElement, closeInfo, hideTip]);
 
   const renderedChildren = typeof children === 'function' ? (children as (ctx: EntityBuilderContextType) => React.ReactNode)(ctxValue) : children;
 
@@ -232,7 +276,7 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
           <div
             id="entity-prefs-menu"
             role="menu"
-            style={{ position: 'absolute', right: 12, top: 48, background: '#fff', border: '2px solid var(--besm-purple)', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.2)', padding: 6, zIndex: 10002, minWidth: 180 }}
+            style={{ position: 'fixed', left: prefsPos.left, top: prefsPos.top, background: '#fff', border: '2px solid var(--besm-purple)', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.2)', padding: 6, zIndex: 10002, minWidth: 180 }}
           >
             <button
               role="menuitemcheckbox"

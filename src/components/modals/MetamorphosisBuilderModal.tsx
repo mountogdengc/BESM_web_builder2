@@ -11,7 +11,7 @@ import {
 } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY, getAttributeByKey } from '../../data/attributesLibrary';
 import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
-import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
+import { RaceTemplate, RaceTemplateAttribute, RaceTemplateDefect, RaceTemplateStat, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
 import { EnhancementsModal } from './EnhancementsModal';
 import LimitersModal from './LimitersModal';
 
@@ -31,7 +31,6 @@ interface MetamorphosisBuilderModalProps {
 const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
   open,
   onClose,
-  attributeId,
   level,
   effectiveLevel,
   character,
@@ -244,14 +243,14 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
   const loadFromRaceTemplate = (template: RaceTemplate) => {
     // Attributes from race template -> formAttributes, excluding AF/Metamorphosis to avoid nesting
     const wolfAttrs = (template.attributes || [])
-      .filter((a: any) => {
+      .filter((a: RaceTemplateAttribute) => {
         const key = (a.key || '').toLowerCase();
         const name = (a.custom_name || '').toLowerCase();
         if (key === 'metamorphosis' || key === 'alternate_form') return false;
         if (name.includes('metamorphosis') || name.includes('alternate form')) return false;
         return true;
       })
-      .map((a: any) => {
+      .map((a: RaceTemplateAttribute) => {
         const rawKey = (a.key || '').trim();
         let tpl = rawKey ? getAttributeByKey(rawKey) : undefined;
         if (!tpl && a.custom_name) {
@@ -289,7 +288,7 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
         } as CharacterAttribute;
       });
 
-    const wolfDefects = (template.defects || []).map((d: any) => {
+    const wolfDefects = (template.defects || []).map((d: RaceTemplateDefect) => {
       const rawKey = (d.key || '').trim();
       const nameLower = (d.custom_name || '').toLowerCase();
       const defectTpl = rawKey ? DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === rawKey.toLowerCase())
@@ -299,15 +298,23 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
       const cpRefund = perRankRefund * rank;
       return {
         id: uuidv4(),
-        template: defectTpl || ({
-          id: rawKey || (d.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
-          name: d.custom_name || rawKey,
-          key: rawKey || d.custom_name,
-          description: d.user_description || '',
+        template: defectTpl || {
+          // Synthesize a minimal but valid DefectTemplate from the race template data
+          name: d.custom_name || rawKey || 'Custom Defect',
+          key: (rawKey || d.custom_name || 'custom_defect').toString(),
+          rank_type: 'Lesser',
           cp_refund: perRankRefund,
-          category: 'general',
+          max_rank: Math.max(1, rank),
+          description: d.user_description || '',
           source: 'Template',
-        } as unknown as any),
+          ranks: [
+            {
+              rank: String(rank),
+              description: d.user_description || 'Imported from race template',
+            },
+          ],
+          category: 'general',
+        },
         rank,
         cpRefund,
         notes: '',
@@ -316,11 +323,14 @@ const MetamorphosisBuilderModal: React.FC<MetamorphosisBuilderModalProps> = ({
       } as CharacterDefect;
     });
 
-    const statDelta = (template.stats || []).reduce((acc: any, s: any) => ({
-      body: acc.body + (s.body_adj ?? 0),
-      mind: acc.mind + (s.mind_adj ?? 0),
-      soul: acc.soul + (s.soul_adj ?? 0),
-    }), { body: 0, mind: 0, soul: 0 });
+    const statDelta = (template.stats || []).reduce(
+      (acc: { body: number; mind: number; soul: number }, s: RaceTemplateStat) => ({
+        body: acc.body + (s.body_adj ?? 0),
+        mind: acc.mind + (s.mind_adj ?? 0),
+        soul: acc.soul + (s.soul_adj ?? 0),
+      }),
+      { body: 0, mind: 0, soul: 0 }
+    );
 
     setFormAttributes(wolfAttrs);
     setFormDefects(wolfDefects);

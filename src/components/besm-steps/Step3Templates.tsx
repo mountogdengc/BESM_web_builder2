@@ -5,7 +5,7 @@ import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibra
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
 import { ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
 import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
-import { formatRefs, cleanDescription } from '../common/sourceRefs';
+import { formatRefs, cleanDescription, WithSources } from '../common/sourceRefs';
 
 interface Step3TemplatesProps {
   onClassTemplateChange: (template: ClassTemplate | null) => void;
@@ -16,38 +16,42 @@ interface Step3TemplatesProps {
 }
 
 // Helper function to safely access attribute name
-const getAttributeName = (attr: any): string => {
+const getAttributeName = (attr: unknown): string => {
   if (!attr) return 'Unknown';
-  if ('custom_name' in attr) return attr.custom_name;
-  if ('name' in attr) return attr.name;
-  if ('attribute' in attr && typeof attr.attribute === 'object' && attr.attribute !== null) {
-    return getAttributeName(attr.attribute);
+  const a = attr as { custom_name?: string; name?: string; attribute?: unknown };
+  if (typeof a.custom_name === 'string') return a.custom_name;
+  if (typeof a.name === 'string') return a.name;
+  if (a.attribute && typeof a.attribute === 'object') {
+    return getAttributeName(a.attribute);
   }
   return 'Unknown';
 };
 
 // Helper function to safely access defect name
-const getDefectName = (defect: any): string => {
+const getDefectName = (defect: unknown): string => {
   if (!defect) return 'Unknown';
-  if ('custom_name' in defect) return defect.custom_name;
-  if ('name' in defect) return defect.name;
-  if ('defect' in defect && typeof defect.defect === 'object' && defect.defect !== null) {
-    return getDefectName(defect.defect);
+  const d = defect as { custom_name?: string; name?: string; defect?: unknown };
+  if (typeof d.custom_name === 'string') return d.custom_name;
+  if (typeof d.name === 'string') return d.name;
+  if (d.defect && typeof d.defect === 'object') {
+    return getDefectName(d.defect);
   }
   return 'Unknown';
 };
 
 // Helper function to get template name
-const getTemplateName = (template: any): string => {
+const getTemplateName = (template: unknown): string => {
   if (!template) return '';
-  if ('race_name' in template) return template.race_name;
-  return template.name || '';
+  const t = template as { race_name?: string; name?: string };
+  if (typeof t.race_name === 'string') return t.race_name;
+  return t.name || '';
 };
 
 // Resolve attribute cost from library (case-insensitive by key or name)
-const computeAttributeCpCost = (attr: any): number | null => {
+const computeAttributeCpCost = (attr: unknown): number | null => {
   if (!attr) return null;
-  const key = ((attr.key ?? attr.attribute?.key ?? '') as string).trim().toLowerCase();
+  const a = attr as { key?: string; attribute?: { key?: string; level?: number; user_input?: { custom_cp_cost?: number } }; level?: number; points?: number; user_input?: { custom_cp_cost?: number } };
+  const key = ((a.key ?? a.attribute?.key ?? '') as string).trim().toLowerCase();
   const name = getAttributeName(attr).trim().toLowerCase();
   let tpl = key
     ? ATTRIBUTES_LIBRARY.find(a => (a.key || '').toLowerCase() === key)
@@ -55,14 +59,14 @@ const computeAttributeCpCost = (attr: any): number | null => {
   if (!tpl && name) {
     tpl = ATTRIBUTES_LIBRARY.find(a => (a.name || '').toLowerCase() === name);
   }
-  const level = (attr.level ?? attr.attribute?.level ?? 0) as number;
+  const level = (a.level ?? a.attribute?.level ?? 0) as number;
   const perLevel = tpl?.cost_per_level ?? tpl?.baseCost;
 
   // Special handling: Unique Attribute uses custom per-level CP from user_input
   const isUnique = (tpl?.key || tpl?.name || '').toLowerCase().includes('unique');
   if (isUnique && level > 0) {
-    const ui = (attr as any)?.user_input || (attr as any)?.attribute?.user_input || {};
-    const per = typeof ui?.custom_cp_cost === 'number' ? ui.custom_cp_cost : null;
+    const ui = a.user_input || a.attribute?.user_input || {};
+    const per = typeof ui.custom_cp_cost === 'number' ? ui.custom_cp_cost : null;
     if (per != null) return per * level;
   }
 
@@ -70,28 +74,29 @@ const computeAttributeCpCost = (attr: any): number | null => {
     return perLevel * level;
   }
   // Fallback to raw points if provided
-  if (typeof attr.points === 'number') return attr.points;
+  if (typeof a.points === 'number') return a.points;
   return null;
 };
 
 // Resolve defect refund from library (case-insensitive by key or name)
-const computeDefectCpRefund = (defect: any): number | null => {
+const computeDefectCpRefund = (defect: unknown): number | null => {
   if (!defect) return null;
-  const key = ((defect.key ?? defect.defect?.key ?? '') as string).trim().toLowerCase();
-  const name = getDefectName(defect).trim().toLowerCase();
+  const d = defect as { key?: string; defect?: { key?: string; rank?: number }; rank?: number; cp_refund?: number };
+  const key = ((d.key ?? d.defect?.key ?? '') as string).trim().toLowerCase();
+  const name = getDefectName(d).trim().toLowerCase();
   let tpl = key
     ? DEFECTS_LIBRARY.find(d => (d.key || '').toLowerCase() === key)
     : undefined;
   if (!tpl && name) {
     tpl = DEFECTS_LIBRARY.find(d => (d.name || '').toLowerCase() === name);
   }
-  const rank = (defect.rank ?? defect.defect?.rank ?? 0) as number;
-  const perRank = tpl?.cp_refund ?? (typeof defect.cp_refund === 'number' ? defect.cp_refund : null);
+  const rank = (d.rank ?? d.defect?.rank ?? 0) as number;
+  const perRank = tpl?.cp_refund ?? (typeof d.cp_refund === 'number' ? d.cp_refund : null);
   if (perRank != null && rank > 0) {
     return perRank * rank;
   }
   // Fallback to raw cp_refund if provided without rank context
-  if (typeof defect.cp_refund === 'number') return defect.cp_refund;
+  if (typeof d.cp_refund === 'number') return d.cp_refund;
   return null;
 };
 
@@ -152,11 +157,11 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   useEffect(() => {
     if (!appliedTemplates || appliedTemplates.length === 0) return;
 
-    const findByName = <T extends any>(list: T[], getName: (t: T) => string, name?: string | null) => {
+    function findByName<T>(list: T[], getName: (t: T) => string, name?: string | null) {
       if (!name) return null;
       const target = name.trim().toLowerCase();
       return list.find((t) => getName(t)?.toLowerCase() === target) || null;
-    };
+    }
 
     const appliedClass = appliedTemplates.find((t) => t.type === 'class');
     const appliedRace = appliedTemplates.find((t) => t.type === 'race');
@@ -164,15 +169,15 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
 
     // Only set if not already selected (avoid overriding an in-progress change)
     if (!selectedClass && classTemplates.length) {
-      const match = findByName(classTemplates, (t: any) => getTemplateName(t), appliedClass?.name);
+      const match = findByName(classTemplates, (t) => getTemplateName(t), appliedClass?.name);
       if (match) setSelectedClass(match as ClassTemplate);
     }
     if (!selectedRace && raceTemplates.length) {
-      const match = findByName(raceTemplates, (t: any) => getTemplateName(t), appliedRace?.name);
+      const match = findByName(raceTemplates, (t) => getTemplateName(t), appliedRace?.name);
       if (match) setSelectedRace(match as RaceTemplate);
     }
     if (!selectedSize && sizeTemplates.length) {
-      const match = findByName(sizeTemplates, (t: any) => getTemplateName(t), appliedSize?.name);
+      const match = findByName(sizeTemplates, (t) => getTemplateName(t), appliedSize?.name);
       if (match) setSelectedSize(match as SizeTemplate);
     }
   }, [appliedTemplates, classTemplates, raceTemplates, sizeTemplates, selectedClass, selectedRace, selectedSize]);
@@ -208,14 +213,16 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                      sizeTemplates;
     // Hide pseudo-races that are actually Alternate Forms
     const baseFiltered = activeTab === 'race'
-      ? templates.filter((t: any) => t.race_name !== 'WEREWOLF - WOLF FORM')
+      ? (templates as RaceTemplate[]).filter((t) => (t as { race_name?: string }).race_name !== 'WEREWOLF - WOLF FORM')
       : templates;
     if (!searchTerm.trim()) return baseFiltered;
     const searchLower = searchTerm.toLowerCase();
     return baseFiltered.filter(template => {
       const name = getTemplateName(template);
-      const description = 'description' in template ? cleanDescription(template as any) : '';
-      const refsStr = formatRefs(template as any).toLowerCase();
+      const description = 'description' in (template as object)
+        ? cleanDescription(template as unknown as WithSources)
+        : '';
+      const refsStr = formatRefs(template as unknown as WithSources).toLowerCase();
       return (
         name.toLowerCase().includes(searchLower) ||
         description.toLowerCase().includes(searchLower) ||
@@ -422,24 +429,26 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   };
 
   // Short description helper
-  const getTemplateDescription = (template: any): string => {
+  const getTemplateDescription = (template: unknown): string => {
     if (!template) return '';
-    if ('short_description' in template && (template as any).short_description) return String((template as any).short_description);
-    if ('description' in template && (template as any).description) return String((template as any).description);
+    const t = template as { short_description?: unknown; description?: unknown };
+    if (t.short_description != null) return String(t.short_description);
+    if (t.description != null) return String(t.description);
     return '';
   };
 
   // Image helper
-  const getTemplateImageUrl = (template: any): string => {
+  const getTemplateImageUrl = (template: unknown): string => {
     if (!template) return '';
-    if ('imageUrl' in template && (template as any).imageUrl) {
-      const raw = String((template as any).imageUrl);
+    const t = template as { imageUrl?: unknown; template?: string };
+    if (t.imageUrl) {
+      const raw = String(t.imageUrl);
       // Normalize legacy class image paths moved to /images/classes/
-      if ((template as any)?.template === 'class' && raw.startsWith('/images/') && !raw.startsWith('/images/classes/')) {
+      if (t?.template === 'class' && raw.startsWith('/images/') && !raw.startsWith('/images/classes/')) {
         return raw.replace('/images/', '/images/classes/');
       }
       // Normalize legacy race image paths moved to /images/races/ (generic filenames like "/images/woolie.png")
-      if ((template as any)?.template === 'race' && raw.startsWith('/images/') && !raw.startsWith('/images/races/')) {
+      if (t?.template === 'race' && raw.startsWith('/images/') && !raw.startsWith('/images/races/')) {
         return raw.replace('/images/', '/images/races/');
       }
       // Normalize legacy race profile_* image paths moved to /images/races/
@@ -453,25 +462,35 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   };
 
   // Compute CP when totalPoints missing: sum attribute costs + stat points - defect refunds
-  const computeTemplateCp = (template: any): number | null => {
-    if (template && typeof (template as any).totalPoints === 'number') return (template as any).totalPoints as number;
+  type TemplateLike = {
+    totalPoints?: number;
+    attributes?: unknown[];
+    stats?: Array<{ points?: number; stat?: string; value?: number }>;
+    defects?: unknown[];
+  };
+
+  const computeTemplateCp = (template: unknown): number | null => {
+    const t = template as TemplateLike | undefined;
+    if (t && typeof t.totalPoints === 'number') return t.totalPoints;
     if (!template) return null;
     let total = 0;
-    if (Array.isArray((template as any).attributes)) {
-      for (const a of (template as any).attributes) {
+    if (Array.isArray(t?.attributes)) {
+      for (const a of t!.attributes!) {
         const cost = computeAttributeCpCost(a);
-        total += typeof cost === 'number' ? cost : (typeof (a as any)?.points === 'number' ? (a as any).points : 0);
+        const points = (a as { points?: number })?.points;
+        total += typeof cost === 'number' ? cost : (typeof points === 'number' ? points : 0);
       }
     }
-    if (Array.isArray((template as any).stats)) {
-      for (const s of (template as any).stats) {
-        if (typeof (s as any)?.points === 'number') total += (s as any).points;
+    if (Array.isArray(t?.stats)) {
+      for (const s of t!.stats!) {
+        if (typeof s?.points === 'number') total += s.points;
       }
     }
-    if (Array.isArray((template as any).defects)) {
-      for (const d of (template as any).defects) {
+    if (Array.isArray(t?.defects)) {
+      for (const d of t!.defects!) {
         const refund = computeDefectCpRefund(d);
-        total -= typeof refund === 'number' ? refund : (typeof (d as any)?.cp_refund === 'number' ? (d as any).cp_refund : 0);
+        const cp_refund = (d as { cp_refund?: number })?.cp_refund;
+        total -= typeof refund === 'number' ? refund : (typeof cp_refund === 'number' ? cp_refund : 0);
       }
     }
     return total;
@@ -484,7 +503,9 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     return `${label}: ${sign}${v}`;
   };
 
-  const renderStatAdjustments = (s: any): string | null => {
+  const renderStatAdjustments = (
+    s: { body_adj?: number | null; mind_adj?: number | null; soul_adj?: number | null; stat?: string; value?: number; points?: number }
+  ): string | null => {
     const parts = [
       formatAdj('Body', s.body_adj),
       formatAdj('Mind', s.mind_adj),
@@ -644,8 +665,8 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
               <div style={{ ...styles.templateCardRow, ...(isThreeCol ? { height: '171px' } : {}) }}>
                 {activeTab !== 'size' && (() => {
                   const imgUrl = getTemplateImageUrl(template);
-                  const scale = (template as any).imageScale as number | undefined;
-                  const offsetY = (template as any).imageOffsetY as string | undefined;
+                  const scale = (template as { imageScale?: number }).imageScale;
+                  const offsetY = (template as { imageOffsetY?: string }).imageOffsetY;
                   const backgroundStyle: React.CSSProperties = {
                     ...styles.imageSlot,
                     flex: '0 0 120px',
@@ -671,7 +692,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                   )}
                   {(() => {
                     // Small card: show only cleaned description; no page refs here
-                    const base = desc ? cleanDescription({ description: desc } as any) : '';
+                    const base = desc ? cleanDescription({ description: desc } as WithSources) : '';
                     return base ? (
                       <p style={{fontFamily: "'Comic Neue', cursive", fontSize: '0.85rem'}}>{base}</p>
                     ) : null;
@@ -693,7 +714,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             <>
               <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '6px'}}>Total CP Cost: {selectedTemplate.totalPoints}</p>
               {(() => {
-                const refs = formatRefs(selectedTemplate as any);
+                const refs = formatRefs(selectedTemplate as unknown as WithSources);
                 if (!refs) return null;
                 const refsText = refs.replace(/^Source\(s\):\s*/, '');
                 return (
@@ -712,7 +733,7 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
                   {activeTab === 'race' ? 'Stat Adjustments' : 'Stats'}:
                 </h4>
                 <ul style={styles.detailList}>
-                  {selectedTemplate.stats.map((stat: any, index: number) => {
+                  {selectedTemplate.stats.map((stat, index) => {
                     const text = renderStatAdjustments(stat);
                     if (!text) return null;
                     return (
@@ -729,10 +750,10 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
               <div style={styles.detailSection}>
                 <h4 style={styles.detailHeader}>Attributes:</h4>
                 <ul style={styles.detailList}>
-                  {selectedTemplate.attributes.map((attr: any, index: number) => (
+                  {selectedTemplate.attributes.map((attr: unknown, index: number) => (
                     <li key={index} style={styles.detailListItem}>
                       {getAttributeName(attr)}
-                      {'level' in attr && ` (Level ${attr.level})`}
+                      {(attr as { level?: number })?.level != null && ` (Level ${(attr as { level?: number }).level})`}
                       {(() => {
                         const cost = computeAttributeCpCost(attr);
                         return cost != null ? ` (${cost} CP)` : '';
@@ -747,10 +768,10 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
               <div style={styles.detailSection}>
                 <h4 style={styles.detailHeader}>Defects:</h4>
                 <ul style={styles.detailList}>
-                  {selectedTemplate.defects.map((defect: any, index: number) => (
+                  {selectedTemplate.defects.map((defect: unknown, index: number) => (
                     <li key={index} style={styles.detailListItem}>
                       {getDefectName(defect)}
-                      {'rank' in defect && ` (Rank ${defect.rank})`}
+                      {(defect as { rank?: number })?.rank != null && ` (Rank ${(defect as { rank?: number }).rank})`}
                       {(() => {
                         const refund = computeDefectCpRefund(defect);
                         return refund != null ? ` (-${refund} CP)` : '';

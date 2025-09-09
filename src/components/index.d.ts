@@ -1,4 +1,5 @@
 import React from 'react';
+import type { BesmCharacter } from '../types/besm-character';
 
 // CPDisplay declarations
 export interface CPDisplayProps {
@@ -17,9 +18,9 @@ export interface StepNavigationProps {
 export const StepNavigation: React.FC<StepNavigationProps>;
 
 export interface BesmCharacterSummaryProps {
-  character: any; // Replace with proper type if available
+  character: BesmCharacter;
 }
 export const BesmCharacterSummary: React.FC<BesmCharacterSummaryProps>;
 
-export interface FooterProps {}
+export type FooterProps = Record<string, never>;
 export const Footer: React.FC<FooterProps>;

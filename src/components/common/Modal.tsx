@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = 'auto'; // Restore scrolling when modal is closed
       document.body.classList.remove('modal-open');
     };
-  }, [isOpen, closeOnEscape]);
+  }, [isOpen, closeOnEscape, onClose]);
 
   if (!isOpen) return null;
 
