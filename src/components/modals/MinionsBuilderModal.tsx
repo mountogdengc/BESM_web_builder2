@@ -8,7 +8,7 @@ import {
   AttributeLimiter,
   MinionsConfig,
 } from '../../types/besm-character';
-import { AttributeTemplate, ATTRIBUTES_LIBRARY, getAttributeByKey } from '../../data/attributesLibrary';
+import { AttributeTemplate, ATTRIBUTES_LIBRARY, calculateAttributeCost, getAttributeByKey } from '../../data/attributesLibrary';
 import { DEFECTS_LIBRARY, getDefectByKey } from '../../data/defectsLibrary';
 import { getEnhancementByKey } from '../../data/enhancementsLibrary';
 import { getLimiterByKey } from '../../data/limitersLibrary';
@@ -46,7 +46,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   const [minionDefects, setMinionDefects] = useState<CharacterDefect[]>(existingConfig?.minionDefects || []);
   const [statDeltas, setStatDeltas] = useState<{ body: number; mind: number; soul: number }>(existingConfig?.statDeltas || { body: 0, mind: 0, soul: 0 });
   // Lightweight optional meta for derived bonuses on attributes
-  type OptionalAttrMeta = { stat_mods?: { derived?: Record<string, number> } };
+  type OptionalAttrMeta = { stat_mods?: { derived?: Record<string, number> }; description?: string };
 
   // Enhancements / Limiters modal state per attribute
   const [enhModalOpen, setEnhModalOpen] = useState(false);
@@ -74,18 +74,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
   // Spent CP per minion build = stat costs + attribute costs - defect refunds
   const spentCP = useMemo(() => {
-    const attrCost = minionAttributes.reduce((t, a) => {
-      const lvl = Math.max(1, a.level || 1);
-      const key = (a.template?.key || '').toLowerCase();
-      const nameL = (a.template?.name || '').toLowerCase();
-      const libT = ATTRIBUTES_LIBRARY.find(tl => (tl.key || '').toLowerCase() === key)
-        || ATTRIBUTES_LIBRARY.find(tl => (tl.name || '').toLowerCase() === nameL)
-        || ATTRIBUTES_LIBRARY.find(tl => (tl.key || '').toLowerCase() === nameL.replace(/\s+/g,'_'))
-        || ATTRIBUTES_LIBRARY.find(tl => (tl.key || '').toLowerCase() === nameL.replace(/\s+/g,'-'));
-      const per = libT?.cost_per_level ?? a.template?.cost_per_level ?? 0;
-      const cost = a.cpCost && a.cpCost > 0 ? a.cpCost : per * lvl;
-      return t + cost;
-    }, 0);
+    const attrCost = minionAttributes.reduce((t, a) => t + calculateAttributeCost(a.template as any, Math.max(1, a.level || 1)), 0);
     const defectRefund = minionDefects.reduce((t, d) => {
       const rank = Math.max(1, d.rank || 1);
       const key = (d.template?.key || '').toLowerCase();
@@ -226,14 +215,14 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   }, [open, existingConfig]);
 
   // Attribute search within modal
-  const [query, setQuery] = useState('');
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const [attrSearch, setAttrSearch] = useState('');
+  const filteredAttrLib = useMemo(() => {
+    const q = attrSearch.trim().toLowerCase();
     if (!q) return ATTRIBUTES_LIBRARY;
     return ATTRIBUTES_LIBRARY.filter(a =>
       a.name.toLowerCase().includes(q) || (a.description || '').toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [attrSearch]);
 
   // Tabs: Attributes / Defects / Description
   type TabKey = 'stats' | 'attributes' | 'defects' | 'description';
@@ -251,8 +240,10 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   };
 
   const handleAddMinionAttribute = (template: AttributeTemplate) => {
+    const exists = minionAttributes.some(a => (a.template?.key || '') === (template.key || ''));
+    if (exists) return;
     const level = 1;
-    const cpCost = (template.cost_per_level || 2) * level;
+    const cpCost = calculateAttributeCost(template as any, level);
     const newAttr: CharacterAttribute = {
       id: uuidv4(),
       template,
@@ -298,6 +289,9 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
     if (!activeAttrForMods) return;
     setMinionAttributes(prev => prev.map(a => a.id === activeAttrForMods.id ? { ...a, limiters: [...(a.limiters || []), lim] } : a));
   };
+
+  const countEnhancementPicks = (attr: CharacterAttribute) => (attr.enhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
+  const countLimiterPicks = (attr: CharacterAttribute) => (attr.limiters || []).reduce((s, l) => s + ((l.template?.picks || 1) * (l.assignments || 1)), 0);
 
   // (Defect add/remove are not used in the current UI)
 
@@ -380,7 +374,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
             const tpl = tplKey ? getAttributeByKey(tplKey) : undefined;
             if (!tpl) return null;
             const lvl = Math.max(1, Math.trunc(a.level || 1));
-            const cpCost = (tpl.cost_per_level || 0) * lvl;
+            const cpCost = calculateAttributeCost(tpl as any, lvl);
             const enhancements: AttributeEnhancement[] = (a.enhancements || [])
               .map((e: any) => {
                 const et = e?.template?.key ? getEnhancementByKey(e.template.key) : (e?.key ? getEnhancementByKey(e.key) : undefined);
@@ -495,13 +489,13 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
       renderScreenReaderRegions={true}
     >
       {(ctx) => {
-        const { setSrAnnounce } = ctx;
+        const { setSrAnnounce, showTip, moveTip, hideTip, showTipAtElement, openInfoAtElement, setSrText } = ctx;
 
         const bumpAttrLevelCtx = (id: string, delta: number) => {
           setMinionAttributes(prev => prev.map(a => {
             if (a.id !== id) return a;
             const nextLevel = Math.max(1, (a.level || 1) + delta);
-            const cpCost = (a.template.cost_per_level || 0) * nextLevel;
+            const cpCost = calculateAttributeCost(a.template as any, nextLevel);
             setSrAnnounce(`${a.template.name} level set to ${nextLevel}`);
             return { ...a, level: nextLevel, cpCost } as CharacterAttribute;
           }));
@@ -662,74 +656,111 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
             </div>
             {/* Attributes */}
             <div role="tabpanel" id="minions-tabpanel-attributes" aria-labelledby="minions-tab-attributes" hidden={activeTab !== 'attributes'} style={{ marginTop: 8 }}>
-              {/* Attributes */}
-              <div style={contentPanelStyle}>
-                <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--besm-black)' }}>Add Minion Attributes</h4>
-                <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search attributes"
-                    style={{ flex: 1, padding: 8, border: '1px solid var(--besm-light-gray)', borderRadius: 6 }}
-                  />
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, maxHeight: 250, overflow: 'auto' }}>
-                  {results.slice(0, 20).map((t) => (
-                    <div key={t.key} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 12, background: 'white' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="Search attributes..."
+                      value={attrSearch}
+                      onChange={(e) => setAttrSearch(e.target.value)}
+                      style={textInputStyle}
+                      className="sheet-input"
+                    />
+                  </div>
+                  <div style={{ height: 330, overflow: 'auto' }}>
+                    {filteredAttrLib.map(tpl => (
+                      <div key={tpl.key} style={{ padding: 8, borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div>
-                          <div style={{ fontWeight: 900, fontSize: 16, color: 'var(--besm-black)' }}>{t.name}</div>
-                          <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>{t.cost_per_level} CP/Level</div>
+                          <div
+                            style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
+                            tabIndex={0}
+                            aria-describedby="entity-sr-desc"
+                            onMouseEnter={(e) => showTip(tpl.description || '', e)}
+                            onMouseMove={moveTip}
+                            onMouseLeave={hideTip}
+                            onFocus={(e) => { setSrText(tpl.description || ''); showTipAtElement(tpl.description || '', e.currentTarget); }}
+                            onBlur={() => { hideTip(); setSrText(''); }}
+                          >
+                            {tpl.name}
+                          </div>
+                          <div style={{ fontSize: 12, color: '#666' }}>{tpl.cost_per_level ?? 0} CP / level</div>
                         </div>
-                        <button onClick={() => handleAddMinionAttribute(t)} style={{ background: 'var(--besm-purple)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', cursor: 'pointer' }}>
-                          Add
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <button
+                            type="button"
+                            aria-label={`More info about ${tpl.name}`}
+                            aria-haspopup="dialog"
+                            onClick={(e) => openInfoAtElement(tpl.description || '', (e.currentTarget as HTMLElement))}
+                            style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                          >i</button>
+                          <button style={{ ...buttonBase, background: 'var(--besm-light-gray)', color: 'var(--besm-dark-text)' }} onClick={() => handleAddMinionAttribute(tpl)}>Add</button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
+                  <div style={{ fontWeight: 700, marginBottom: 8 }}>Selected Attributes</div>
+                  <div style={{ height: 330, overflow: 'auto', paddingRight: 4 }}>
+                    {minionAttributes.length === 0 && (
+                      <div style={{ color: 'var(--besm-dark-text)' }}>No attributes selected.</div>
+                    )}
+                    {minionAttributes.map((a) => (
+                      <div key={a.id} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, marginBottom: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div
+                              style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
+                              tabIndex={0}
+                              aria-describedby="entity-sr-desc"
+                              onMouseEnter={(e) => showTip(((a.template as unknown as OptionalAttrMeta)?.description) || '', e)}
+                              onMouseMove={moveTip}
+                              onMouseLeave={hideTip}
+                              onFocus={(e) => { const desc = (a.template as unknown as OptionalAttrMeta)?.description || ''; setSrText(desc); showTipAtElement(desc, e.currentTarget); }}
+                              onBlur={() => { hideTip(); setSrText(''); }}
+                            >
+                              {a.template.name}
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`More info about ${a.template.name}`}
+                              aria-haspopup="dialog"
+                              onClick={(e) => openInfoAtElement(((a.template as unknown as OptionalAttrMeta)?.description) || '', (e.currentTarget as HTMLElement))}
+                              style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                            >i</button>
+                          </div>
+                          <button style={{ ...buttonBase, background: 'var(--besm-red)', color: 'white' }} onClick={() => handleRemoveMinionAttribute(a.id)}>Remove</button>
+                        </div>
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                          <label style={labelStyle}>Level</label>
+                          <div
+                            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpAttrLevelCtx(a.id, -1); }
+                              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpAttrLevelCtx(a.id, +1); }
+                              if (e.key === 'Home') { e.preventDefault(); bumpAttrLevelCtx(a.id, -(a.level - 1)); }
+                            }}
+                            aria-label={`${a.template.name} level stepper`}
+                          >
+                            <button type="button" onClick={() => bumpAttrLevelCtx(a.id, -1)} style={circlePinkLight} aria-label={`Decrease ${a.template.name} level`}>-</button>
+                            <div style={circleBlue} aria-live="polite" aria-atomic="true">{a.level}</div>
+                            <button type="button" onClick={() => bumpAttrLevelCtx(a.id, +1)} style={circlePink} aria-label={`Increase ${a.template.name} level`}>+</button>
+                          </div>
+                          <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calculateEffectiveLevel(a)}</div>
+                          <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(a.template as any, a.level || 1)} CP</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                          <button style={{ ...buttonBase, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openEnhancementsFor(a)}>Enhancements ({countEnhancementPicks(a)})</button>
+                          <button style={{ ...buttonBase, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openLimitersFor(a)}>Limiters ({countLimiterPicks(a)})</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              {minionAttributes.length > 0 && (
-                <div style={{ marginTop: 16 }}>
-                  <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--besm-black)' }}>Minion Attribute List</h4>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                    {minionAttributes.map((a) => (
-                      <li key={a.id} style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 6, padding: 12, marginBottom: 8, background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                        <div>
-                          <div style={{ fontWeight: 900, fontSize: 16, color: 'var(--besm-black)' }}>{a.template.name}</div>
-                          <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>
-                            Level: {a.level} ({calculateEffectiveLevel(a)}) • Cost: {a.cpCost} CP
-                          </div>
-                          {(a.enhancements?.length || 0) > 0 && (
-                            <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Enhancements: {a.enhancements.length}</div>
-                          )}
-                          {(a.limiters?.length || 0) > 0 && (
-                            <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Limiters: {a.limiters.reduce((s, l) => s + (l.assignments || 1), 0)}</div>
-                          )}
-                        </div>
-                        <div
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); bumpAttrLevelCtx(a.id, -1); }
-                            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); bumpAttrLevelCtx(a.id, +1); }
-                          }}
-                          aria-label={`${a.template.name} level stepper`}
-                          style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
-                        >
-                          <button onClick={() => bumpAttrLevelCtx(a.id, -1)} style={{ padding: '6px 10px' }}>-</button>
-                          <span style={{ minWidth: 24, textAlign: 'center', fontWeight: 700 }}>{a.level}</span>
-                          <button onClick={() => bumpAttrLevelCtx(a.id, +1)} style={{ padding: '6px 10px' }}>+</button>
-                          <button onClick={() => openEnhancementsFor(a)} style={{ background: 'var(--besm-yellow)', border: '1px solid black', borderRadius: 6, padding: '6px 10px', cursor: 'pointer' }}>Enhancements</button>
-                          <button onClick={() => openLimitersFor(a)} style={{ background: 'var(--besm-yellow)', border: '1px solid black', borderRadius: 6, padding: '6px 10px', cursor: 'pointer' }}>Limiters</button>
-                          <button onClick={() => handleRemoveMinionAttribute(a.id)} style={{ background: 'var(--besm-red)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', cursor: 'pointer' }}>Remove</button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
 
