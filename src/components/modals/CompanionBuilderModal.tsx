@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { exportLibraryFile, parseLibraryFile } from '../../utils/userLibrary';
 import { EntityBuilderModal } from '../common/EntityBuilderModal';
+import { EditorFooterActions } from '../common/EditorFooterActions';
 import { ATTRIBUTES_LIBRARY, calculateAttributeCost, getAttributeByKey } from '../../data/attributesLibrary';
 import type { AttributeTemplate } from '../../data/attributesLibrary';
 import { DEFECTS_LIBRARY, calculateDefectBonus, getDefectByKey } from '../../data/defectsLibrary';
@@ -399,7 +401,8 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
   const removeDefect = (id: string) => { setSelectedDefects(prev => prev.filter(d => d.id !== id)); markDirty(); };
   const updateDefectNotes = (id: string, notes: string) => setSelectedDefects(prev => prev.map(d => { if (d.id !== id) return d; markDirty(); return { ...d, notes }; }));
 
-  const handleSave = () => {
+  // Build a re-usable payload snapshot of the current editor state (without closing)
+  const buildPayload = (): CompanionConfig => {
     const metaLines = [
       identity && `Identity / Alias: ${identity}`,
       homeworld && `Homeworld / Habitat: ${homeworld}`,
@@ -441,9 +444,103 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
         ...derivedPreview.other,
       }
     };
+    return payload;
+  };
+
+  const handleSave = () => {
+    const payload: CompanionConfig = buildPayload();
     onSave(payload);
     setIsDirty(false);
     onClose();
+  };
+
+  // Local file import/export
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const handleExportToLibrary = () => {
+    const payload = buildPayload();
+    exportLibraryFile('companion', 1, payload, { prefix: 'BESM_companion', baseName: payload.name });
+  };
+  const handleImportFromLibrary = () => {
+    importInputRef.current?.click();
+  };
+  const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    try {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const parsed = await parseLibraryFile<Partial<CompanionConfig>>(file, 'companion');
+      const data: Partial<CompanionConfig> = (parsed as any).data ?? (parsed as any);
+      if (!data || typeof data !== 'object') throw new Error('Invalid file format');
+
+      // Apply basic fields
+      setName((data.name as string) || 'Companion');
+      // Level is externally controlled; keep current but allow import to suggest level if present
+      // Stats
+      if (data.stats) {
+        setStats({
+          body: clampNonNegativeInt((data.stats as any).body ?? 0),
+          mind: clampNonNegativeInt((data.stats as any).mind ?? 0),
+          soul: clampNonNegativeInt((data.stats as any).soul ?? 0),
+        });
+      }
+      setDescription(typeof data.description === 'string' ? data.description : '');
+
+      // Map attributes
+      if (Array.isArray(data.attributes)) {
+        const mapped = (data.attributes as any[])
+          .map(a => {
+            const tpl = a.key ? getAttributeByKey(a.key) : undefined;
+            if (!tpl) return null;
+            const enhancements: AttributeEnhancement[] = (a.enhancements || [])
+              .map((e: any) => {
+                const et = e.key ? getEnhancementByKey(e.key) : undefined;
+                if (!et) return null;
+                return { id: uuidv4(), template: et, notes: e.notes || '' } as AttributeEnhancement;
+              })
+              .filter(Boolean) as AttributeEnhancement[];
+            const limiters: AttributeLimiter[] = (a.limiters || [])
+              .map((l: any) => {
+                const lt = l.key ? getLimiterByKey(l.key) : undefined;
+                if (!lt) return null;
+                return { id: uuidv4(), template: lt, assignments: l.assignments, notes: l.notes || '' } as AttributeLimiter;
+              })
+              .filter(Boolean) as AttributeLimiter[];
+            return {
+              id: `${tpl.key}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+              template: tpl,
+              level: Math.max(1, Math.trunc(a.level || 1)),
+              notes: a.notes,
+              enhancements,
+              limiters,
+            } as SelAttr;
+          })
+          .filter(Boolean) as SelAttr[];
+        setSelectedAttrs(mapped);
+      } else {
+        setSelectedAttrs([]);
+      }
+
+      // Map defects
+      if (Array.isArray(data.defects)) {
+        const mappedD = (data.defects as any[])
+          .map(d => {
+            const tpl = d.key ? getDefectByKey(d.key) : undefined;
+            if (!tpl) return null;
+            const rank = Math.min(Math.max(1, Math.trunc(d.rank || 1)), tpl.max_rank);
+            return { id: `${tpl.key}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, template: tpl, rank, notes: d.notes } as SelDefect;
+          })
+          .filter(Boolean) as SelDefect[];
+        setSelectedDefects(mappedD);
+      } else {
+        setSelectedDefects([]);
+      }
+
+      setIsDirty(true);
+      // Reset input value so the same file can be imported again if desired
+      if (importInputRef.current) importInputRef.current.value = '' as any;
+    } catch (err) {
+      console.error('Failed to import companion file', err);
+      alert('Failed to import file. Please ensure it is a valid Companion JSON export.');
+    }
   };
 
   // Modals for Enhancements / Limiters are rendered within the Modal below
@@ -961,16 +1058,14 @@ export const CompanionBuilderModal: React.FC<CompanionBuilderModalProps> = ({ op
               {activeTab === 'description' && descriptionTabCtx}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
-              <div>
-                <button style={secondaryButton} onClick={handleRequestClose}>Cancel</button>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button style={secondaryButton} onClick={() => {/* Placeholder for import from library */}}>Import from Library</button>
-                <button style={secondaryButton} onClick={() => {/* Placeholder for save to library */}}>Save to Library</button>
-                <button style={primaryButton} onClick={handleSave}>Save</button>
-              </div>
-            </div>
+            <EditorFooterActions
+              onCancel={handleRequestClose}
+              onImport={handleImportFromLibrary}
+              onExport={handleExportToLibrary}
+              onSave={handleSave}
+              saveLabel="Save"
+              cancelLabel="Cancel"
+            />
 
             {confirmOpen && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 10003, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
