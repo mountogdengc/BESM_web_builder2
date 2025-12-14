@@ -7,6 +7,7 @@ import AlternateFormBuilderModal from '../modals/AlternateFormBuilderModal';
 import MetamorphosisBuilderModal from '../modals/MetamorphosisBuilderModal';
 import CompanionBuilderModal, { CompanionConfig } from '../modals/CompanionBuilderModal';
 import ItemBuilderModal, { ItemConfig } from '../modals/ItemBuilderModal';
+import WeaponBuilderModal, { WeaponConfig } from '../modals/WeaponBuilderModal';
 import MinionsBuilderModal from '../modals/MinionsBuilderModal';
 import { Modal } from '../common/Modal';
 import { Step6Skills } from './Step6Skills';
@@ -43,6 +44,7 @@ type CustomInputsPartial = {
   alternateIdentities?: string;
   custom_description?: string;
   itemConfig?: ItemConfig;
+  weaponConfig?: WeaponConfig;
   alternateFormDraft?: AlternateFormConfig;
   metamorphosisDraft?: AlternateFormConfig;
   minionsConfig?: MinionsConfig;
@@ -315,6 +317,9 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
   // Item builder modal state
   const [isItemOpen, setIsItemOpen] = useState(false);
   const [itemConfig, setItemConfig] = useState<ItemConfig | undefined>(undefined);
+  // Weapon builder modal state
+  const [isWeaponOpen, setIsWeaponOpen] = useState(false);
+  const [weaponConfig, setWeaponConfig] = useState<WeaponConfig | undefined>(undefined);
   // Minions builder modal state
   const [isMinionsOpen, setIsMinionsOpen] = useState(false);
   const [minionsConfig, setMinionsConfig] = useState<MinionsConfig | undefined>(undefined);
@@ -372,6 +377,11 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       if (key === 'items' || nameLower === 'item') {
         const itemName = (attribute.customInputs as CustomInputsPartial)?.itemConfig?.name;
         if (itemName) out.push(itemName);
+      }
+      // Weapon name from WeaponBuilderModal
+      if (key === 'weapon' || nameLower === 'weapon') {
+        const weaponName = (attribute.customInputs as CustomInputsPartial)?.weaponConfig?.name;
+        if (weaponName) out.push(weaponName);
       }
       // Alternate Form name from saved attribute or draft while adding
       if (key === 'alternate_form' || nameLower === 'alternate form') {
@@ -546,6 +556,10 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
           if (selectedAttribute && (selectedAttribute.key === 'items' || selectedAttribute.name.toLowerCase() === 'item') && itemConfig) {
             (base as Record<string, unknown>).itemConfig = itemConfig;
           }
+          // Merge weapon config into custom inputs for Weapon attribute
+          if (selectedAttribute && (selectedAttribute.key === 'weapon' || selectedAttribute.name.toLowerCase() === 'weapon') && weaponConfig) {
+            (base as Record<string, unknown>).weaponConfig = weaponConfig;
+          }
           // Stash Minions config in custom inputs for Minions attribute
           if (selectedAttribute && (selectedAttribute.key === 'minions' || selectedAttribute.name.toLowerCase() === 'minions') && minionsConfig) {
             (base as Record<string, unknown>).minionsConfig = minionsConfig;
@@ -593,6 +607,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setAttributeNotes('');
       setCompanionConfig(undefined);
       setItemConfig(undefined);
+      setWeaponConfig(undefined);
       setMinionsConfig(undefined);
       setAfDraft(undefined);
     }
@@ -744,6 +759,14 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       } else {
         setItemConfig(undefined);
       }
+      // Preload weapon config when editing a Weapon attribute
+      const isWeapon = editingAttribute.template?.key === 'weapon' || editingAttribute.template?.name?.toLowerCase() === 'weapon';
+      if (isWeapon) {
+        const wcfg = (editingAttribute.customInputs as CustomInputsPartial)?.weaponConfig as WeaponConfig | undefined;
+        setWeaponConfig(wcfg);
+      } else {
+        setWeaponConfig(undefined);
+      }
       // Preload minions config when editing a Minions attribute
       const isMinions = editingAttribute.template?.key === 'minions' || editingAttribute.template?.name?.toLowerCase() === 'minions';
       if (isMinions) {
@@ -757,6 +780,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
       setCurrentLimiters([]);
       setCompanionConfig(undefined);
       setItemConfig(undefined);
+      setWeaponConfig(undefined);
       setMinionsConfig(undefined);
     }
   }, [editingAttribute]);
@@ -816,6 +840,24 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
             if (!attributeNotes) {
               const cost = Math.max(0, Math.floor((cfg.spentCP || 0) / 2));
               setAttributeNotes(`Item: ${cfg.name} • Points ${cfg.spentCP || 0} • Attribute Cost ${cost} CP`);
+            }
+          }}
+        />
+      )}
+
+      {/* Weapon Builder Modal */}
+      {selectedAttribute && (selectedAttribute.key === 'weapon' || selectedAttribute.name.toLowerCase() === 'weapon') && (
+        <WeaponBuilderModal
+          open={isWeaponOpen}
+          onClose={() => setIsWeaponOpen(false)}
+          level={attributeLevel}
+          effectiveLevel={calculateEffectiveLevel()}
+          existingConfig={weaponConfig}
+          onSave={(cfg) => {
+            setWeaponConfig(cfg);
+            setIsWeaponOpen(false);
+            if (!attributeNotes) {
+              setAttributeNotes(`Weapon: ${cfg.name} • Base Damage Level: ${cfg.baseDamageLevel} • CP: ${cfg.spentCP}`);
             }
           }}
         />
@@ -1157,6 +1199,28 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
                     return (
                       <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
                         Points: {points} • Attribute Cost: {attrCost} CP
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            }
+            if (key === 'weapon' || nameLower === 'weapon') {
+              return (
+                <div style={{ marginBottom: '12px' }}>
+                  <button
+                    onClick={() => setIsWeaponOpen(true)}
+                    style={styles.enhancementButton}
+                  >
+                    Edit Weapon
+                  </button>
+                  {(() => {
+                    const cfg = weaponConfig ?? (customInputs as CustomInputsPartial)?.weaponConfig;
+                    const baseDmg = cfg?.baseDamageLevel ?? 1;
+                    const points = cfg?.spentCP ?? 0;
+                    return (
+                      <div style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--besm-dark-text)' }}>
+                        Base Damage: {baseDmg} • CP: {points}
                       </div>
                     );
                   })()}

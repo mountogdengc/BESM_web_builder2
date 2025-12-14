@@ -9,7 +9,8 @@ import {
   MinionsConfig,
 } from '../../types/besm-character';
 import { AttributeTemplate, ATTRIBUTES_LIBRARY, calculateAttributeCost, getAttributeByKey } from '../../data/attributesLibrary';
-import { DEFECTS_LIBRARY, getDefectByKey } from '../../data/defectsLibrary';
+import { DEFECTS_LIBRARY, calculateDefectBonus, getDefectByKey } from '../../data/defectsLibrary';
+import type { DefectTemplate } from '../../data/defectsLibrary';
 import { getEnhancementByKey } from '../../data/enhancementsLibrary';
 import { getLimiterByKey } from '../../data/limitersLibrary';
 import { exportLibraryFile, parseLibraryFile } from '../../utils/userLibrary';
@@ -47,6 +48,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   const [statDeltas, setStatDeltas] = useState<{ body: number; mind: number; soul: number }>(existingConfig?.statDeltas || { body: 0, mind: 0, soul: 0 });
   // Lightweight optional meta for derived bonuses on attributes
   type OptionalAttrMeta = { stat_mods?: { derived?: Record<string, number> }; description?: string };
+  type OptionalDefectMeta = { description?: string };
 
   // Enhancements / Limiters modal state per attribute
   const [enhModalOpen, setEnhModalOpen] = useState(false);
@@ -216,6 +218,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
   // Attribute search within modal
   const [attrSearch, setAttrSearch] = useState('');
+  const [defectSearch, setDefectSearch] = useState('');
   const filteredAttrLib = useMemo(() => {
     const q = attrSearch.trim().toLowerCase();
     if (!q) return ATTRIBUTES_LIBRARY;
@@ -223,6 +226,14 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
       a.name.toLowerCase().includes(q) || (a.description || '').toLowerCase().includes(q)
     );
   }, [attrSearch]);
+
+  const filteredDefectsLib = useMemo(() => {
+    const q = defectSearch.trim().toLowerCase();
+    if (!q) return DEFECTS_LIBRARY;
+    return DEFECTS_LIBRARY.filter(d =>
+      d.name.toLowerCase().includes(q) || (d.description || '').toLowerCase().includes(q)
+    );
+  }, [defectSearch]);
 
   // Tabs: Attributes / Defects / Description
   type TabKey = 'stats' | 'attributes' | 'defects' | 'description';
@@ -293,7 +304,25 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   const countEnhancementPicks = (attr: CharacterAttribute) => (attr.enhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0);
   const countLimiterPicks = (attr: CharacterAttribute) => (attr.limiters || []).reduce((s, l) => s + ((l.template?.picks || 1) * (l.assignments || 1)), 0);
 
-  // (Defect add/remove are not used in the current UI)
+  const handleAddDefect = (template: DefectTemplate) => {
+    const existing = minionDefects.find(d => d.template?.key === template.key);
+    if (existing) return;
+    const rank = 1;
+    const cpRefund = calculateDefectBonus(template, rank) ?? (template.cp_refund || 0) * rank;
+    const newDef: CharacterDefect = {
+      id: uuidv4(),
+      template,
+      rank,
+      cpRefund,
+      notes: '',
+      source: 'custom',
+    } as CharacterDefect;
+    setMinionDefects(prev => [...prev, newDef]);
+  };
+
+  const handleRemoveDefect = (id: string) => {
+    setMinionDefects(prev => prev.filter(d => d.id !== id));
+  };
 
   const minionsTemplate = useMemo(() => getAttributeByKey('minions'), []);
   const minionCountLabel = useMemo(() => {
@@ -419,7 +448,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
             const tpl = tplKey ? getDefectByKey(tplKey) : undefined;
             if (!tpl) return null;
             const rank = Math.max(1, Math.min(tpl.max_rank || 1, Math.trunc(d.rank || 1)));
-            const cpRefund = (tpl.cp_refund || 0) * rank;
+            const cpRefund = calculateDefectBonus(tpl, rank) ?? (tpl.cp_refund || 0) * rank;
             const newDef: CharacterDefect = {
               id: uuidv4(),
               template: tpl,
@@ -501,7 +530,29 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
           }));
         };
 
-        // (Defect rank editor not used in this modal)
+        const setDefectRankCtx = (id: string, delta: number) => {
+          setMinionDefects(prev => prev.map(d => {
+            if (d.id !== id) return d;
+            const tpl = d.template as DefectTemplate;
+            const maxRank = tpl.max_rank || 1;
+            const nextBase = Math.max(1, Math.min(maxRank, (d.rank || 1) + delta));
+            const cpRefund = calculateDefectBonus(tpl, nextBase) ?? (tpl.cp_refund || 0) * nextBase;
+            setSrAnnounce(`${tpl.name} rank set to ${nextBase}`);
+            return { ...d, rank: nextBase, cpRefund } as CharacterDefect;
+          }));
+        };
+
+        const setDefectRankAbsolute = (id: string, rank: number) => {
+          setMinionDefects(prev => prev.map(d => {
+            if (d.id !== id) return d;
+            const tpl = d.template as DefectTemplate;
+            const maxRank = tpl.max_rank || 1;
+            const next = Math.max(1, Math.min(maxRank, Math.trunc(rank || 1)));
+            const cpRefund = calculateDefectBonus(tpl, next) ?? (tpl.cp_refund || 0) * next;
+            setSrAnnounce(`${tpl.name} rank set to ${next}`);
+            return { ...d, rank: next, cpRefund } as CharacterDefect;
+          }));
+        };
 
         // Hidden SR instructions
         const srInstructions = (
@@ -759,6 +810,126 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
                       </div>
                     ))}
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Defects */}
+          <div role="tabpanel" id="minions-tabpanel-defects" aria-labelledby="minions-tab-defects" hidden={activeTab !== 'defects'} style={{ marginTop: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                  <input
+                    type="text"
+                    placeholder="Search defects..."
+                    value={defectSearch}
+                    onChange={(e) => setDefectSearch(e.target.value)}
+                    style={textInputStyle}
+                    className="sheet-input"
+                  />
+                </div>
+                <div style={{ height: 330, overflow: 'auto' }}>
+                  {filteredDefectsLib.map(tpl => (
+                    <div key={tpl.key} style={{ padding: 8, borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div
+                          style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
+                          tabIndex={0}
+                          aria-describedby="entity-sr-desc"
+                          onMouseEnter={(e) => showTip(tpl.description || '', e)}
+                          onMouseMove={moveTip}
+                          onMouseLeave={hideTip}
+                          onFocus={(e) => { setSrText(tpl.description || ''); showTipAtElement(tpl.description || '', e.currentTarget); }}
+                          onBlur={() => { hideTip(); setSrText(''); }}
+                        >
+                          {tpl.name}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#666' }}>Refund {tpl.cp_refund ?? 0} CP / rank • Max {tpl.max_rank}</div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <button
+                          type="button"
+                          aria-label={`More info about ${tpl.name}`}
+                          aria-haspopup="dialog"
+                          onClick={(e) => openInfoAtElement(tpl.description || '', (e.currentTarget as HTMLElement))}
+                          style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                        >i</button>
+                        <button style={{ ...buttonBase, background: 'var(--besm-light-gray)', color: 'var(--besm-dark-text)' }} onClick={() => handleAddDefect(tpl)}>Add</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ border: '1px solid var(--besm-light-gray)', borderRadius: 8, background: 'white', padding: 10 }}>
+                <div style={{ fontWeight: 700, marginBottom: 8 }}>Selected Defects</div>
+                <div style={{ height: 330, overflow: 'auto', paddingRight: 4 }}>
+                  {minionDefects.length === 0 && (
+                    <div style={{ color: 'var(--besm-dark-text)' }}>No defects selected.</div>
+                  )}
+                  {minionDefects.map((d) => (
+                    <div key={d.id} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, marginBottom: 8 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div
+                            style={{ fontWeight: 700, color: 'var(--besm-dark-text)' }}
+                            tabIndex={0}
+                            aria-describedby="entity-sr-desc"
+                            onMouseEnter={(e) => showTip(((d.template as unknown as OptionalDefectMeta)?.description) || '', e)}
+                            onMouseMove={moveTip}
+                            onMouseLeave={hideTip}
+                            onFocus={(e) => { const desc = (d.template as unknown as OptionalDefectMeta)?.description || ''; setSrText(desc); showTipAtElement(desc, e.currentTarget); }}
+                            onBlur={() => { hideTip(); setSrText(''); }}
+                          >
+                            {d.template.name}
+                          </div>
+                          <button
+                            type="button"
+                            aria-label={`More info about ${d.template.name}`}
+                            aria-haspopup="dialog"
+                            onClick={(e) => openInfoAtElement(((d.template as unknown as OptionalDefectMeta)?.description) || '', (e.currentTarget as HTMLElement))}
+                            style={{ border: '1px solid #ccc', background: '#fff', color: '#333', borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
+                          >i</button>
+                        </div>
+                        <button style={{ ...buttonBase, background: 'var(--besm-red)', color: 'white' }} onClick={() => handleRemoveDefect(d.id)}>Remove</button>
+                      </div>
+                      <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                        <label style={labelStyle}>Rank</label>
+                        <div
+                          style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            const tpl = d.template as DefectTemplate;
+                            const maxRank = tpl.max_rank || 1;
+                            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setDefectRankCtx(d.id, -1); }
+                            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setDefectRankCtx(d.id, +1); }
+                            if (e.key === 'Home') { e.preventDefault(); setDefectRankAbsolute(d.id, 1); }
+                            if (e.key === 'End') { e.preventDefault(); setDefectRankAbsolute(d.id, maxRank); }
+                          }}
+                          aria-label={`${d.template.name} rank stepper`}
+                        >
+                          <button type="button" onClick={() => setDefectRankCtx(d.id, -1)} style={circlePinkLight} aria-label={`Decrease ${d.template.name} rank`}>-</button>
+                          <div style={circleBlue} aria-live="polite" aria-atomic="true">{d.rank}</div>
+                          <button type="button" onClick={() => setDefectRankCtx(d.id, +1)} style={circlePink} aria-label={`Increase ${d.template.name} rank`}>+</button>
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Max: {d.template.max_rank || 1}</div>
+                        <div style={{ marginLeft: 'auto', fontWeight: 700 }}>Refund {d.cpRefund || 0} CP</div>
+                      </div>
+                      {d.template.requires_description && (
+                        <div style={{ marginTop: 8 }}>
+                          <label style={labelStyle}>Notes / Details</label>
+                          <textarea
+                            value={d.notes || ''}
+                            onChange={(e) => setMinionDefects(prev => prev.map(def => def.id === d.id ? { ...def, notes: e.target.value } : def))}
+                            rows={2}
+                            style={{ ...textInputStyle, resize: 'vertical', minHeight: 60 }}
+                            placeholder="Describe specifics for this defect"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
