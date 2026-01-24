@@ -50,7 +50,7 @@ const getTemplateName = (template: unknown): string => {
 // Resolve attribute cost from library (case-insensitive by key or name)
 const computeAttributeCpCost = (attr: unknown): number | null => {
   if (!attr) return null;
-  const a = attr as { key?: string; attribute?: { key?: string; level?: number; user_input?: { custom_cp_cost?: number } }; level?: number; points?: number; user_input?: { custom_cp_cost?: number } };
+  const a = attr as { key?: string; attribute?: { key?: string; level?: number; baseLevel?: number; user_input?: { custom_cp_cost?: number } }; level?: number; baseLevel?: number; points?: number; user_input?: { custom_cp_cost?: number } };
   const key = ((a.key ?? a.attribute?.key ?? '') as string).trim().toLowerCase();
   const name = getAttributeName(attr).trim().toLowerCase();
   let tpl = key
@@ -59,19 +59,21 @@ const computeAttributeCpCost = (attr: unknown): number | null => {
   if (!tpl && name) {
     tpl = ATTRIBUTES_LIBRARY.find(a => (a.name || '').toLowerCase() === name);
   }
+  // Use baseLevel for CP calculation (what you pay for), fall back to level if baseLevel not defined
+  const baseLevel = (a.baseLevel ?? a.attribute?.baseLevel ?? a.level ?? a.attribute?.level ?? 0) as number;
   const level = (a.level ?? a.attribute?.level ?? 0) as number;
   const perLevel = tpl?.cost_per_level ?? tpl?.baseCost;
 
   // Special handling: Unique Attribute uses custom per-level CP from user_input
   const isUnique = (tpl?.key || tpl?.name || '').toLowerCase().includes('unique');
-  if (isUnique && level > 0) {
+  if (isUnique && baseLevel > 0) {
     const ui = a.user_input || a.attribute?.user_input || {};
     const per = typeof ui.custom_cp_cost === 'number' ? ui.custom_cp_cost : null;
-    if (per != null) return per * level;
+    if (per != null) return per * baseLevel;
   }
 
-  if (tpl && perLevel != null && level > 0) {
-    return perLevel * level;
+  if (tpl && perLevel != null && baseLevel > 0) {
+    return perLevel * baseLevel;
   }
   // Fallback to raw points if provided
   if (typeof a.points === 'number') return a.points;

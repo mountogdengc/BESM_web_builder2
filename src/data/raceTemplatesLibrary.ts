@@ -90,8 +90,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Armour",
         "key": "armour",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 6,
+        "baseLevel": 3,
         "user_description": "AR 15",
         "enhancements": [],
         "limiters": [],
@@ -102,8 +102,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Attack Mastery",
         "key": "attack_mastery",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -114,8 +114,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Data Access",
         "key": "data_access",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 4,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -126,8 +126,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Defence Mastery",
         "key": "defence_mastery",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -139,7 +139,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "key": "features",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "Appearance: Cute; Internal Computer",
         "enhancements": [],
         "limiters": [],
@@ -150,23 +150,11 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       },
       {
-        "custom_name": "Extra Actions",
-        "key": "extra_actions",
-        "level": 1,
-        "points": 0,
-        "baseLevel": 0,
-        "user_description": null,
-        "enhancements": [],
-        "limiters": [],
-        "options": [],
-        "user_input": null
-      },
-      {
         "custom_name": "Heightened Senses",
         "key": "heightened_senses",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -181,8 +169,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Jumping",
         "key": "jumping",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -192,9 +180,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Power Flux: Skill Flux",
         "key": "power_flux",
-        "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "level": 2,
+        "points": 10,
+        "baseLevel": 1,
         "user_description": "Equipment: Programmes +1",
         "enhancements": [],
         "limiters": [],
@@ -204,9 +192,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Resilient",
         "key": "resilient",
-        "level": 10,
+        "level": 5,
         "points": 20,
-        "baseLevel": 0,
+        "baseLevel": 10,
         "user_description": null,
         "enhancements": [
           "complete"
@@ -225,8 +213,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Skill Group",
         "key": "skill_group_background",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 3,
         "user_description": "(Domestic)",
         "enhancements": [],
         "limiters": [],
@@ -237,8 +225,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Superspeed",
         "key": "superspeed",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -249,8 +237,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Superstrength",
         "key": "superstrength",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 4,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -261,8 +249,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Tough",
         "key": "tough",
         "level": 5,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 5,
+        "baseLevel": 5,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -275,7 +263,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Ism - Android",
         "key": "ism",
         "rank": 1,
-        "cp_refund": 0,
+        "cp_refund": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -286,7 +274,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Production mark in embarrassing spot",
         "key": "marked",
         "rank": 1,
-        "cp_refund": 0,
+        "cp_refund": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -297,7 +285,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Obligated to Purchaser",
         "key": "obligated",
         "rank": 2,
-        "cp_refund": 0,
+        "cp_refund": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -329,8 +317,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Armour",
         "key": "armour",
         "level": 6,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 12,
+        "baseLevel": 6,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -339,10 +327,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Combat Technique",
-        "key": "combat technique",
+        "key": "combat_technique",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -355,8 +343,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Conversion",
         "key": "conversion",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 6,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -367,8 +355,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Melee Attack: Swords",
         "key": "melee_attack",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -379,8 +367,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Melee Defence: Swords",
         "key": "melee_defence",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -390,9 +378,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Mind Control",
         "key": "mind_control",
-        "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "level": 4,
+        "points": 10,
+        "baseLevel": 2,
         "user_description": "(Narrow: Demons +2)",
         "enhancements": [],
         "limiters": [],
@@ -405,8 +393,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Special Movement",
         "key": "special_movement",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -417,10 +405,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Summon Creatures",
-        "key": "summon creatures",
+        "key": "summon_creatures",
         "level": 4,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 8,
+        "baseLevel": 4,
         "user_description": "Dimensional -2; Narrow: Demons +2",
         "enhancements": [
           "dimensional"
@@ -435,8 +423,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Superstrength",
         "key": "superstrength",
         "level": 6,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 24,
+        "baseLevel": 6,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -447,8 +435,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Tough",
         "key": "tough",
         "level": 4,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 4,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -459,8 +447,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Tunnelling",
         "key": "tunnelling",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -470,7 +458,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "x8 Thrown Weapon Distance",
         "key": "unique_attribute",
-        "level": 3,
+        "level": 0,
         "points": 3,
         "baseLevel": 0,
         "user_description": "x8 Thrown Weapon Distance",
@@ -486,8 +474,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Weapon: Soul Sword",
         "key": "weapon",
         "level": 7,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 14,
+        "baseLevel": 7,
         "user_description": null,
         "enhancements": [
           "multidimensional",
@@ -527,7 +515,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Big, Heavy, and Obvious",
         "key": "big_heavy_obvious",
         "rank": 3,
-        "cp_refund": 0,
+        "cp_refund": 6,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -556,9 +544,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Dynamic Powers",
         "key": "dynamic_powers",
-        "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "level": 2,
+        "points": 30,
+        "baseLevel": 3,
         "user_description": "Dynamic Powers (Major: Natural Magic -1)",
         "enhancements": [],
         "limiters": [],
@@ -569,8 +557,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Energised",
         "key": "energised",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -581,8 +569,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Features",
         "key": "features",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": "(Appearance)",
         "enhancements": [],
         "limiters": [],
@@ -593,8 +581,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Flight",
         "key": "flight",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -605,8 +593,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Sixth Sense",
         "key": "sixth_sense",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": "(Danger)",
         "enhancements": [],
         "limiters": [],
@@ -617,8 +605,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Skill Group",
         "key": "skill_group_background",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": "(Domestic)",
         "enhancements": [],
         "limiters": [],
@@ -629,8 +617,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Special Movement",
         "key": "special_movement",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": "(Zen Direction)",
         "enhancements": [],
         "limiters": [],
@@ -661,8 +649,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Control Environment",
         "key": "control_environment",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": "(Darkness)",
         "enhancements": [],
         "limiters": [],
@@ -673,8 +661,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Heightened Awareness",
         "key": "heightened_awareness",
         "level": 1,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 1,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -685,8 +673,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Mind Shield",
         "key": "mind_shield",
         "level": 3,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 3,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -697,8 +685,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Resilient",
         "key": "resilient",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 4,
+        "baseLevel": 2,
         "user_description": "(Ageing, Poisons)",
         "enhancements": [],
         "limiters": [],
@@ -709,8 +697,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Supersense",
         "key": "supersense",
         "level": 2,
-        "points": 0,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 2,
         "user_description": "(Dark Vision, Magic)",
         "enhancements": [],
         "limiters": [],
@@ -720,9 +708,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       {
         "custom_name": "Unaffected",
         "key": "unaffected",
-        "level": 5,
-        "points": 0,
-        "baseLevel": 0,
+        "level": 2,
+        "points": 10,
+        "baseLevel": 5,
         "user_description": "(Source: Magic; All Attributes -3)",
         "enhancements": [],
         "limiters": [],
@@ -735,14 +723,15 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Sensory Impairment",
         "key": "sensory_impairment",
         "rank": 1,
-        "cp_refund": 0,
+        "cp_refund": 3,
         "user_description": "(Diminished vision in sunlight)",
         "enhancements": [],
         "limiters": [],
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 20
   },
   {
     "race_name": "DWARF",
@@ -765,7 +754,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Depth Awareness, Longevity, Low-Light Vision)",
         "enhancements": [],
         "limiters": [],
@@ -774,10 +763,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Immutable",
-        "key": "",
+        "key": "immutable",
         "level": 4,
-        "points": 4,
-        "baseLevel": 0,
+        "points": 8,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -786,10 +775,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Mind Shield",
-        "key": "",
+        "key": "mind_shield",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -798,10 +787,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Resilient",
-        "key": "",
+        "key": "resilient",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Disease, Poison)",
         "enhancements": [],
         "limiters": [],
@@ -810,10 +799,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Supersense",
-        "key": "",
+        "key": "sixth_sense",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Infrared Vision)",
         "enhancements": [],
         "limiters": [],
@@ -822,10 +811,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Tough",
-        "key": "",
+        "key": "tough",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -836,7 +825,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Major - Agility)",
@@ -847,7 +836,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Minor - Running Speed)",
@@ -856,7 +845,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 19
   },
   {
     "race_name": "FAIRY",
@@ -876,10 +866,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Control Environment",
-        "key": "",
+        "key": "control_environment",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Lights)",
         "enhancements": [],
         "limiters": [],
@@ -888,10 +878,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Features",
-        "key": "",
+        "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Appearance: Cute, Direction Sense, Scentless)",
         "enhancements": [],
         "limiters": [],
@@ -900,10 +890,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Flight",
-        "key": "",
+        "key": "flight",
         "level": 2,
         "points": 6,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -912,10 +902,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Heightened Senses",
-        "key": "",
+        "key": "heightened_senses",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Smell, Touch)",
         "enhancements": [],
         "limiters": [],
@@ -924,10 +914,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Projection",
-        "key": "",
+        "key": "projection",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -936,10 +926,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Ranged Attack",
-        "key": "",
+        "key": "ranged_attack",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "(All)",
         "enhancements": [],
         "limiters": [],
@@ -948,10 +938,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Ranged Defence",
-        "key": "",
+        "key": "ranged_defence",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "(All)",
         "enhancements": [],
         "limiters": [],
@@ -960,8 +950,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Attribute",
-        "key": "",
-        "level": 3,
+        "key": "unique_attribute",
+        "level": 0,
         "points": 6,
         "baseLevel": 0,
         "user_description": "(Small, Light, and Unobtrusive)",
@@ -974,7 +964,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Fragile",
-        "key": "",
+        "key": "fragile",
         "rank": 2,
         "cp_refund": 2,
         "user_description": null,
@@ -985,7 +975,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 3,
         "cp_refund": 6,
         "user_description": "(-30 Strength Damage)",
@@ -996,7 +986,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 3,
         "cp_refund": 18,
         "user_description": "(Lifting Capacity ÷100)",
@@ -1007,7 +997,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 3,
         "cp_refund": 3,
         "user_description": "(÷8 Running Speed)",
@@ -1018,7 +1008,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 3,
         "cp_refund": 12,
         "user_description": "(Suffers 30 Extra Damage from all Attacks)",
@@ -1029,7 +1019,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 3,
         "cp_refund": 3,
         "user_description": "(÷8 Thrown Weapon Distance)",
@@ -1038,7 +1028,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": -10
   },
   {
     "race_name": "GIANT LIVING ROBOT",
@@ -1052,10 +1043,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Armour",
-        "key": "",
+        "key": "armour",
         "level": 4,
         "points": 8,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": "(AR 20)",
         "enhancements": [],
         "limiters": [],
@@ -1064,10 +1055,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Capacity",
-        "key": "",
+        "key": "capacity",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Cargo)",
         "enhancements": [],
         "limiters": [],
@@ -1076,10 +1067,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Combat Technique",
-        "key": "",
+        "key": "combat_technique",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Brutal, Lethal Blow)",
         "enhancements": [],
         "limiters": [],
@@ -1088,10 +1079,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Gear",
-        "key": "",
+        "key": "items",
         "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": "(Tools and Computers)",
         "enhancements": [],
         "limiters": [],
@@ -1100,10 +1091,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Heightened Senses",
-        "key": "",
+        "key": "heightened_senses",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "(Hearing, Smell, Vision)",
         "enhancements": [],
         "limiters": [],
@@ -1112,10 +1103,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Jumping",
-        "key": "",
+        "key": "jumping",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1124,10 +1115,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Mind Shield",
-        "key": "",
+        "key": "mind_shield",
         "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1136,10 +1127,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Regeneration",
-        "key": "",
+        "key": "regeneration",
         "level": 2,
         "points": 10,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1148,10 +1139,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Resilient",
-        "key": "",
-        "level": 10,
+        "key": "resilient",
+        "level": 5,
         "points": 20,
-        "baseLevel": 5,
+        "baseLevel": 10,
         "user_description": "(Ageing, Airborne Toxins, Disease, Lack of Air, Poisons; All Complete -5)",
         "enhancements": [],
         "limiters": [],
@@ -1160,10 +1151,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Special Movement",
-        "key": "",
+        "key": "special_movement",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Fast 2)",
         "enhancements": [],
         "limiters": [],
@@ -1172,10 +1163,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Superstrength",
-        "key": "",
+        "key": "superstrength",
         "level": 4,
         "points": 16,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1184,10 +1175,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Tough",
-        "key": "",
+        "key": "tough",
         "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1196,8 +1187,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Attribute",
-        "key": "",
-        "level": 2,
+        "key": "unique_attribute",
+        "level": 0,
         "points": 2,
         "baseLevel": 0,
         "user_description": "(x4 Thrown Weapon Distance)",
@@ -1210,7 +1201,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Inept Attack",
-        "key": "",
+        "key": "inept_attack",
         "rank": 2,
         "cp_refund": 2,
         "user_description": "(Ranged)",
@@ -1221,7 +1212,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Inept Defence",
-        "key": "",
+        "key": "inept_defence",
         "rank": 2,
         "cp_refund": 2,
         "user_description": "(Ranged)",
@@ -1232,7 +1223,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Ism",
-        "key": "",
+        "key": "ism",
         "rank": 1,
         "cp_refund": 2,
         "user_description": "(Non-Human)",
@@ -1243,7 +1234,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 2,
         "cp_refund": 4,
         "user_description": "(Big, Heavy, and Obvious)",
@@ -1252,7 +1243,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 70
   },
   {
     "race_name": "GREY",
@@ -1272,10 +1264,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Features",
-        "key": "",
+        "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Ambidexterity, Low-Light Vision, Ultrasonic Communication)",
         "enhancements": [],
         "limiters": [],
@@ -1284,10 +1276,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Healing",
-        "key": "",
+        "key": "healing",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1296,10 +1288,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Heightened Senses",
-        "key": "",
+        "key": "heightened_senses",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Hearing, Taste)",
         "enhancements": [],
         "limiters": [],
@@ -1308,10 +1300,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Mind Control",
-        "key": "",
-        "level": 3,
+        "key": "mind_control",
+        "level": 5,
         "points": 15,
-        "baseLevel": 5,
+        "baseLevel": 3,
         "user_description": "(Broad: Sentient Beings +1; Concentration +1)",
         "enhancements": [],
         "limiters": [],
@@ -1320,10 +1312,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Mind Shield",
-        "key": "",
+        "key": "mind_shield",
         "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1332,10 +1324,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Telekinesis",
-        "key": "",
+        "key": "telekinesis",
         "level": 3,
         "points": 12,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1346,7 +1338,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Easily Distracted",
-        "key": "",
+        "key": "easily_distracted",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Technology)",
@@ -1357,7 +1349,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Fragile",
-        "key": "",
+        "key": "fragile",
         "rank": 1,
         "cp_refund": 1,
         "user_description": null,
@@ -1368,7 +1360,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Major - Agility)",
@@ -1379,7 +1371,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Minor - Running Speed)",
@@ -1388,7 +1380,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 40
   },
   {
     "race_name": "HALF-DRAGON",
@@ -1408,10 +1401,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Immunity (Heat)",
-        "key": "",
+        "key": "unaffected",
         "level": 5,
-        "points": 15,
-        "baseLevel": 0,
+        "points": 10,
+        "baseLevel": 5,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1420,10 +1413,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Immutable",
-        "key": "",
+        "key": "immutable",
         "level": 1,
-        "points": 1,
-        "baseLevel": 0,
+        "points": 2,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1432,10 +1425,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Flight",
-        "key": "",
+        "key": "flight",
         "level": 2,
         "points": 6,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1444,10 +1437,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Superstrength",
-        "key": "",
+        "key": "superstrength",
         "level": 1,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1456,10 +1449,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Tough",
-        "key": "",
+        "key": "tough",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1468,10 +1461,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Weapon: Fire Breath",
-        "key": "",
+        "key": "weapon",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Continuing -1; Range -1; Deplete +2)",
         "enhancements": [],
         "limiters": [],
@@ -1479,7 +1472,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       }
     ],
-    "defects": []
+    "defects": [],
+    "totalPoints": 31
   },
   {
     "race_name": "SHAPECHANGER",
@@ -1493,10 +1487,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Dynamic Powers",
-        "key": "",
-        "level": 3,
+        "key": "dynamic_powers",
+        "level": 2,
         "points": 30,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "(Major: Shapeshifting -1)",
         "enhancements": [],
         "limiters": [],
@@ -1505,10 +1499,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Immutable",
-        "key": "",
+        "key": "immutable",
         "level": 5,
-        "points": 5,
-        "baseLevel": 0,
+        "points": 10,
+        "baseLevel": 5,
         "user_description": "",
         "enhancements": [],
         "limiters": [],
@@ -1516,7 +1510,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       }
     ],
-    "defects": []
+    "defects": [],
+    "totalPoints": 40
   },
   {
     "race_name": "WEREWOLF",
@@ -1536,10 +1531,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Alternate Form",
-        "key": "",
-        "level": 1,
+        "key": "alternate_form",
+        "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Wolf Form: 20 Points; Delay +1; Concentration +2)",
         "enhancements": [],
         "limiters": [],
@@ -1548,10 +1543,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Connected",
-        "key": "",
+        "key": "connected",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Lycanthrope Community)",
         "enhancements": [],
         "limiters": [],
@@ -1563,7 +1558,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "",
         "enhancements": [],
         "limiters": [],
@@ -1572,10 +1567,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Regeneration",
-        "key": "",
+        "key": "regeneration",
         "level": 1,
         "points": 5,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "",
         "enhancements": [],
         "limiters": [],
@@ -1584,10 +1579,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Sixth Sense",
-        "key": "",
+        "key": "sixth_sense",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Blood)",
         "enhancements": [],
         "limiters": [],
@@ -1598,7 +1593,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Cursed",
-        "key": "",
+        "key": "cursed",
         "rank": 2,
         "cp_refund": 4,
         "user_description": "(Werewolf)",
@@ -1609,7 +1604,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Involuntary Change",
-        "key": "",
+        "key": "involuntary_change",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Full Moon)",
@@ -1620,7 +1615,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Nightmares",
-        "key": "",
+        "key": "nightmares",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "Flashbacks of Wolf Kills",
@@ -1631,7 +1626,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Skeleton in the Closet",
-        "key": "",
+        "key": "skeleton_in_the_closet",
         "rank": 3,
         "cp_refund": 6,
         "user_description": "(Werewolf)",
@@ -1640,7 +1635,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 5
   },
   {
     "race_name": "WEREWOLF - WOLF FORM",
@@ -1654,10 +1650,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Armour",
-        "key": "",
+        "key": "armour",
         "level": 1,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(AR 5)",
         "enhancements": [],
         "limiters": [],
@@ -1666,10 +1662,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Augmented",
-        "key": "",
+        "key": "augmented",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Body Stat; Lycanthrope Magic)",
         "enhancements": [],
         "limiters": [],
@@ -1681,7 +1677,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "key": "features",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Low-Light Vision)",
         "enhancements": [],
         "limiters": [],
@@ -1690,10 +1686,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Heightened Senses",
-        "key": "",
+        "key": "heightened_senses",
         "level": 4,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 4,
         "user_description": "(Hearing, Smell, Vision, Taste)",
         "enhancements": [],
         "limiters": [],
@@ -1702,10 +1698,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Jumping",
-        "key": "",
+        "key": "jumping",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1714,10 +1710,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Melee Attack",
-        "key": "",
+        "key": "melee_attack",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Unarmed)",
         "enhancements": [],
         "limiters": [],
@@ -1726,10 +1722,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Melee Defence",
-        "key": "",
+        "key": "melee_defence",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Unarmed)",
         "enhancements": [],
         "limiters": [],
@@ -1738,10 +1734,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Metamorphosis",
-        "key": "",
-        "level": 10,
+        "key": "metamorphosis",
+        "level": 4,
         "points": 20,
-        "baseLevel": 4,
+        "baseLevel": 10,
         "user_description": "(Werewolf Form: 20 Points; Duration: Permanent -10; Delay +3; Dependent: Fangs Weapon +1)",
         "enhancements": [],
         "limiters": [],
@@ -1750,10 +1746,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Special Movement",
-        "key": "",
+        "key": "special_movement",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Fast 2)",
         "enhancements": [],
         "limiters": [],
@@ -1762,10 +1758,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Tough",
-        "key": "",
+        "key": "tough",
         "level": 5,
         "points": 5,
-        "baseLevel": 0,
+        "baseLevel": 5,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1774,10 +1770,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Weapon: Fangs",
-        "key": "",
+        "key": "weapon",
         "level": 3,
         "points": 6,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1788,7 +1784,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Bane",
-        "key": "",
+        "key": "bane",
         "rank": 2,
         "cp_refund": 4,
         "user_description": "(Less Common: Wolfsbane Plant)",
@@ -1799,7 +1795,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Easily Distracted",
-        "key": "",
+        "key": "easily_distracted",
         "rank": 2,
         "cp_refund": 2,
         "user_description": "(Prey)",
@@ -1810,7 +1806,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Impaired Manipulation",
-        "key": "",
+        "key": "impaired_manipulation",
         "rank": 2,
         "cp_refund": 6,
         "user_description": null,
@@ -1821,7 +1817,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Impaired Speech",
-        "key": "",
+        "key": "impaired_speech",
         "rank": 2,
         "cp_refund": 6,
         "user_description": null,
@@ -1832,7 +1828,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Involuntary Change",
-        "key": "",
+        "key": "involuntary_change",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Sunrise)",
@@ -1843,7 +1839,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Marked",
-        "key": "",
+        "key": "marked",
         "rank": 3,
         "cp_refund": 3,
         "user_description": "(Wolf Body)",
@@ -1854,7 +1850,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 6,
         "cp_refund": 6,
         "user_description": "(Mind: All Aspects; -3 Penalty to Mind Stat Rolls)",
@@ -1865,7 +1861,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Unique Defect",
-        "key": "",
+        "key": "unique_defect",
         "rank": 1,
         "cp_refund": 2,
         "user_description": "(Suffers Triple Damage from Silver Weapons)",
@@ -1874,7 +1870,8 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 20
   },
   {
     "race_name": "WOOLIE",
@@ -1894,10 +1891,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Armour",
-        "key": "",
+        "key": "armour",
         "level": 1,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(AR 5)",
         "enhancements": [],
         "limiters": [],
@@ -1906,10 +1903,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Combat Technique",
-        "key": "",
+        "key": "combat_technique",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Brutal)",
         "enhancements": [],
         "limiters": [],
@@ -1918,10 +1915,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Features",
-        "key": "",
+        "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Homing Instinct, Pouch, Scent Glands)",
         "enhancements": [],
         "limiters": [],
@@ -1930,10 +1927,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Melee Attack",
-        "key": "",
+        "key": "melee_attack",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Unarmed)",
         "enhancements": [],
         "limiters": [],
@@ -1942,10 +1939,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Resilient",
-        "key": "",
+        "key": "resilient",
         "level": 1,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Intense Cold)",
         "enhancements": [],
         "limiters": [],
@@ -1954,10 +1951,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Skill Group",
-        "key": "",
+        "key": "skill_group_background",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Domestic)",
         "enhancements": [],
         "limiters": [],
@@ -1966,10 +1963,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Special Movement",
-        "key": "",
+        "key": "special_movement",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Swinging)",
         "enhancements": [],
         "limiters": [],
@@ -1978,10 +1975,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Superstrength",
-        "key": "",
+        "key": "superstrength",
         "level": 1,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1990,10 +1987,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Tough",
-        "key": "",
+        "key": "tough",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -2004,7 +2001,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Major - Agility)",
@@ -2015,7 +2012,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Shortcoming",
-        "key": "",
+        "key": "shortcoming",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(Body: Minor - Manual Dexterity)",
@@ -2024,7 +2021,411 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 20
+  },
+  {
+    "race_name": "SPIDER DEMON",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_spider_demon.png",
+    "stats": [
+      {
+        "body_adj": 3,
+        "mind_adj": null,
+        "soul_adj": null
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Alternate Form",
+        "key": "alternate_form",
+        "level": 10,
+        "points": 32,
+        "baseLevel": 8,
+        "user_description": "(Spider Hybrid; Activation +2)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "immutable",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mind Shield",
+        "key": "mind_shield",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Ageing)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [
+          "Ageing"
+        ],
+        "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Goodness)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Special Requirement",
+        "key": "special_requirement",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Feeds on Life Force)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 52
+  },
+  {
+    "race_name": "VAMPIRE",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_vampire.png",
+    "stats": [
+      {
+        "body_adj": 2,
+        "mind_adj": null,
+        "soul_adj": -3
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Brutal, Lethal Blow)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [
+          "Brutal",
+          "Lethal Blow"
+        ],
+        "user_input": null
+      },
+      {
+        "custom_name": "Heightened Awareness",
+        "key": "heightened_awareness",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Hearing, Smell)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [
+          "Hearing",
+          "Smell"
+        ],
+        "user_input": null
+      },
+      {
+        "custom_name": "Metamorphosis",
+        "key": "metamorphosis",
+        "level": 4,
+        "points": 18,
+        "baseLevel": 9,
+        "user_description": "(Weaker Vampire Race: 30 Points; Duration: Permanent -10; Delay Days +3; Deplete +1; Unique Limiter: Vampire Must Personally Drain Victim's Blood +1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mind Control",
+        "key": "mind_control",
+        "level": 5,
+        "points": 20,
+        "baseLevel": 4,
+        "user_description": "(Deplete +1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mind Shield",
+        "key": "mind_shield",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "regeneration",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Death and Decay)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 5,
+        "points": 20,
+        "baseLevel": 10,
+        "user_description": "(Ageing, Airborne Toxins, Disease, Lack of Air, Poisons; All Complete -5)",
+        "enhancements": [
+          "complete"
+        ],
+        "limiters": [],
+        "options": [
+          "Ageing",
+          "Airborne Toxins",
+          "Disease",
+          "Lack of Air",
+          "Poisons"
+        ],
+        "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Spider-Like, Fast)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [
+          "Spider-Like",
+          "Fast"
+        ],
+        "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Swarm",
+        "key": "swarm",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(Bats or Rats)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Fangs and Fingernails",
+        "key": "weapon",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Non-Penetrating +1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Achilles Heel",
+        "key": "achilles_heel",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(Wooden Weapons)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Bane",
+        "key": "bane",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Holy Symbols)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Bane",
+        "key": "bane",
+        "rank": 3,
+        "cp_refund": 6,
+        "user_description": "(Sunlight)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Easily Distracted",
+        "key": "easily_distracted",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Past Memories)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Shortcoming",
+        "key": "shortcoming",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Soul: Major - Luck)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 70
   },
   {
     "race_name": "YUREI",
@@ -2038,10 +2439,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Change State",
-        "key": "",
-        "level": 1,
+        "key": "change_state",
+        "level": 5,
         "points": 3,
-        "baseLevel": 5,
+        "baseLevel": 1,
         "user_description": "(Incorporeal; Potent -1; Maximum +3; Semi-Permanent +2)",
         "enhancements": [],
         "limiters": [],
@@ -2050,10 +2451,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Flight",
-        "key": "",
+        "key": "flight",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -2062,10 +2463,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Mind Shield",
-        "key": "",
+        "key": "mind_shield",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -2074,10 +2475,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Reincarnation",
-        "key": "",
-        "level": 6,
+        "key": "reincarnation",
+        "level": 5,
         "points": 12,
-        "baseLevel": 5,
+        "baseLevel": 6,
         "user_description": "(Difficult to Stop -1)",
         "enhancements": [],
         "limiters": [],
@@ -2086,10 +2487,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Resilient",
-        "key": "",
-        "level": 10,
+        "key": "resilient",
+        "level": 5,
         "points": 20,
-        "baseLevel": 5,
+        "baseLevel": 10,
         "user_description": "(Ageing, Airborne Toxins, Disease, Lack of Air, Poisons; All Complete -5)",
         "enhancements": [],
         "limiters": [],
@@ -2098,10 +2499,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Weapon: Deadly Touch",
-        "key": "",
-        "level": 6,
+        "key": "weapon",
+        "level": -1,
         "points": 12,
-        "baseLevel": -1,
+        "baseLevel": 6,
         "user_description": "(Drain: Soul -3; Psychic -4)",
         "enhancements": [],
         "limiters": [],
@@ -2112,7 +2513,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "defects": [
       {
         "custom_name": "Marked",
-        "key": "",
+        "key": "marked",
         "rank": 2,
         "cp_refund": 2,
         "user_description": "(Shrouded in Mist)",
@@ -2121,9 +2522,10 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "options": [],
         "user_input": null
       }
-    ]
+    ],
+    "totalPoints": 50
   }
-];
+]
 
 // Utility functions
 export function getRaceTemplateByName(name: string): RaceTemplate | undefined {
@@ -2131,16 +2533,16 @@ export function getRaceTemplateByName(name: string): RaceTemplate | undefined {
 }
 
 export function getRaceTemplateByKey(key: string): RaceTemplate | undefined {
-  return RACE_TEMPLATES_LIBRARY.find(race => 
+  return RACE_TEMPLATES_LIBRARY.find(race =>
     race.race_name.toLowerCase().replace(/\s+/g, '-') === key.toLowerCase()
   );
 }
 
 export function searchRaceTemplates(query: string): RaceTemplate[] {
   const searchTerm = query.toLowerCase();
-  return RACE_TEMPLATES_LIBRARY.filter(race => 
+  return RACE_TEMPLATES_LIBRARY.filter(race =>
     race.race_name.toLowerCase().includes(searchTerm) ||
-    race.attributes.some(attr => 
+    race.attributes.some(attr =>
       (attr.custom_name || '').toLowerCase().includes(searchTerm) ||
       (attr.user_description || '').toLowerCase().includes(searchTerm)
     )
