@@ -2524,6 +2524,1264 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       }
     ],
     "totalPoints": 50
+  },
+  {
+    "race_name": "HALF-ONI",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Demon-blooded warrior with devastating spiritual power",
+    "stats": [
+      { "body_adj": 1, "mind_adj": null, "soul_adj": 1 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Energised",
+        "key": "energised",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "immutable",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Ogre Blast",
+        "key": "weapon",
+        "level": 8,
+        "points": 16,
+        "baseLevel": 8,
+        "user_description": "(Enervation -2; Insidious -3; Range -1; Stun -1; Deplete +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 30
+  },
+  {
+    "race_name": "HALF-ORC",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 1,
+      "size_name": "Large"
+    },
+    "description": "Half-human, half-orc bruiser built for close combat",
+    "stats": [],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(AR 10)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": "(Brutal, Judge Opponent, Lethal Blow)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Fast)",
+        "enhancements": [], "limiters": [], "options": ["Fast"], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 2,
+        "points": 8,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(×2 Thrown Weapon Distance)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Fangs",
+        "key": "weapon",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Ranged)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Ranged)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Big, Heavy, and Obvious)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 20
+  },
+  {
+    "race_name": "HAUD",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Reptilian predator with venom, senses, and pack telepathy",
+    "stats": [
+      { "body_adj": 2, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(AR 10)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": "(Brutal, Lethal Blow, Lightning Reflexes 2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Defence Mastery",
+        "key": "defence_mastery",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Extra Actions",
+        "key": "extra_actions",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Long Tongue, Longevity, Secondary Eyelids)",
+        "enhancements": [], "limiters": [], "options": ["Long Tongue", "Longevity", "Secondary Eyelids"], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": "(Smell, Taste, Vision)",
+        "enhancements": [], "limiters": [], "options": ["Smell", "Taste", "Vision"], "user_input": null
+      },
+      {
+        "custom_name": "Jumping",
+        "key": "jumping",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "regeneration",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 6,
+        "points": 12,
+        "baseLevel": 6,
+        "user_description": "(Airborne Toxins, Disease, Lack of Food, Less Sleep, Poisons; Complete -1)",
+        "enhancements": ["complete"], "limiters": [], "options": ["Airborne Toxins", "Disease", "Lack of Food", "Less Sleep", "Poisons"], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": "(Balance, Cat-Like, Fast, Slithering, Wall-Crawling 2)",
+        "enhancements": [], "limiters": [], "options": ["Balance", "Cat-Like", "Fast", "Slithering", "Wall-Crawling 2"], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 2,
+        "points": 8,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Specific: Haud +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Undetectable",
+        "key": "undetectable",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Infrared)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Fangs and Claws",
+        "key": "weapon",
+        "level": 3,
+        "points": 6,
+        "baseLevel": 3,
+        "user_description": "(Penetrating -1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Achilles Heel",
+        "key": "achilles_heel",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Cold Attacks)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Bane",
+        "key": "bane",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Sub-Zero Temperatures)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unappealing",
+        "key": "unappealing",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 70
+  },
+  {
+    "race_name": "HOMO PSYCHE",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Evolved human with psionic abilities hindered by energy depletion",
+    "stats": [
+      { "body_adj": null, "mind_adj": 1, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Control Environment",
+        "key": "control_environment",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Cold, Heat)",
+        "enhancements": [], "limiters": [], "options": ["Cold", "Heat"], "user_input": null
+      },
+      {
+        "custom_name": "Energised",
+        "key": "energised",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Flight",
+        "key": "flight",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Potent -1; Concentration +1; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Healing",
+        "key": "healing",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Potent -1; Concentration +1; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Emotions, Psionics; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": ["Emotions", "Psionics"], "user_input": null
+      },
+      {
+        "custom_name": "Telekinesis",
+        "key": "telekinesis",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": "(Concentration +1; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Concentration +1; Deplete +1; Unpredictable +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unaffected",
+        "key": "unaffected",
+        "level": 6,
+        "points": 12,
+        "baseLevel": 6,
+        "user_description": "(Source: Psionics; All Attributes -3; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 35
+  },
+  {
+    "race_name": "KODAMA",
+    "template": "race",
+    "baseSize": {
+      "size_rank": -2,
+      "size_name": "Tiny"
+    },
+    "description": "Tiny nature spirit that can shift between forms and commune with animals",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 2 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Change State",
+        "key": "change_state",
+        "level": 6,
+        "points": 18,
+        "baseLevel": 6,
+        "user_description": "(Quick Change -1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Cognition: Postcognition",
+        "key": "cognition",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Environmental: Nature +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Data Access",
+        "key": "data_access",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(Nature)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Exorcism",
+        "key": "exorcism",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Force Field",
+        "key": "force_field",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Healing",
+        "key": "healing",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Plant Control",
+        "key": "plant_control",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Defence",
+        "key": "ranged_defence",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Summon Creatures",
+        "key": "summon_creatures",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Broad: Non-Sentient Animals +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(Small, Light, and Unobtrusive)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(-20 Strength Damage)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 2,
+        "cp_refund": 12,
+        "user_description": "(Lifting Capacity ÷25)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": "(÷4 Running Speed)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 2,
+        "cp_refund": 8,
+        "user_description": "(Suffers 20 Extra Damage from all Attacks)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": "(÷4 Thrown Weapon Distance)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 25
+  },
+  {
+    "race_name": "NEKOJIN",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Cat-folk with sharp reflexes, retractable claws, and keen hearing",
+    "stats": [],
+    "attributes": [
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Lightning Reflexes 2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Appearance: Cute, Low-Light Vision, Retractable Claws)",
+        "enhancements": [], "limiters": [], "options": ["Appearance: Cute", "Low-Light Vision", "Retractable Claws"], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Hearing)",
+        "enhancements": [], "limiters": [], "options": ["Hearing"], "user_input": null
+      },
+      {
+        "custom_name": "Mulligan",
+        "key": "mulligan",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Cat-Like, Wall Bouncing)",
+        "enhancements": [], "limiters": [], "options": ["Cat-Like", "Wall Bouncing"], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Claws",
+        "key": "weapon",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Non-Penetrating +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Easily Distracted",
+        "key": "easily_distracted",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Things that Distract Cats)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 10
+  },
+  {
+    "race_name": "PARASITE",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Symbiotic predator that bonds to a host body for survival",
+    "stats": [],
+    "attributes": [
+      {
+        "custom_name": "Absorption",
+        "key": "absorption",
+        "level": 2,
+        "points": 10,
+        "baseLevel": 2,
+        "user_description": "(Health Points)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": "(AR 10)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Blind Fighting, Brutal)",
+        "enhancements": [], "limiters": [], "options": ["Blind Fighting", "Brutal"], "user_input": null
+      },
+      {
+        "custom_name": "Defence Mastery",
+        "key": "defence_mastery",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Elasticity",
+        "key": "elasticity",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Extra Actions",
+        "key": "extra_actions",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Hearing)",
+        "enhancements": [], "limiters": [], "options": ["Hearing"], "user_input": null
+      },
+      {
+        "custom_name": "Immunity",
+        "key": "immunity",
+        "level": 4,
+        "points": 12,
+        "baseLevel": 4,
+        "user_description": "(Electricity)",
+        "enhancements": [], "limiters": [], "options": ["Electricity"], "user_input": null
+      },
+      {
+        "custom_name": "Massive Damage",
+        "key": "massive_damage",
+        "level": 3,
+        "points": 9,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Mind Control",
+        "key": "mind_control",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": "(Potent -2; Single: Merged Host +4)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Potent -2; Specific: Parasites/Hosts +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Extending Body Blades",
+        "key": "weapon",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Range -1; Non-Penetrating +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Bane",
+        "key": "bane",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(Loud Sounds)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Must Bond to Host Body)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 55
+  },
+  {
+    "race_name": "SKELETON KEY",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Living key who can open and destroy World Gates and pocket dimensions",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 5 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Dynamic Powers",
+        "key": "dynamic_powers",
+        "level": 1,
+        "points": 10,
+        "baseLevel": 1,
+        "user_description": "(Minor: Keys and Gates)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Energised",
+        "key": "energised",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 5,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Mulligan",
+        "key": "mulligan",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Pocket Dimension",
+        "key": "pocket_dimension",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Portal",
+        "key": "portal",
+        "level": 8,
+        "points": 16,
+        "baseLevel": 8,
+        "user_description": "(7 World Linkages + Pocket Dimension)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Reincarnation",
+        "key": "reincarnation",
+        "level": 4,
+        "points": 8,
+        "baseLevel": 4,
+        "user_description": "(Difficult to Stop -1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": "(World Gates; Area -5)",
+        "enhancements": [], "limiters": [], "options": ["World Gates"], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": "(Can Destroy World Gates)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Marked",
+        "key": "marked",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Infinity Symbol on Forehead)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Skeleton in the Closet",
+        "key": "skeleton_in_the_closet",
+        "rank": 3,
+        "cp_refund": 6,
+        "user_description": "(Skeleton Key)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 60
+  },
+  {
+    "race_name": "SLIME",
+    "template": "race",
+    "baseSize": {
+      "size_rank": -1,
+      "size_name": "Small"
+    },
+    "description": "Amorphous blob with regeneration, elasticity, and psionic sensitivity",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 2 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Elasticity",
+        "key": "elasticity",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Appearance: Cute, Slippery)",
+        "enhancements": [], "limiters": [], "options": ["Appearance: Cute", "Slippery"], "user_input": null
+      },
+      {
+        "custom_name": "Mulligan",
+        "key": "mulligan",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(All)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Defence",
+        "key": "ranged_defence",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(All)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "regeneration",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": "(Balance, Cat-Like, Fast 2, Light-Footed, Slithering)",
+        "enhancements": [], "limiters": [], "options": ["Balance", "Cat-Like", "Fast 2", "Light-Footed", "Slithering"], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Specific: Telepaths +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": "(Small, Light, and Unobtrusive)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Fragile",
+        "key": "fragile",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Impaired Manipulation",
+        "key": "impaired_manipulation",
+        "rank": 3,
+        "cp_refund": 9,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Impaired Speech",
+        "key": "impaired_speech",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Magnet",
+        "key": "magnet",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(-10 Strength Damage)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(Leaves Slime Trail)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 6,
+        "user_description": "(Lifting Capacity ÷5)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(÷2 Running Speed)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 4,
+        "user_description": "(Suffers 10 Extra Damage from all Attacks)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": "(÷2 Thrown Weapon Distance)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 0
+  },
+  {
+    "race_name": "SNOW MAIDEN",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "description": "Ice spirit tied to World Gates, immune to cold but vulnerable to fire",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 2 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 4,
+        "points": 8,
+        "baseLevel": 4,
+        "user_description": "(Optimised: Cold +2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Cognition: Precognition",
+        "key": "cognition",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Energised",
+        "key": "energised",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Appearance)",
+        "enhancements": [], "limiters": [], "options": ["Appearance"], "user_input": null
+      },
+      {
+        "custom_name": "Flight",
+        "key": "flight",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Deplete +1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 8,
+        "points": 16,
+        "baseLevel": 8,
+        "user_description": "(Ageing, Disease, Intense Cold, Lack of Food and Water; Complete -4)",
+        "enhancements": ["complete"], "limiters": [], "options": ["Ageing", "Disease", "Intense Cold", "Lack of Food and Water"], "user_input": null
+      },
+      {
+        "custom_name": "Sensory Block: Blizzard",
+        "key": "sensory_block",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Hearing, Smell, Vision; Deplete +1)",
+        "enhancements": [], "limiters": [], "options": ["Hearing", "Smell", "Vision"], "user_input": null
+      },
+      {
+        "custom_name": "Supersense",
+        "key": "supersense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Infrared Vision)",
+        "enhancements": [], "limiters": [], "options": ["Infrared Vision"], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": "(Environmental: Cold +2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Ice Storm",
+        "key": "weapon",
+        "level": 5,
+        "points": 10,
+        "baseLevel": 5,
+        "user_description": "(Range -2; Spreading -3; Deplete +2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Winter's Kiss",
+        "key": "weapon",
+        "level": 6,
+        "points": 12,
+        "baseLevel": 6,
+        "user_description": "(Incapacitating: Frozen -2; Penetrating -4; Deplete +2)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Achilles Heel",
+        "key": "achilles_heel",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Fire Attacks)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Confined",
+        "key": "confined",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Near World Gates)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Requirement",
+        "key": "special_requirement",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Fresh Blood)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 60
   }
 ]
 

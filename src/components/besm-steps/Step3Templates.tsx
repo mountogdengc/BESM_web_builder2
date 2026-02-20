@@ -3,9 +3,8 @@ import { AppliedTemplate } from '../../types/besm-character';
 import { ClassTemplate, getAllClassTemplates } from '../../data/classTemplatesLibrary';
 import { RaceTemplate, getAllRaceTemplates } from '../../data/raceTemplatesLibrary';
 import { SizeTemplate, getAllSizeTemplates } from '../../data/sizeTemplatesLibrary';
-import { ATTRIBUTES_LIBRARY } from '../../data/attributesLibrary';
-import { DEFECTS_LIBRARY } from '../../data/defectsLibrary';
 import { formatRefs, cleanDescription, WithSources } from '../common/sourceRefs';
+import { computeAttributeCpCost, computeDefectCpRefund, computeTemplateCp } from '../../utils/templateCpUtils';
 
 interface Step3TemplatesProps {
   onClassTemplateChange: (template: ClassTemplate | null) => void;
@@ -47,60 +46,6 @@ const getTemplateName = (template: unknown): string => {
   return t.name || '';
 };
 
-// Resolve attribute cost from library (case-insensitive by key or name)
-const computeAttributeCpCost = (attr: unknown): number | null => {
-  if (!attr) return null;
-  const a = attr as { key?: string; attribute?: { key?: string; level?: number; baseLevel?: number; user_input?: { custom_cp_cost?: number } }; level?: number; baseLevel?: number; points?: number; user_input?: { custom_cp_cost?: number } };
-  const key = ((a.key ?? a.attribute?.key ?? '') as string).trim().toLowerCase();
-  const name = getAttributeName(attr).trim().toLowerCase();
-  let tpl = key
-    ? ATTRIBUTES_LIBRARY.find(a => (a.key || '').toLowerCase() === key)
-    : undefined;
-  if (!tpl && name) {
-    tpl = ATTRIBUTES_LIBRARY.find(a => (a.name || '').toLowerCase() === name);
-  }
-  // Use baseLevel for CP calculation (what you pay for), fall back to level if baseLevel not defined
-  const baseLevel = (a.baseLevel ?? a.attribute?.baseLevel ?? a.level ?? a.attribute?.level ?? 0) as number;
-  const level = (a.level ?? a.attribute?.level ?? 0) as number;
-  const perLevel = tpl?.cost_per_level ?? tpl?.baseCost;
-
-  // Special handling: Unique Attribute uses custom per-level CP from user_input
-  const isUnique = (tpl?.key || tpl?.name || '').toLowerCase().includes('unique');
-  if (isUnique && baseLevel > 0) {
-    const ui = a.user_input || a.attribute?.user_input || {};
-    const per = typeof ui.custom_cp_cost === 'number' ? ui.custom_cp_cost : null;
-    if (per != null) return per * baseLevel;
-  }
-
-  if (tpl && perLevel != null && baseLevel > 0) {
-    return perLevel * baseLevel;
-  }
-  // Fallback to raw points if provided
-  if (typeof a.points === 'number') return a.points;
-  return null;
-};
-
-// Resolve defect refund from library (case-insensitive by key or name)
-const computeDefectCpRefund = (defect: unknown): number | null => {
-  if (!defect) return null;
-  const d = defect as { key?: string; defect?: { key?: string; rank?: number }; rank?: number; cp_refund?: number };
-  const key = ((d.key ?? d.defect?.key ?? '') as string).trim().toLowerCase();
-  const name = getDefectName(d).trim().toLowerCase();
-  let tpl = key
-    ? DEFECTS_LIBRARY.find(d => (d.key || '').toLowerCase() === key)
-    : undefined;
-  if (!tpl && name) {
-    tpl = DEFECTS_LIBRARY.find(d => (d.name || '').toLowerCase() === name);
-  }
-  const rank = (d.rank ?? d.defect?.rank ?? 0) as number;
-  const perRank = tpl?.cp_refund ?? (typeof d.cp_refund === 'number' ? d.cp_refund : null);
-  if (perRank != null && rank > 0) {
-    return perRank * rank;
-  }
-  // Fallback to raw cp_refund if provided without rank context
-  if (typeof d.cp_refund === 'number') return d.cp_refund;
-  return null;
-};
 
 export const Step3Templates: React.FC<Step3TemplatesProps> = ({
   onClassTemplateChange,
@@ -463,40 +408,6 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
     return '';
   };
 
-  // Compute CP when totalPoints missing: sum attribute costs + stat points - defect refunds
-  type TemplateLike = {
-    totalPoints?: number;
-    attributes?: unknown[];
-    stats?: Array<{ points?: number; stat?: string; value?: number }>;
-    defects?: unknown[];
-  };
-
-  const computeTemplateCp = (template: unknown): number | null => {
-    const t = template as TemplateLike | undefined;
-    if (t && typeof t.totalPoints === 'number') return t.totalPoints;
-    if (!template) return null;
-    let total = 0;
-    if (Array.isArray(t?.attributes)) {
-      for (const a of t!.attributes!) {
-        const cost = computeAttributeCpCost(a);
-        const points = (a as { points?: number })?.points;
-        total += typeof cost === 'number' ? cost : (typeof points === 'number' ? points : 0);
-      }
-    }
-    if (Array.isArray(t?.stats)) {
-      for (const s of t!.stats!) {
-        if (typeof s?.points === 'number') total += s.points;
-      }
-    }
-    if (Array.isArray(t?.defects)) {
-      for (const d of t!.defects!) {
-        const refund = computeDefectCpRefund(d);
-        const cp_refund = (d as { cp_refund?: number })?.cp_refund;
-        total -= typeof refund === 'number' ? refund : (typeof cp_refund === 'number' ? cp_refund : 0);
-      }
-    }
-    return total;
-  };
 
   // Render helpers for stat adjustments: omit null/undefined and 0; add '+' for positives
   const formatAdj = (label: string, v: number | null | undefined): string | null => {
@@ -712,21 +623,22 @@ export const Step3Templates: React.FC<Step3TemplatesProps> = ({
             {getTemplateName(selectedTemplate)}
           </h3>
           
-          {'totalPoints' in selectedTemplate && selectedTemplate.totalPoints != null && (
-            <>
-              <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '6px'}}>Total CP Cost: {selectedTemplate.totalPoints}</p>
-              {(() => {
-                const refs = formatRefs(selectedTemplate as unknown as WithSources);
-                if (!refs) return null;
-                const refsText = refs.replace(/^Source\(s\):\s*/, '');
-                return (
+          {(() => {
+            const cp = computeTemplateCp(selectedTemplate);
+            if (cp == null) return null;
+            const refs = formatRefs(selectedTemplate as unknown as WithSources);
+            const refsText = refs ? refs.replace(/^Source\(s\):\s*/, '') : null;
+            return (
+              <>
+                <p style={{fontWeight: 'bold', color: 'var(--besm-purple)', marginBottom: '6px'}}>Total CP Cost: {cp}</p>
+                {refsText && (
                   <p style={{ margin: '0 0 16px 0', color: 'var(--besm-dark-text)' }}>
                     <strong>Source(s):</strong> {refsText}
                   </p>
-                );
-              })()}
-            </>
-          )}
+                )}
+              </>
+            );
+          })()}
           
           <div style={styles.summaryGrid}>
             {'stats' in selectedTemplate && selectedTemplate.stats?.length > 0 && (

@@ -5,6 +5,7 @@ import type { AttributeTemplate } from '../data/attributesLibrary';
 import type { ClassTemplate } from '../data/classTemplatesLibrary';
 import type { RaceTemplate } from '../data/raceTemplatesLibrary';
 import type { SizeTemplate } from '../data/sizeTemplatesLibrary';
+import { getAllSizeTemplates } from '../data/sizeTemplatesLibrary';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
 import { Step1CharacterConcept } from './besm-steps/Step1CharacterConcept';
@@ -117,6 +118,12 @@ export function CharacterBuilder() {
   const handleClassTemplateChange = (template: ClassTemplate | null | undefined) => {
     if (template) {
       applyClassTemplate(template);
+      // Auto-apply matching size template for non-Medium classes, if no size is already set
+      const sizeRank = template.baseSize.rank;
+      if (sizeRank !== 0 && !character.size) {
+        const matchingSize = getAllSizeTemplates().find(s => s.rank === sizeRank);
+        if (matchingSize) applySizeTemplate(matchingSize);
+      }
     } else {
       removeClassTemplate();
     }
@@ -125,6 +132,13 @@ export function CharacterBuilder() {
   const handleRaceTemplateChange = (template: RaceTemplate | null | undefined) => {
     if (template) {
       applyRaceTemplate(template);
+      // Auto-apply matching size template for non-Medium races, unless the current size already matches
+      const sizeRank = template.baseSize.size_rank;
+      const currentSizeRank = (character.size as { rank?: number } | undefined)?.rank ?? 0;
+      if (sizeRank !== 0 && currentSizeRank !== sizeRank) {
+        const matchingSize = getAllSizeTemplates().find(s => s.rank === sizeRank);
+        if (matchingSize) applySizeTemplate(matchingSize);
+      }
     } else {
       // Clearing race template handled via clearTemplates if needed later
       updateCharacter({ templates: { ...character.templates, race: null }, race: undefined });
@@ -283,9 +297,6 @@ export function CharacterBuilder() {
           character={character}
           powerLevelCP={powerLevelCP}
         />
-        <div className="cp-display" style={{ marginTop: '16px', padding: '8px', backgroundColor: 'var(--besm-purple)', color: 'white', borderRadius: '8px', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}>
-          CP: {character.availableCP} / {character.totalCP}
-        </div>
       </div>
 
       <div className="step-content">

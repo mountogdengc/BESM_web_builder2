@@ -45,7 +45,7 @@ export interface SizeTemplate {
   modifiers: SizeModifiers;
   attributes: SizeTemplateAttribute[];
   defects: SizeTemplateDefect[];
-  totalPoints: number;
+  totalPoints?: number;
   // Optional description fields for UI rendering
   description?: string;
   short_description?: string;
@@ -761,7 +761,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "ranged_attack",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "All",
         "enhancements": [],
         "limiters": [],
@@ -773,7 +773,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "ranged_defence",
         "level": 3,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "All",
         "enhancements": [],
         "limiters": [],
@@ -785,7 +785,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "unique_attribute",
         "level": 3,
         "points": 6,
-        "baseLevel": 0,
+        "baseLevel": 3,
         "user_description": "Small, Light, and Unobtrusive",
         "enhancements": [],
         "limiters": [],
@@ -799,7 +799,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "unique_defect",
         "rank": 3,
         "cp_refund": 18,
-        "user_description": "Lifting Capacity ÷5 (Multiple Ranks)",
+        "user_description": "Lifting Capacity ÷100",
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -810,7 +810,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "unique_defect",
         "rank": 3,
         "cp_refund": 6,
-        "user_description": "-10 Strength Damage (Multiple Ranks)",
+        "user_description": "-30 Strength Damage",
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -821,7 +821,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "key": "unique_defect",
         "rank": 3,
         "cp_refund": 12,
-        "user_description": "Suffers 10 Extra Damage from all Attacks (Multiple Ranks)",
+        "user_description": "Suffers 30 Extra Damage from all Attacks",
         "enhancements": [],
         "limiters": [],
         "options": [],

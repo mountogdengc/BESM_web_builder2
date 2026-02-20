@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { computeTemplateCp } from '../utils/templateCpUtils';
 import type { RaceTemplate } from '../data/raceTemplatesLibrary';
 import { getAllRaceTemplates } from '../data/raceTemplatesLibrary';
 import type { ClassTemplate } from '../data/classTemplatesLibrary';
@@ -69,11 +70,14 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = ({ onTemplateSelect,
           </p>
         )}
         
-        {'totalPoints' in template && (
-          <p className="text-sm text-gray-600">
-            <span className="font-medium">Points:</span> {template.totalPoints}
-          </p>
-        )}
+        {(() => {
+          const cp = computeTemplateCp(template);
+          return cp != null ? (
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Points:</span> {cp}
+            </p>
+          ) : null;
+        })()}
         
         {'attributes' in template && (template as { attributes: unknown[] }).attributes.length > 0 && (
           <div className="mt-2">

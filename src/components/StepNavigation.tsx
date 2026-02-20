@@ -208,6 +208,13 @@ export const StepNavigation: React.FC<StepNavigationProps> = ({
             <ChevronRight className="icon" />
           </button>
         </div>
+
+        {/* CP Display — always visible since StepNavigation is sticky */}
+        {character && (
+          <div style={{ marginTop: '8px', padding: '6px 12px', backgroundColor: 'var(--besm-purple)', color: 'white', borderRadius: '8px', textAlign: 'center', fontSize: '1.1rem', fontWeight: 'bold' }}>
+            CP: {character.totalPointsSpent} / {character.totalCP}
+          </div>
+        )}
       </div>
     </div>
   );

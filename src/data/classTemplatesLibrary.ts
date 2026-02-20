@@ -43,7 +43,7 @@ export interface ClassTemplate {
   stats: ClassTemplateStat[];
   attributes: ClassTemplateAttribute[];
   defects: ClassTemplateDefect[];
-  totalPoints: number;
+  totalPoints?: number;
   // Optional description fields for UI rendering
   description?: string;
   short_description?: string;

@@ -15,7 +15,7 @@ import { AttributeTemplate, getAttributeByKey, ATTRIBUTES_LIBRARY } from '../dat
 import { ClassTemplate } from '../data/classTemplatesLibrary';
 import { RaceTemplate, getAllRaceTemplates } from '../data/raceTemplatesLibrary';
 import { LIMITERS_LIBRARY } from '../data/limitersLibrary';
-import { SizeTemplate } from '../data/sizeTemplatesLibrary';
+import { SizeTemplate, getAllSizeTemplates } from '../data/sizeTemplatesLibrary';
 import { DefectTemplate, DEFECTS_LIBRARY } from '../data/defectsLibrary';
 
 // Local helper types to avoid `any`
@@ -656,7 +656,12 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         const tplIndex = template as unknown as Record<string, unknown>;
         const costPerLevel: number = typeof tplIndex['cost_per_level'] === 'number' ? (tplIndex['cost_per_level'] as number) : 0;
         const perLevel = customCp ?? costPerLevel;
-        cpCost = (perLevel || 0) * (e.level ?? 1);
+        if ((perLevel || 0) > 0) {
+          cpCost = perLevel * (e.level ?? 1);
+        } else {
+          // No library cost_per_level and no custom_cp_cost — fall back to stored points total
+          cpCost = typeof e.points === 'number' ? e.points : 0;
+        }
       } else {
         cpCost = calculateAttributeCost(template, e.level ?? 1);
       }
@@ -686,15 +691,17 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       if (!defectTpl && nameLower) {
         defectTpl = DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
       }
-      const perRankRefund = (defectTpl?.cp_refund != null) ? defectTpl.cp_refund : (d.cp_refund ?? 0);
+      // When library lookup succeeds: cp_refund is per-rank, multiply by rank.
+      // When library lookup fails: stored cp_refund is already the total, use as-is.
+      const perRankRefund = defectTpl?.cp_refund ?? null;
       const rank = d.rank ?? 1;
-      const cpRefund = perRankRefund * rank;
+      const cpRefund = perRankRefund != null ? perRankRefund * rank : (d.cp_refund ?? 0);
       const template: DefectTemplate = defectTpl || ({
         id: d.key || (d.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
         name: d.custom_name || d.key,
         key: d.key || d.custom_name,
         description: d.user_description || '',
-        cp_refund: perRankRefund,
+        cp_refund: d.cp_refund ?? 0,
         rank_type: 'Lesser',
         max_rank: 3,
         ranks: [],
@@ -723,18 +730,27 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         return acc;
       }, { ...prev.stats });
 
+      // Strip attributes/defects that belong to the size template — they'll be applied separately
+      const classSizeRank = template.baseSize.rank;
+      const classSizeTpl = classSizeRank !== 0 ? getAllSizeTemplates().find(s => s.rank === classSizeRank) : undefined;
+      const classSizeAttrKeys = new Set((classSizeTpl?.attributes || []).map(a => a.key.trim().toLowerCase()));
+      const classSizeDefectKeys = new Set((classSizeTpl?.defects || []).map(d => d.key.trim().toLowerCase()));
+
       // Apply attributes and defects (with CP)
       type TemplateAttrRow = { key?: string | null; custom_name?: string | null; level?: number | null; options?: string[] | null; user_input?: string | Record<string, unknown> | null | undefined; points?: number | null };
-      const addedAttrs = (template.attributes || []).map((a: TemplateAttrRow) => ({
-        key: (a.key ?? '') as string,
-        custom_name: a.custom_name ?? undefined,
-        level: (a.level ?? 1) as number,
-        options: (a.options ?? undefined) as string[] | undefined,
-        user_input: a.user_input,
-        points: a.points ?? undefined,
-      }));
+      const addedAttrs = (template.attributes || [])
+        .filter((a: TemplateAttrRow) => !classSizeAttrKeys.has((a.key ?? '').trim().toLowerCase()))
+        .map((a: TemplateAttrRow) => ({
+          key: (a.key ?? '') as string,
+          custom_name: a.custom_name ?? undefined,
+          level: (a.level ?? 1) as number,
+          options: (a.options ?? undefined) as string[] | undefined,
+          user_input: a.user_input,
+          points: a.points ?? undefined,
+        }));
+      const classDefects = (template.defects || []).filter(d => !classSizeDefectKeys.has((d.key ?? '').trim().toLowerCase()));
       const attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'class');
-      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'class');
+      const defects = addTemplateDefectsWithRefund(prev, classDefects, 'class');
 
       // Track applied template for removal
       const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
@@ -785,17 +801,26 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
         };
       }, { ...prev.stats });
 
+      // Strip attributes/defects that belong to the size template — they'll be applied separately
+      const raceSizeRank = template.baseSize.size_rank;
+      const raceSizeTpl = raceSizeRank !== 0 ? getAllSizeTemplates().find(s => s.rank === raceSizeRank) : undefined;
+      const sizeAttrKeys = new Set((raceSizeTpl?.attributes || []).map(a => a.key.trim().toLowerCase()));
+      const sizeDefectKeys = new Set((raceSizeTpl?.defects || []).map(d => d.key.trim().toLowerCase()));
+
       type RaceAttrRow = { key?: string | null; custom_name?: string | null; level?: number | null; options?: string[] | null; user_input?: string | Record<string, unknown> | null | undefined; points?: number | null; user_description?: string | null };
-      const addedAttrs = (template.attributes || []).map((a: RaceAttrRow) => ({
-        key: (a.key ?? '') as string,
-        custom_name: a.custom_name ?? undefined,
-        level: (a.level ?? 1) as number,
-        options: (a.options ?? undefined) as string[] | undefined,
-        user_input: a.user_input,
-        points: a.points ?? undefined,
-      }));
+      const addedAttrs = (template.attributes || [])
+        .filter((a: RaceAttrRow) => !sizeAttrKeys.has((a.key ?? '').trim().toLowerCase()))
+        .map((a: RaceAttrRow) => ({
+          key: (a.key ?? '') as string,
+          custom_name: a.custom_name ?? undefined,
+          level: (a.level ?? 1) as number,
+          options: (a.options ?? undefined) as string[] | undefined,
+          user_input: a.user_input,
+          points: a.points ?? undefined,
+        }));
+      const raceDefects = (template.defects || []).filter(d => !sizeDefectKeys.has((d.key ?? '').trim().toLowerCase()));
       let attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'race');
-      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'race');
+      const defects = addTemplateDefectsWithRefund(prev, raceDefects, 'race');
 
       const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
       const addedDefectIds = defects.slice(prev.defects.length).map(d => d.id);
@@ -887,8 +912,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
               const defectTpl = rawKey ? DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === rawKey.toLowerCase())
                 : DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
               const rank = (d.rank ?? 1) as number;
-              const perRankRefund = defectTpl?.cp_refund ?? ((d.cp_refund ?? 0) as number);
-              const cpRefund = perRankRefund * rank;
+              const perRankRefund = defectTpl?.cp_refund ?? null;
+              const cpRefund = perRankRefund != null ? perRankRefund * rank : (d.cp_refund ?? 0);
               return {
                 id: uuidv4(),
                 template: defectTpl || ({
@@ -896,7 +921,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
                   name: d.custom_name || rawKey,
                   key: rawKey || d.custom_name,
                   description: d.user_description || '',
-                  cp_refund: perRankRefund,
+                  cp_refund: d.cp_refund ?? 0,
                   category: 'general',
                   source: 'Template',
                 } as unknown as DefectTemplate),
@@ -945,14 +970,26 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
 
   const applySizeTemplate = useCallback((template: SizeTemplate) => {
     setCharacter((prev: BesmCharacter) => {
+      // Remove any existing size template first (atomic replace)
+      let base = { ...prev } as BesmCharacter;
+      const existingSize = (prev.appliedTemplates || []).filter(t => t.type === 'size');
+      for (const existing of existingSize) {
+        base = {
+          ...base,
+          attributes: base.attributes.filter(a => !existing.addedAttributeIds.includes(a.id)),
+          defects: base.defects.filter(d => !existing.addedDefectIds.includes(d.id)),
+          appliedTemplates: (base.appliedTemplates || []).filter(t => t.id !== existing.id),
+        } as BesmCharacter;
+      }
+
       const addedAttrs = (template.attributes || []).map(a => ({ key: a.key, custom_name: a.custom_name, level: a.level, options: a.options, user_input: a.user_input, points: a.points }));
-      const attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'size');
-      const defects = addTemplateDefectsWithRefund(prev, template.defects || [], 'size');
-      const addedAttributeIds = attributes.slice(prev.attributes.length).map(a => a.id);
-      const addedDefectIds = defects.slice(prev.defects.length).map(d => d.id);
+      const attributes = addTemplateAttributesWithCost(base, addedAttrs, 'size');
+      const defects = addTemplateDefectsWithRefund(base, template.defects || [], 'size');
+      const addedAttributeIds = attributes.slice(base.attributes.length).map(a => a.id);
+      const addedDefectIds = defects.slice(base.defects.length).map(d => d.id);
       const appliedId = uuidv4();
-      const appliedTemplates = [...(prev.appliedTemplates || []), { id: appliedId, type: 'size', key: template.key, name: template.name, addedAttributeIds, addedDefectIds, statsDelta: { body:0, mind:0, soul:0 } }];
-      const next: BesmCharacter = { ...prev, attributes, defects, appliedTemplates, size: template, sizeModifiers: template.modifiers } as BesmCharacter;
+      const appliedTemplates = [...(base.appliedTemplates || []), { id: appliedId, type: 'size', key: template.key, name: template.name, addedAttributeIds, addedDefectIds, statsDelta: { body:0, mind:0, soul:0 } }];
+      const next: BesmCharacter = { ...base, attributes, defects, appliedTemplates, size: template, sizeModifiers: template.modifiers } as BesmCharacter;
       const spent = computeTotalPointsSpent(next);
       next.availableCP = next.totalCP - spent;
       next.totalPointsSpent = spent;
