@@ -58,6 +58,7 @@ interface CharacterWithMethods {
   applyClassTemplate: (template: ClassTemplate) => void;
   removeClassTemplate: () => void;
   applySizeTemplate: (template: SizeTemplate) => void;
+  clearSizeTemplate: () => void;
   removeAppliedTemplate: (appliedId: string) => void;
   removeTemplatesByNameAndType: (type: 'class'|'race'|'size', name: string) => void;
   calculateEffectiveLevel: (level: number, enhancements?: AttributeEnhancement[], limiters?: AttributeLimiter[], attributeName?: string) => number;
@@ -998,6 +999,27 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     });
   }, [computeTotalPointsSpent, calculateDerivedValuesFromState, addTemplateAttributesWithCost, addTemplateDefectsWithRefund]);
 
+  const clearSizeTemplate = useCallback(() => {
+    setCharacter((prev: BesmCharacter) => {
+      const existingSize = (prev.appliedTemplates || []).filter(t => t.type === 'size');
+      let base = { ...prev } as BesmCharacter;
+      for (const existing of existingSize) {
+        base = {
+          ...base,
+          attributes: base.attributes.filter(a => !existing.addedAttributeIds.includes(a.id)),
+          defects: base.defects.filter(d => !existing.addedDefectIds.includes(d.id)),
+          appliedTemplates: (base.appliedTemplates || []).filter(t => t.id !== existing.id),
+        } as BesmCharacter;
+      }
+      const next: BesmCharacter = { ...base, size: undefined, sizeModifiers: undefined } as BesmCharacter;
+      const spent = computeTotalPointsSpent(next);
+      next.availableCP = next.totalCP - spent;
+      next.totalPointsSpent = spent;
+      next.derivedValues = calculateDerivedValuesFromState(next);
+      return next;
+    });
+  }, [computeTotalPointsSpent, calculateDerivedValuesFromState]);
+
   // Helpers hoisted above
 
   const removeAppliedTemplate = useCallback((appliedId: string) => {
@@ -1077,6 +1099,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
     applyClassTemplate,
     removeClassTemplate,
     applySizeTemplate,
+    clearSizeTemplate,
     removeAppliedTemplate,
     removeTemplatesByNameAndType,
     calculateEffectiveLevel,

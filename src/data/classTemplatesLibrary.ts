@@ -805,7 +805,731 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
     "totalPoints": 30
   },
   {
-    "name": "MAGICIAN",
+    "name": "EXORCIST",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Soul",
+        "value": 4,
+        "points": 8
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": "(Select 1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select 1"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Connected",
+        "key": "connected",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 0,
+        "user_description": "(Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select One"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Energised",
+        "key": "energised",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Exorcism",
+        "key": "exorcism",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mind Shield",
+        "key": "mind_shield",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_background",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Academic)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Academic"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 2,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "(Detective)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Detective"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Street)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Street"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Unaffected",
+        "key": "unaffected",
+        "level": 3,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "(Select 3)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select 3"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Soul Blast",
+        "key": "weapon_soul_blast",
+        "level": 4,
+        "points": 8,
+        "baseLevel": 0,
+        "user_description": "(-1 Modifier)",
+        "enhancements": [],
+        "limiters": ["-1 Modifier"],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Nightmares",
+        "key": "nightmares",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Wanted",
+        "key": "wanted",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Law Enforcement)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 50
+  },
+  {
+    "name": "GATE GUARDIAN",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Body",
+        "value": 1,
+        "points": 2
+      },
+      {
+        "stat": "Soul",
+        "value": 1,
+        "points": 2
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Select 2)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select 2"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Companion",
+        "key": "companion",
+        "level": 8,
+        "points": 32,
+        "baseLevel": 0,
+        "user_description": "(Guardian Gryphon; 80 Points)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Guardian Gryphon", "80 Points"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Heightened Awareness",
+        "key": "heightened_awareness",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Item",
+        "key": "item",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 0,
+        "user_description": "(Various Equipment; 10 Points)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Various Equipment", "10 Points"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select One"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 3,
+        "points": 9,
+        "baseLevel": 0,
+        "user_description": "(Adventuring)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Adventuring"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_background",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Occupation: Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Occupation: Select One"],
+        "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 60
+  },
+  {
+    "name": "GENERAL",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Body",
+        "value": 1,
+        "points": 2
+      },
+      {
+        "stat": "Mind",
+        "value": 2,
+        "points": 4
+      },
+      {
+        "stat": "Soul",
+        "value": 1,
+        "points": 2
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Companion",
+        "key": "companion",
+        "level": 6,
+        "points": 24,
+        "baseLevel": 0,
+        "user_description": "(Government Agent; 60 Points)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Government Agent", "60 Points"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Connected",
+        "key": "connected",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "(Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select One"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inspire",
+        "key": "inspire",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 5,
+        "points": 15,
+        "baseLevel": 0,
+        "user_description": "(Military)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Military"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Social)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Social"],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Red Tape",
+        "key": "red_tape",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 60
+  },
+  {
+    "name": "HACKTIVIST",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Mind",
+        "value": 3,
+        "points": 6
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Connected",
+        "key": "connected",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select One"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Data Access",
+        "key": "data_access",
+        "level": 5,
+        "points": 10,
+        "baseLevel": 0,
+        "user_description": "(Enhanced: +4)",
+        "enhancements": ["+4"],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Gear",
+        "key": "gear",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Tech Equipment)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Tech Equipment"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 5,
+        "points": 10,
+        "baseLevel": 0,
+        "user_description": "(Street)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Street"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 6,
+        "points": 12,
+        "baseLevel": 0,
+        "user_description": "(Technical)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Technical"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Wealth",
+        "key": "wealth",
+        "level": 2,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 50
+  },
+  {
+    "name": "HOT ROD",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Body",
+        "value": 2,
+        "points": 4
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": "(Select One)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select One"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Item",
+        "key": "item",
+        "level": 15,
+        "points": 15,
+        "baseLevel": 0,
+        "user_description": "(Vehicle; 30 Points)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Vehicle", "30 Points"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 0,
+        "user_description": "(Adventuring)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Adventuring"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_background",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 0,
+        "user_description": "(Occupation: Driver)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Occupation: Driver"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Social)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Social"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 3,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "(Street)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Street"],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Wanted",
+        "key": "wanted",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Law Enforcement)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 34
+  },
+  {
+    "name": "IDOL",
+    "template": "class",
+    "baseSize": {
+      "rank": 0,
+      "name": "Medium"
+    },
+    "stats": [
+      {
+        "stat": "Soul",
+        "value": 2,
+        "points": 4
+      }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Select 2)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Select 2"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inspire",
+        "key": "inspire",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Minions",
+        "key": "minions",
+        "level": 3,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "(Assistants)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Assistants"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Business)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Business"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_background",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 0,
+        "user_description": "(Occupation: Entertainer)",
+        "enhancements": [],
+        "limiters": [],
+        "options": ["Occupation: Entertainer"],
+        "user_input": null
+      },
+      {
+        "custom_name": "Wealth",
+        "key": "wealth",
+        "level": 4,
+        "points": 12,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Fragile",
+        "key": "fragile",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Hounded",
+        "key": "hounded",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(Fans/Media)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Reduced Damage",
+        "key": "reduced_damage",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 25
+  },
+  {
+    "name": "MAGICAL GIRL",
     "template": "class",
     "baseSize": {
       "rank": 0,

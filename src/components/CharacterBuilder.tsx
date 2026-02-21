@@ -8,6 +8,7 @@ import type { SizeTemplate } from '../data/sizeTemplatesLibrary';
 import { getAllSizeTemplates } from '../data/sizeTemplatesLibrary';
 import { StepNavigation } from './StepNavigation';
 import { Footer } from './Footer';
+import { Modal } from './common/Modal';
 import { Step1CharacterConcept } from './besm-steps/Step1CharacterConcept';
 import { Step2Stats } from './besm-steps/Step2Stats';
 import { Step3Templates } from './besm-steps/Step3Templates';
@@ -59,6 +60,7 @@ export function CharacterBuilder() {
     applyClassTemplate,
     applyRaceTemplate,
     applySizeTemplate,
+    clearSizeTemplate,
     removeClassTemplate,
     removeAppliedTemplate,
     setCharacterPoints,
@@ -66,6 +68,12 @@ export function CharacterBuilder() {
 
   // Advisory Power Level CP (from Step 1 selector), used for persistent indicators
   const [powerLevelCP, setPowerLevelCP] = useState<number>(0);
+
+  // Pending size change from race/class template suggestion
+  const [pendingSizeChange, setPendingSizeChange] = useState<{
+    proposedSize: SizeTemplate;
+    currentSizeName: string;
+  } | null>(null);
 
   // Type guard to check if an object is a valid BesmCharacter update
   const isBesmCharacterUpdate = (updates: unknown): updates is Partial<BesmCharacter> => {
@@ -118,11 +126,17 @@ export function CharacterBuilder() {
   const handleClassTemplateChange = (template: ClassTemplate | null | undefined) => {
     if (template) {
       applyClassTemplate(template);
-      // Auto-apply matching size template for non-Medium classes, if no size is already set
+      // Prompt user if the class suggests a different size than what's currently set
       const sizeRank = template.baseSize.rank;
-      if (sizeRank !== 0 && !character.size) {
+      const currentSizeRank = (character.size as { rank?: number } | undefined)?.rank ?? 0;
+      if (currentSizeRank !== sizeRank) {
         const matchingSize = getAllSizeTemplates().find(s => s.rank === sizeRank);
-        if (matchingSize) applySizeTemplate(matchingSize);
+        if (matchingSize) {
+          setPendingSizeChange({
+            proposedSize: matchingSize,
+            currentSizeName: (character.size as { name?: string } | undefined)?.name ?? 'Medium',
+          });
+        }
       }
     } else {
       removeClassTemplate();
@@ -132,12 +146,17 @@ export function CharacterBuilder() {
   const handleRaceTemplateChange = (template: RaceTemplate | null | undefined) => {
     if (template) {
       applyRaceTemplate(template);
-      // Auto-apply matching size template for non-Medium races, unless the current size already matches
+      // Prompt user if the race suggests a different size than what's currently set
       const sizeRank = template.baseSize.size_rank;
       const currentSizeRank = (character.size as { rank?: number } | undefined)?.rank ?? 0;
-      if (sizeRank !== 0 && currentSizeRank !== sizeRank) {
+      if (currentSizeRank !== sizeRank) {
         const matchingSize = getAllSizeTemplates().find(s => s.rank === sizeRank);
-        if (matchingSize) applySizeTemplate(matchingSize);
+        if (matchingSize) {
+          setPendingSizeChange({
+            proposedSize: matchingSize,
+            currentSizeName: (character.size as { name?: string } | undefined)?.name ?? 'Medium',
+          });
+        }
       }
     } else {
       // Clearing race template handled via clearTemplates if needed later
@@ -149,7 +168,7 @@ export function CharacterBuilder() {
     if (template) {
       applySizeTemplate(template);
     } else {
-      updateCharacter({ templates: { ...character.templates, size: null }, size: undefined, sizeModifiers: undefined });
+      clearSizeTemplate();
     }
   };
 
@@ -304,6 +323,39 @@ export function CharacterBuilder() {
       </div>
 
       <Footer />
+
+      {pendingSizeChange && (
+        <Modal
+          isOpen={true}
+          onClose={() => setPendingSizeChange(null)}
+          closeOnBackdropClick={true}
+          closeOnEscape={true}
+        >
+          <h2 id="modal-title" style={{ marginTop: 0, marginBottom: '12px' }}>Change Size?</h2>
+          <p style={{ marginBottom: '20px' }}>
+            This template suggests <strong>{pendingSizeChange.proposedSize.name}</strong> size.
+            Your current size is <strong>{pendingSizeChange.currentSizeName}</strong>.
+            Would you like to switch?
+          </p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button
+              onClick={() => setPendingSizeChange(null)}
+              style={{ padding: '8px 16px', cursor: 'pointer' }}
+            >
+              Keep {pendingSizeChange.currentSizeName}
+            </button>
+            <button
+              onClick={() => {
+                applySizeTemplate(pendingSizeChange.proposedSize);
+                setPendingSizeChange(null);
+              }}
+              style={{ padding: '8px 16px', cursor: 'pointer', backgroundColor: 'var(--besm-purple)', color: 'white', border: 'none', borderRadius: '4px' }}
+            >
+              Switch to {pendingSizeChange.proposedSize.name}
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

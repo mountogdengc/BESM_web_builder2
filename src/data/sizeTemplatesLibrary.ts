@@ -1766,6 +1766,208 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
     "totalPoints": 70
   },
   {
+    "name": "Monstrous",
+    "key": "monstrous",
+    "template": "size",
+    "rank": 8,
+    "typicalHeight": "251-500 m",
+    "typicalMass": "300 k - 2 M tonnes",
+    "modifiers": {
+      "liftingCapacity": "x 250 k",
+      "strengthDamage": "+80",
+      "armourEffect": "+80 AR",
+      "rangedModifier": "-16",
+      "speedRangeMultiplier": "x 250"
+    },
+    "attributes": [
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 16,
+        "points": 64,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 16,
+        "points": 32,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 8,
+        "points": 8,
+        "baseLevel": 0,
+        "user_description": "Fast",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 8,
+        "points": 8,
+        "baseLevel": 0,
+        "user_description": "x2 Thrown Weapon Distance (Multiple Ranks)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Big, Heavy, and Obvious",
+        "key": "unique_defect",
+        "rank": 8,
+        "cp_refund": 16,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 8,
+        "cp_refund": 8,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 8,
+        "cp_refund": 8,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 80
+  },
+  {
+    "name": "Titanic",
+    "key": "titanic",
+    "template": "size",
+    "rank": 9,
+    "typicalHeight": "500-1,000 m",
+    "typicalMass": "2 M - 15 M tonnes",
+    "modifiers": {
+      "liftingCapacity": "x 1 M",
+      "strengthDamage": "+90",
+      "armourEffect": "+90 AR",
+      "rangedModifier": "-18",
+      "speedRangeMultiplier": "x 500"
+    },
+    "attributes": [
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 18,
+        "points": 72,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 18,
+        "points": 36,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 9,
+        "points": 9,
+        "baseLevel": 0,
+        "user_description": "Fast",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 9,
+        "points": 9,
+        "baseLevel": 0,
+        "user_description": "x2 Thrown Weapon Distance (Multiple Ranks)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Big, Heavy, and Obvious",
+        "key": "unique_defect",
+        "rank": 9,
+        "cp_refund": 18,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 9,
+        "cp_refund": 9,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 9,
+        "cp_refund": 9,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": 90
+  },
+  {
     "name": "Monumental",
     "key": "monumental",
     "template": "size",
@@ -1773,7 +1975,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
     "typicalHeight": "1-2 km",
     "typicalMass": "15 M - 125 M tonnes",
     "modifiers": {
-      "liftingCapacity": "x 250 M",
+      "liftingCapacity": "x 5 M",
       "strengthDamage": "+100",
       "armourEffect": "+100 AR",
       "rangedModifier": "-20",
