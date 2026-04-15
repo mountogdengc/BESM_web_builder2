@@ -3782,6 +3782,759 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       }
     ],
     "totalPoints": 60
+  },
+  {
+    "race_name": "BEASTMAN",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_beastman.png",
+    "stats": [
+      { "body_adj": 1, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Jumping",
+        "key": "jumping",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Concentration)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Natural Weapons",
+        "key": "weapon",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 15
+  },
+  {
+    "race_name": "CENTAUR",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_centaur.png",
+    "stats": [
+      { "body_adj": 2, "mind_adj": null, "soul_adj": 1 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Capacity",
+        "key": "capacity",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 1,
+        "points": 4,
+        "baseLevel": 1,
+        "user_description": "(Localised)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Hooves",
+        "key": "weapon",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 0,
+        "user_description": "(Localised -1)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 15
+  },
+  {
+    "race_name": "DWARF (Book)",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_dwarf.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Depth Awareness, Earthly Senses, Low-Light Vision, Underground Direction Sense)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "immutable",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [],
+    "totalPoints": 5
+  },
+  {
+    "race_name": "ELF",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_elf.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Jumping",
+        "key": "jumping",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Fragile",
+        "key": "fragile",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 5
+  },
+  {
+    "race_name": "MUSHROOM TROLL",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_mushroom_troll.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 2 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Change State",
+        "key": "change_state",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Activation +2, Unique Limiter +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 1,
+        "points": 2,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Fragile",
+        "key": "fragile",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 15
+  },
+  {
+    "race_name": "SATYR",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_satyr.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Jumping",
+        "key": "jumping",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Easily Distracted",
+        "key": "easily_distracted",
+        "rank": 2,
+        "cp_refund": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Social Fault",
+        "key": "social_fault",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 5
+  },
+  {
+    "race_name": "SLIME - BASE",
+    "template": "race",
+    "baseSize": {
+      "size_rank": -1,
+      "size_name": "Small"
+    },
+    "imageUrl": "/images/profile_slime_base.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": 1 }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 3,
+        "points": 6,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Elasticity",
+        "key": "elasticity",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Ranged Defence",
+        "key": "ranged_defence",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "regeneration",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Telepathy",
+        "key": "telepathy",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
+        "user_description": "(Specific Category +3)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Impaired Manipulation",
+        "key": "impaired_manipulation",
+        "rank": 2,
+        "cp_refund": 6,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Impaired Speech",
+        "key": "impaired_speech",
+        "rank": 2,
+        "cp_refund": 6,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Placeholder 1 - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Placeholder 2 - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Placeholder 3 - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 3,
+        "user_description": "(Placeholder 4 - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Placeholder 5 - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 0
+  },
+  {
+    "race_name": "SNOWMAN",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 0,
+      "size_name": "Medium"
+    },
+    "imageUrl": "/images/profile_snowman.png",
+    "stats": [
+      { "body_adj": null, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Regeneration",
+        "key": "regeneration",
+        "level": 1,
+        "points": 5,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Resilient",
+        "key": "resilient",
+        "level": 12,
+        "points": 24,
+        "baseLevel": 12,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Frostbite Grip",
+        "key": "weapon",
+        "level": 5,
+        "points": 10,
+        "baseLevel": 5,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Achilles Heel",
+        "key": "achilles_heel",
+        "rank": 2,
+        "cp_refund": 4,
+        "user_description": "(Heat/Fire)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Bane",
+        "key": "bane",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Heat/Fire)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Impaired Speech",
+        "key": "impaired_speech",
+        "rank": 3,
+        "cp_refund": 9,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Marked",
+        "key": "marked",
+        "rank": 3,
+        "cp_refund": 3,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 25
+  },
+  {
+    "race_name": "TROLL-LANDER",
+    "template": "race",
+    "baseSize": {
+      "size_rank": 1,
+      "size_name": "Large"
+    },
+    "imageUrl": "/images/profile_troll_lander.png",
+    "stats": [
+      { "body_adj": 2, "mind_adj": null, "soul_adj": null }
+    ],
+    "attributes": [
+      {
+        "custom_name": "Armour",
+        "key": "armour",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Heightened Senses",
+        "key": "heightened_senses",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Special Movement",
+        "key": "special_movement",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Superstrength",
+        "key": "superstrength",
+        "level": 2,
+        "points": 8,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Tough",
+        "key": "tough",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 0,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Weapon: Natural Weapons",
+        "key": "weapon",
+        "level": 2,
+        "points": 4,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 1,
+        "cp_refund": 1,
+        "user_description": null,
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      },
+      {
+        "custom_name": "Unique Defect",
+        "key": "unique_defect",
+        "rank": 1,
+        "cp_refund": 2,
+        "user_description": "(Placeholder - update from book)",
+        "enhancements": [], "limiters": [], "options": [], "user_input": null
+      }
+    ],
+    "totalPoints": 20
   }
 ]
 
