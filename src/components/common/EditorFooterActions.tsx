@@ -9,6 +9,7 @@ type EditorFooterActionsProps = {
   importLabel?: string;
   exportLabel?: string;
   saveLabel?: string;
+  saveDisabled?: boolean;
   primaryStyle?: React.CSSProperties;
   secondaryStyle?: React.CSSProperties;
   containerStyle?: React.CSSProperties;
@@ -45,6 +46,7 @@ export const EditorFooterActions: React.FC<EditorFooterActionsProps> = ({
   importLabel = 'Import from Library',
   exportLabel = 'Save to Library',
   saveLabel = 'Save',
+  saveDisabled = false,
   primaryStyle,
   secondaryStyle,
   containerStyle
@@ -61,7 +63,13 @@ export const EditorFooterActions: React.FC<EditorFooterActionsProps> = ({
         {onExport && (
           <button onClick={onExport} style={{ ...baseSecondary, ...(secondaryStyle || {}) }}>{exportLabel}</button>
         )}
-        <button onClick={onSave} style={{ ...basePrimary, ...(primaryStyle || {}) }}>{saveLabel}</button>
+        <button
+          onClick={onSave}
+          disabled={saveDisabled}
+          style={{ ...basePrimary, ...(primaryStyle || {}), ...(saveDisabled ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }}
+        >
+          {saveLabel}
+        </button>
       </div>
     </div>
   );

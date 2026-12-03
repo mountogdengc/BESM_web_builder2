@@ -14,6 +14,7 @@ import type { DefectTemplate } from '../../data/defectsLibrary';
 import { getEnhancementByKey } from '../../data/enhancementsLibrary';
 import { getLimiterByKey } from '../../data/limitersLibrary';
 import { exportLibraryFile, parseLibraryFile } from '../../utils/userLibrary';
+import type { ImportedAttribute, ImportedDefect, ImportedModifier } from '../../utils/userLibrary';
 import EnhancementsModal from './EnhancementsModal';
 import LimitersModal from './LimitersModal';
 import { EntityBuilderModal } from '../common/EntityBuilderModal';
@@ -76,7 +77,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
   // Spent CP per minion build = stat costs + attribute costs - defect refunds
   const spentCP = useMemo(() => {
-    const attrCost = minionAttributes.reduce((t, a) => t + calculateAttributeCost(a.template as any, Math.max(1, a.level || 1)), 0);
+    const attrCost = minionAttributes.reduce((t, a) => t + calculateAttributeCost(a.template, Math.max(1, a.level || 1)), 0);
     const defectRefund = minionDefects.reduce((t, d) => {
       const rank = Math.max(1, d.rank || 1);
       const key = (d.template?.key || '').toLowerCase();
@@ -100,7 +101,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
   const derivedBonuses = useMemo(() => {
     const out: Record<string, number> = {};
     for (const a of minionAttributes) {
-      const tpl: any = a.template as unknown as OptionalAttrMeta;
+      const tpl = a.template as unknown as OptionalAttrMeta;
       const d = tpl?.stat_mods?.derived;
       if (!d) continue;
       for (const key of Object.keys(d)) {
@@ -254,7 +255,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
     const exists = minionAttributes.some(a => (a.template?.key || '') === (template.key || ''));
     if (exists) return;
     const level = 1;
-    const cpCost = calculateAttributeCost(template as any, level);
+    const cpCost = calculateAttributeCost(template, level);
     const newAttr: CharacterAttribute = {
       id: uuidv4(),
       template,
@@ -380,16 +381,16 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const parsed = await parseLibraryFile<Partial<MinionsConfig>>(file, 'minions');
-      const data: Partial<MinionsConfig> = (parsed as any).data ?? (parsed as any);
+      const data: Partial<MinionsConfig> = parsed.data;
       if (!data || typeof data !== 'object') throw new Error('Invalid file format');
 
       setName((data.name as string) || 'Minion Build');
       setNotes(typeof data.notes === 'string' ? data.notes : '');
-      if (data.statDeltas && typeof (data.statDeltas as any).body === 'number') {
+      if (data.statDeltas && typeof data.statDeltas.body === 'number') {
         setStatDeltas({
-          body: Math.max(0, Math.trunc((data.statDeltas as any).body || 0)),
-          mind: Math.max(0, Math.trunc((data.statDeltas as any).mind || 0)),
-          soul: Math.max(0, Math.trunc((data.statDeltas as any).soul || 0)),
+          body: Math.max(0, Math.trunc(data.statDeltas.body || 0)),
+          mind: Math.max(0, Math.trunc(data.statDeltas.mind || 0)),
+          soul: Math.max(0, Math.trunc(data.statDeltas.soul || 0)),
         });
       } else {
         setStatDeltas({ body: 0, mind: 0, soul: 0 });
@@ -397,22 +398,22 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
       // Map attributes back from keys
       if (Array.isArray(data.minionAttributes)) {
-        const mappedAttrs = (data.minionAttributes as any[])
+        const mappedAttrs = (data.minionAttributes as unknown as ImportedAttribute[])
           .map((a) => {
             const tplKey = a?.template?.key ?? a?.key;
             const tpl = tplKey ? getAttributeByKey(tplKey) : undefined;
             if (!tpl) return null;
             const lvl = Math.max(1, Math.trunc(a.level || 1));
-            const cpCost = calculateAttributeCost(tpl as any, lvl);
+            const cpCost = calculateAttributeCost(tpl, lvl);
             const enhancements: AttributeEnhancement[] = (a.enhancements || [])
-              .map((e: any) => {
+              .map((e: ImportedModifier) => {
                 const et = e?.template?.key ? getEnhancementByKey(e.template.key) : (e?.key ? getEnhancementByKey(e.key) : undefined);
                 if (!et) return null;
                 return { id: uuidv4(), template: et, notes: e.notes || '' } as AttributeEnhancement;
               })
               .filter(Boolean) as AttributeEnhancement[];
             const limiters: AttributeLimiter[] = (a.limiters || [])
-              .map((l: any) => {
+              .map((l: ImportedModifier) => {
                 const lt = l?.template?.key ? getLimiterByKey(l.template.key) : (l?.key ? getLimiterByKey(l.key) : undefined);
                 if (!lt) return null;
                 return { id: uuidv4(), template: lt, assignments: l.assignments, notes: l.notes || '' } as AttributeLimiter;
@@ -442,7 +443,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
 
       // Map defects back from keys
       if (Array.isArray(data.minionDefects)) {
-        const mappedDefs = (data.minionDefects as any[])
+        const mappedDefs = (data.minionDefects as unknown as ImportedDefect[])
           .map((d) => {
             const tplKey = d?.template?.key ?? d?.key;
             const tpl = tplKey ? getDefectByKey(tplKey) : undefined;
@@ -467,7 +468,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
       }
 
       // reset input to allow re-import same file
-      if (importInputRef.current) importInputRef.current.value = '' as any;
+      if (importInputRef.current) importInputRef.current.value = '';
     } catch (err) {
       console.error('Failed to import minions file', err);
       alert('Failed to import file. Please ensure it is a valid Minions JSON export.');
@@ -524,7 +525,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
           setMinionAttributes(prev => prev.map(a => {
             if (a.id !== id) return a;
             const nextLevel = Math.max(1, (a.level || 1) + delta);
-            const cpCost = calculateAttributeCost(a.template as any, nextLevel);
+            const cpCost = calculateAttributeCost(a.template, nextLevel);
             setSrAnnounce(`${a.template.name} level set to ${nextLevel}`);
             return { ...a, level: nextLevel, cpCost } as CharacterAttribute;
           }));
@@ -801,7 +802,7 @@ const MinionsBuilderModal: React.FC<MinionsBuilderModalProps> = ({
                             <button type="button" onClick={() => bumpAttrLevelCtx(a.id, +1)} style={circlePink} aria-label={`Increase ${a.template.name} level`}>+</button>
                           </div>
                           <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calculateEffectiveLevel(a)}</div>
-                          <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(a.template as any, a.level || 1)} CP</div>
+                          <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(a.template, a.level || 1)} CP</div>
                         </div>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
                           <button style={{ ...buttonBase, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openEnhancementsFor(a)}>Enhancements ({countEnhancementPicks(a)})</button>

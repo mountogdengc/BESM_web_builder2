@@ -328,6 +328,7 @@ export function CharacterBuilder() {
         <Modal
           isOpen={true}
           onClose={() => setPendingSizeChange(null)}
+          title="Change Size?"
           closeOnBackdropClick={true}
           closeOnEscape={true}
         >
