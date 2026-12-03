@@ -24,12 +24,19 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  // Parents usually pass a new onClose on every render. Read it through a ref so the effect
+  // below only runs when the modal opens; otherwise each re-render (e.g. every keystroke in a
+  // field) re-ran it and moved focus back to the first focusable element.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
       if (!closeOnEscape) return;
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -52,7 +59,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = 'auto'; // Restore scrolling when modal is closed
       document.body.classList.remove('modal-open');
     };
-  }, [isOpen, closeOnEscape, onClose]);
+  }, [isOpen, closeOnEscape]);
 
   if (!isOpen) return null;
 
