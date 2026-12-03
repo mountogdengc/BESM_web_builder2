@@ -102,9 +102,6 @@ const circlePink: React.CSSProperties = { ...circleBase, background: 'var(--besm
 const circlePinkLight: React.CSSProperties = { ...circleBase, background: 'var(--besm-light-pink-bg, #ffd1e6)', color: 'var(--besm-pink)', cursor: 'pointer' };
 const circleBlue: React.CSSProperties = { ...circleBase, background: 'var(--besm-blue, #0b74ff)', color: '#fff' };
 
-// Helper: clamp to integer >= 0
-const clampNonNegativeInt = (n: number) => Math.max(0, Math.trunc(Number.isFinite(n) ? n : 0));
-
 const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
   open,
   onClose,
@@ -189,7 +186,7 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setIsDirty(true);
-  }, [weaponName, weaponType, baseDamageLevel, description, weaponAttributes, weaponDefects]);
+  }, [open, weaponName, weaponType, baseDamageLevel, description, weaponAttributes, weaponDefects]);
 
   // Filtered library lists
   const filteredAttributesLib = useMemo(() => {
@@ -234,10 +231,21 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
     setIsDirty(false);
   };
 
-  const handleImport = async (setSrAnnounce: (msg: string) => void) => {
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImportFromLibrary = () => {
+    importInputRef.current?.click();
+  };
+
+  const handleImportFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setSrAnnounce: (msg: string) => void
+  ) => {
     try {
-      const text = await parseLibraryFile();
-      const data = JSON.parse(text);
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const parsed = await parseLibraryFile<Partial<WeaponConfig>>(file, 'weapon');
+      const data = parsed.data;
       if (data && typeof data === 'object') {
         setWeaponName(data.name || '');
         setWeaponType(data.weaponType || '');
@@ -247,8 +255,10 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
         setWeaponDefects(data.weaponDefects || []);
         setSrAnnounce('Weapon configuration imported successfully');
       }
-    } catch (err) {
+    } catch {
       setSrAnnounce('Failed to import weapon configuration');
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
     }
   };
 
@@ -262,7 +272,7 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
       weaponDefects,
       spentCP,
     };
-    exportLibraryFile(JSON.stringify(config, null, 2), `weapon_${weaponName || 'unnamed'}.json`);
+    exportLibraryFile('weapon', 1, config, { prefix: 'BESM_weapon', baseName: weaponName || 'unnamed' });
     setSrAnnounce('Weapon configuration exported successfully');
   };
 
@@ -356,9 +366,9 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
   };
 
   return (
-    <EntityBuilderModal isOpen={open} onClose={handleRequestClose} title="Weapon Builder">
+    <EntityBuilderModal isOpen={open} onClose={handleRequestClose} title="Weapon Builder" storageKey="besm_weapon_prefs_v1">
       {(ctx) => {
-        const { setSrAnnounce, showTip, moveTip, hideTip, showTipAtElement, openInfoAtElement, setSrText } = ctx;
+        const { setSrAnnounce } = ctx;
 
         return (
           <div style={{ display: 'flex', flexDirection: 'column', height: '100%', color: 'var(--besm-dark-text)' }}>
@@ -853,7 +863,7 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
                             <div style={{ flex: 1 }}>
                               <div style={{ fontWeight: 600, color: 'var(--besm-purple)' }}>{tpl.name}</div>
                               <div style={{ fontSize: '0.8rem', color: 'var(--besm-dark-text)' }}>
-                                {tpl.bonusPerRank} CP/rank
+                                {tpl.cp_refund} CP/rank
                               </div>
                             </div>
                             <button
@@ -889,7 +899,7 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
 
                           const maxRank = (tpl as DefectTemplate & { max_rank?: number })?.max_rank || 6;
                           const bonus = calculateDefectBonus(tpl, Math.max(1, defect.rank || 1));
-                          const requiresDescription = tpl.requiresDescription;
+                          const requiresDescription = tpl.requires_description;
 
                           return (
                             <div
@@ -1023,11 +1033,22 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
               </div>
             </div>
 
+            {/* Hidden input for Import from Library */}
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => handleImportFileChange(e, setSrAnnounce)}
+              style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }}
+              aria-hidden
+              tabIndex={-1}
+            />
+
             {/* Footer */}
             <EditorFooterActions
               onCancel={handleRequestClose}
               onSave={handleSave}
-              onImport={() => handleImport(setSrAnnounce)}
+              onImport={handleImportFromLibrary}
               onExport={() => handleExport(setSrAnnounce)}
               saveDisabled={!weaponName.trim()}
               saveLabel="Save Weapon"
@@ -1079,15 +1100,16 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
             {/* Enhancement Modal */}
             {enhancementModalOpen && editingAttrIdx >= 0 && (
               <EnhancementsModal
-                open={enhancementModalOpen}
+                isOpen={enhancementModalOpen}
                 onClose={() => {
                   setEnhancementModalOpen(false);
                   setEditingAttrIdx(-1);
                 }}
                 attribute={getAttributeByKey(weaponAttributes[editingAttrIdx].key)!}
-                currentEnhancements={(weaponAttributes[editingAttrIdx].enhancements || []).map(e => ({
+                currentEnhancements={(weaponAttributes[editingAttrIdx].enhancements || []).map((e, i) => ({
+                  id: `${e.key}-${i}`,
                   template: getEnhancementByKey(e.key)!,
-                  notes: e.notes,
+                  notes: e.notes ?? '',
                 }))}
                 onAddEnhancement={handleAddEnhancement}
               />
@@ -1096,16 +1118,17 @@ const WeaponBuilderModal: React.FC<WeaponBuilderModalProps> = ({
             {/* Limiter Modal */}
             {limiterModalOpen && editingAttrIdx >= 0 && (
               <LimitersModal
-                open={limiterModalOpen}
+                isOpen={limiterModalOpen}
                 onClose={() => {
                   setLimiterModalOpen(false);
                   setEditingAttrIdx(-1);
                 }}
                 attribute={getAttributeByKey(weaponAttributes[editingAttrIdx].key)!}
-                currentLimiters={(weaponAttributes[editingAttrIdx].limiters || []).map(l => ({
+                currentLimiters={(weaponAttributes[editingAttrIdx].limiters || []).map((l, i) => ({
+                  id: `${l.key}-${i}`,
                   template: getLimiterByKey(l.key)!,
                   assignments: l.assignments,
-                  notes: l.notes,
+                  notes: l.notes ?? '',
                 }))}
                 onAddLimiter={handleAddLimiter}
               />

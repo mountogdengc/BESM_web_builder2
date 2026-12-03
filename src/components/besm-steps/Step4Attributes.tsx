@@ -833,7 +833,7 @@ export const Step4Attributes: React.FC<Step4AttributesProps> = ({
         <ItemBuilderModal
           open={isItemOpen}
           onClose={() => setIsItemOpen(false)}
-          initial={itemConfig}
+          existingConfig={itemConfig}
           onSave={(cfg) => {
             setItemConfig(cfg);
             setIsItemOpen(false);

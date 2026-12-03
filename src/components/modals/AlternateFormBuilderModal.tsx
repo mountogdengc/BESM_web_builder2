@@ -16,6 +16,7 @@ import type { DefectTemplate } from '../../data/defectsLibrary';
 import { getEnhancementByKey } from '../../data/enhancementsLibrary';
 import { getLimiterByKey } from '../../data/limitersLibrary';
 import { exportLibraryFile, parseLibraryFile } from '../../utils/userLibrary';
+import type { ImportedAttribute, ImportedDefect, ImportedModifier } from '../../utils/userLibrary';
 import { EnhancementsModal } from './EnhancementsModal';
 import LimitersModal from './LimitersModal';
 import { EntityBuilderModal } from '../common/EntityBuilderModal';
@@ -168,7 +169,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
 
   // Spent = attribute costs + stat delta cost - defect refunds
   const spentCP = useMemo(() => {
-    const attrCost = formAttributes.reduce((t, a) => t + calculateAttributeCost(a.template as any, Math.max(1, a.level || 1)), 0);
+    const attrCost = formAttributes.reduce((t, a) => t + calculateAttributeCost(a.template, Math.max(1, a.level || 1)), 0);
     const defectRefund = formDefects.reduce((t, d) => {
       const rank = Math.max(1, d.rank || 1);
       return t + calculateDefectBonus(d.template as DefectTemplate, rank);
@@ -189,7 +190,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
   const derivedBonuses = useMemo(() => {
     const out: Record<string, number> = {};
     for (const a of formAttributes) {
-      const tpl: any = a.template as unknown as OptionalAttrMeta;
+      const tpl = a.template as unknown as OptionalAttrMeta;
       const d = tpl?.stat_mods?.derived;
       if (!d) continue;
       for (const key of Object.keys(d)) {
@@ -271,7 +272,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
       setNotes(existingConfig.notes || '');
       const syncedAttrs = (existingConfig.formAttributes || []).map(a => {
         const levelSafe = Math.max(1, a.level || 1);
-        const cpCost = calculateAttributeCost(a.template as any, levelSafe);
+        const cpCost = calculateAttributeCost(a.template, levelSafe);
         return { ...a, level: levelSafe, cpCost } as CharacterAttribute;
       });
       const syncedDefects = (existingConfig.formDefects || []).map(d => {
@@ -305,7 +306,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
     const exists = formAttributes.some(a => (a.template?.key || '') === (template.key || ''));
     if (exists) return;
     const level = 1;
-    const cpCost = calculateAttributeCost(template as any, level);
+    const cpCost = calculateAttributeCost(template, level);
     const newAttr: CharacterAttribute = {
       id: uuidv4(),
       template,
@@ -429,38 +430,38 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const parsed = await parseLibraryFile<Partial<AlternateFormConfig>>(file, 'alternate_form');
-      const data: Partial<AlternateFormConfig> = (parsed as any).data ?? (parsed as any);
+      const data: Partial<AlternateFormConfig> = parsed.data;
       if (!data || typeof data !== 'object') throw new Error('Invalid file format');
 
       setName((data.name as string) || 'Alternate Form');
       setNotes(typeof data.notes === 'string' ? data.notes : '');
-      if (data.statDeltas && typeof (data.statDeltas as any).body === 'number') {
+      if (data.statDeltas && typeof data.statDeltas.body === 'number') {
         setStatDeltas({
-          body: Math.trunc((data.statDeltas as any).body || 0),
-          mind: Math.trunc((data.statDeltas as any).mind || 0),
-          soul: Math.trunc((data.statDeltas as any).soul || 0),
+          body: Math.trunc(data.statDeltas.body || 0),
+          mind: Math.trunc(data.statDeltas.mind || 0),
+          soul: Math.trunc(data.statDeltas.soul || 0),
         });
       } else {
         setStatDeltas({ body: 0, mind: 0, soul: 0 });
       }
 
       if (Array.isArray(data.formAttributes)) {
-        const mappedAttrs = (data.formAttributes as any[])
+        const mappedAttrs = (data.formAttributes as unknown as ImportedAttribute[])
           .map((a) => {
             const tplKey = a?.template?.key ?? a?.key;
             const tpl = tplKey ? getAttributeByKey(tplKey) : undefined;
             if (!tpl) return null;
             const lvl = Math.max(1, Math.trunc(a.level || 1));
-            const cpCost = calculateAttributeCost(tpl as any, lvl);
+            const cpCost = calculateAttributeCost(tpl, lvl);
             const enhancements: AttributeEnhancement[] = (a.enhancements || [])
-              .map((e: any) => {
+              .map((e: ImportedModifier) => {
                 const et = e?.template?.key ? getEnhancementByKey(e.template.key) : (e?.key ? getEnhancementByKey(e.key) : undefined);
                 if (!et) return null;
                 return { id: uuidv4(), template: et, notes: e.notes || '' } as AttributeEnhancement;
               })
               .filter(Boolean) as AttributeEnhancement[];
             const limiters: AttributeLimiter[] = (a.limiters || [])
-              .map((l: any) => {
+              .map((l: ImportedModifier) => {
                 const lt = l?.template?.key ? getLimiterByKey(l.template.key) : (l?.key ? getLimiterByKey(l.key) : undefined);
                 if (!lt) return null;
                 return { id: uuidv4(), template: lt, assignments: l.assignments, notes: l.notes || '' } as AttributeLimiter;
@@ -488,7 +489,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
       }
 
       if (Array.isArray(data.formDefects)) {
-        const mappedDefs = (data.formDefects as any[])
+        const mappedDefs = (data.formDefects as unknown as ImportedDefect[])
           .map((d) => {
             const tplKey = d?.template?.key ?? d?.key;
             const tpl = tplKey ? getDefectByKey(tplKey) : undefined;
@@ -511,7 +512,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
         setFormDefects([]);
       }
 
-      if (importInputRef.current) importInputRef.current.value = '' as any;
+      if (importInputRef.current) importInputRef.current.value = '';
       setIsDirty(true);
     } catch (err) {
       console.error('Failed to import alternate form file', err);
@@ -538,7 +539,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
           setFormAttributes(prev => prev.map(a => {
             if (a.id !== id) return a;
             const nextLevel = Math.max(1, (a.level || 1) + delta);
-            const cpCost = calculateAttributeCost(a.template as any, nextLevel);
+            const cpCost = calculateAttributeCost(a.template, nextLevel);
             setSrAnnounce(`${a.template.name} level set to ${nextLevel}`);
             setIsDirty(true);
             return { ...a, level: nextLevel, cpCost } as CharacterAttribute;
@@ -817,7 +818,7 @@ const AlternateFormBuilderModal: React.FC<AlternateFormBuilderModalProps> = ({
                               <button type="button" onClick={() => bumpAttrLevelCtx(a.id, +1)} style={circlePink} aria-label={`Increase ${a.template.name} level`}>+</button>
                             </div>
                             <div style={{ fontSize: 12, color: 'var(--besm-dark-text)' }}>Effective: {calculateEffectiveLevel(a)}</div>
-                            <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(a.template as any, a.level || 1)} CP</div>
+                            <div style={{ marginLeft: 'auto', fontWeight: 700 }}>{calculateAttributeCost(a.template, a.level || 1)} CP</div>
                           </div>
                           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
                             <button style={{ ...buttonBase, background: 'var(--besm-yellow)', border: '1px solid black', color: '#000' }} onClick={() => openEnhancementsFor(a)}>Enhancements ({(a.enhancements || []).reduce((s, e) => s + (e.template?.picks || 1), 0)})</button>

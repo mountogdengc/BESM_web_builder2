@@ -223,7 +223,9 @@ export const EntityBuilderModal: React.FC<EntityBuilderModalProps> = ({
         const top = rect.bottom + margin; // below the gear
         setPrefsPos({ left, top });
       }
-    } catch {}
+    } catch {
+      // Positioning is best-effort; fall back to the default menu position.
+    }
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onClick);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onClick); };

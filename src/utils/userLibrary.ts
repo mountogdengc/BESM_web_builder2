@@ -84,3 +84,30 @@ export async function parseLibraryFile<TData = unknown>(
   }
   return { data: parsed as TData };
 }
+
+/*
+  Loose shapes for entries read back from an imported library file. Files may hold
+  either full template objects or just template keys, so every field is optional.
+*/
+export type ImportedTemplateRef = {
+  key?: string;
+  template?: { key?: string };
+};
+
+export type ImportedModifier = ImportedTemplateRef & {
+  notes?: string;
+  assignments?: number;
+};
+
+export type ImportedAttribute = ImportedTemplateRef & {
+  level?: number;
+  notes?: string;
+  enhancements?: ImportedModifier[];
+  limiters?: ImportedModifier[];
+  selectedOptions?: string[];
+};
+
+export type ImportedDefect = ImportedTemplateRef & {
+  rank?: number;
+  notes?: string;
+};
