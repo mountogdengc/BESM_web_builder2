@@ -10,12 +10,11 @@
     "lint:scope": "eslint",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
-    "normalize-race-templates": "ts-node --project tsconfig.scripts.json src/scripts/normalizeRaceTemplates.ts",
+    "normalize-race-templates": "ts-node --project tsconfig.scripts.json scripts/normalizeRaceTemplates.ts",
     "migrate-skill-groups": "node scripts/migrateSkillGroups.cjs"
   },
   "dependencies": {
     "@types/uuid": "^10.0.0",
-    "jspdf": "^3.0.1",
     "lucide-react": "^0.344.0",
     "pdf-lib": "^1.17.1",
     "react": "^18.3.1",

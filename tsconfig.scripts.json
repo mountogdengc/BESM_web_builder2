@@ -3,11 +3,11 @@
   "compilerOptions": {
     "module": "CommonJS",
     "outDir": "./dist/scripts",
-    "rootDir": "./src/scripts",
+    "rootDir": "./scripts",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": false
   },
-  "include": ["src/scripts/**/*.ts"],
+  "include": ["scripts/**/*.ts"],
   "exclude": ["node_modules"]
 }

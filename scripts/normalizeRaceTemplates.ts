@@ -137,7 +137,7 @@ function normalizeAllRaceTemplates() {
     console.log('Starting race template normalization...');
     
     // Read the race templates file
-    const filePath = path.join(__dirname, '../data/raceTemplatesLibrary.ts');
+    const filePath = path.join(__dirname, '../src/data/raceTemplatesLibrary.ts');
     console.log(`Reading file: ${filePath}`);
     
     if (!fs.existsSync(filePath)) {
