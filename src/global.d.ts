@@ -92,14 +92,3 @@ declare module './components/besm-steps/Step7FinalTouches' {
   
   export const Step7FinalTouches: React.FC<Step7FinalTouchesProps>;
 }
-
-declare module './components/CPDisplay' {
-  import React from 'react';
-  
-  export interface CPDisplayProps {
-    available: number;
-    total: number;
-  }
-  
-  export const CPDisplay: React.FC<CPDisplayProps>;
-}
