@@ -6,20 +6,67 @@ import { LIMITERS_LIBRARY } from './limitersLibrary';
 import { RACE_TEMPLATES_LIBRARY } from './raceTemplatesLibrary';
 import { CLASS_TEMPLATES_LIBRARY } from './classTemplatesLibrary';
 import { SIZE_TEMPLATES_LIBRARY, getSizeTemplateByRank } from './sizeTemplatesLibrary';
+import { computeTemplateCp } from '../utils/templateCpUtils';
+
+// Template totals printed in the BESM 4e corebook (Chapter 3). Templates not in the corebook
+// (e.g. BEASTMAN, WEREWOLF - WOLF FORM) aren't listed.
+const COREBOOK_TEMPLATE_TOTALS: Record<string, number> = {
+  'ANDROID BATTLE MAID': 60, // p. 37.
+  'ARCHFIEND': 80, // p. 38.
+  'ASRAI': 45, // p. 39.
+  'DARK ELF': 20, // p. 39.
+  'DWARF': 15, // p. 40.
+  'FAIRY': -10, // p. 40.
+  'GIANT LIVING ROBOT': 70, // p. 41.
+  'GREY': 40, // p. 42.
+  'HALF-DRAGON': 35, // p. 42.
+  'SHAPECHANGER': 35, // p. 47.
+  'WEREWOLF': 5, // p. 54.
+  'WOOLIE': 20, // p. 55.
+  'SPIDER DEMON': 50, // p. 50.
+  'VAMPIRE': 70, // p. 52.
+  'YUREI': 50, // p. 55.
+  'HALF-ONI': 30, // p. 43.
+  'HALF-ORC': 20, // p. 44.
+  'HAUD': 70, // p. 44.
+  'HOMO PSYCHE': 35, // p. 45.
+  'KODAMA': 25, // p. 46.
+  'NEKOJIN': 10, // p. 46.
+  'PARASITE': 55, // p. 47.
+  'SKELETON KEY': 60, // p. 48.
+  'SLIME': 0, // p. 49.
+  'SNOW MAIDEN': 60, // p. 50.
+  'ADVENTURER': 20, // p. 56.
+  'ARTIFICER': 45, // p. 56.
+  'BROKER': 50, // p. 57.
+  'DEMON HUNTER': 40, // p. 58.
+  'DETECTIVE': 35, // p. 58.
+  'EXORCIST': 50, // p. 58. The template block totals 50; the contents table on p. 56 says 55.
+  'GATE GUARDIAN': 60, // p. 58.
+  'GENERAL': 60, // p. 60.
+  'HACKTIVIST': 50, // p. 60.
+  'HOT ROD': 35, // p. 60.
+  'IDOL': 25, // p. 61.
+  'MAGICAL GIRL': 60, // p. 62.
+  'MARTIAL ARTIST': 60, // p. 62.
+  'MASTER THIEF': 50, // p. 63.
+  'MECHA PILOT': 50, // p. 63.
+  'MERCENARY': 45, // p. 64.
+  'NINJA': 70, // p. 64.
+  'PET MONSTER TRAINER': 30, // p. 65.
+  'PIRATE': 25, // p. 66.
+  'SAMURAI': 65, // p. 66.
+  'SENTAI MEMBER': 35, // p. 67.
+  'SHADOW WARRIOR': 75, // p. 68.
+  'STUDENT': 35, // p. 68.
+  'TECH GENIUS': 55, // p. 69.
+  'WARDER': 60, // p. 69.
+};
 
 const duplicates = (keys: string[]) => keys.filter((k, i) => keys.indexOf(k) !== i);
 
-// Known data gaps, listed so new ones fail the build. Remove entries as the data is fixed.
-const KNOWN_DUPLICATE_LIMITER_KEYS = ['environmental', 'semi_permanent'];
-const KNOWN_UNRESOLVED_ATTRIBUTE_KEYS = [
-  'organisational_ties',
-  'weapon_soul_blast',
-  'weapon_magical_attack',
-  'weapon_finishing_move',
-  'weapon_ki_blast',
-];
-// unique_defect rows carry their own total refund; blank keys resolve by custom_name.
-const ALLOWED_UNRESOLVED_DEFECT_KEYS = ['unique_defect', ''];
+// unique_defect rows carry their own total refund.
+const ALLOWED_UNRESOLVED_DEFECT_KEYS = ['unique_defect'];
 
 type Row = { key?: string | null; custom_name?: string | null };
 const templates = [
@@ -36,7 +83,7 @@ describe('data libraries', () => {
     expect(duplicates(ATTRIBUTES_LIBRARY.map(a => a.key))).toEqual([]);
     expect(duplicates(DEFECTS_LIBRARY.map(d => d.key))).toEqual([]);
     expect(duplicates(ENHANCEMENTS_LIBRARY.map(e => e.key))).toEqual([]);
-    expect(duplicates(LIMITERS_LIBRARY.map(l => l.key)).sort()).toEqual(KNOWN_DUPLICATE_LIMITER_KEYS);
+    expect(duplicates(LIMITERS_LIBRARY.map(l => l.key))).toEqual([]);
     expect(duplicates(SIZE_TEMPLATES_LIBRARY.map(s => s.key))).toEqual([]);
   });
 
@@ -68,7 +115,7 @@ describe('data libraries', () => {
         unresolved.add(a.key ?? '');
       }
     }
-    expect([...unresolved].sort()).toEqual([...KNOWN_UNRESOLVED_ATTRIBUTE_KEYS].sort());
+    expect([...unresolved]).toEqual([]);
   });
 
   it('template defects resolve to library defects', () => {
@@ -81,5 +128,17 @@ describe('data libraries', () => {
       }
     }
     expect(unresolved).toEqual([]);
+  });
+
+  it.each(Object.entries(COREBOOK_TEMPLATE_TOTALS))('%s costs what the corebook says', (name, total) => {
+    const tpl = RACE_TEMPLATES_LIBRARY.find(r => r.race_name === name) ?? CLASS_TEMPLATES_LIBRARY.find(c => c.name === name);
+    expect(tpl, name).toBeDefined();
+    expect(computeTemplateCp(tpl)).toBe(total);
+    expect(tpl!.totalPoints).toBe(total);
+  });
+
+  it.each(SIZE_TEMPLATES_LIBRARY.map(s => [s.name, s] as const))('size %s costs 10 CP per Size Rank (p. 32)', (_name, size) => {
+    expect(computeTemplateCp(size)).toBe(size.rank * 10);
+    expect(size.totalPoints).toBe(size.rank * 10);
   });
 });

@@ -11,6 +11,11 @@ describe('computeAttributeCpCost', () => {
     expect(computeAttributeCpCost(undefined)).toBeNull();
   });
 
+  it('uses the printed points of a template row over its level fields', () => {
+    // Dark Elf, corebook p. 39: "5 (2) 10 Unaffected" - 5 levels bought, effective level 2, 10 CP.
+    expect(computeAttributeCpCost({ key: 'unaffected', level: 2, baseLevel: 5, points: 10 })).toBe(10);
+  });
+
   it('multiplies the library cost per level by baseLevel', () => {
     expect(computeAttributeCpCost({ key: 'absorption', baseLevel: 2, level: 5 })).toBe(absorption.cost_per_level! * 2);
   });
@@ -51,6 +56,11 @@ describe('computeAttributeCpCost', () => {
 });
 
 describe('computeDefectCpRefund', () => {
+  it('uses the printed refund of a template row', () => {
+    // Wanted is -2 for the Exorcist but -1 for the Hot Rod (corebook pp. 58, 60).
+    expect(computeDefectCpRefund({ key: 'wanted', rank: 1, cp_refund: 1 })).toBe(1);
+  });
+
   it('multiplies the library refund per rank by rank', () => {
     expect(computeDefectCpRefund({ key: 'achilles_heel', rank: 2 })).toBe(achillesHeel.cp_refund * 2);
   });

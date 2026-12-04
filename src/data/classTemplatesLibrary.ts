@@ -213,7 +213,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -329,53 +329,63 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "features",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Contacts)",
+        "baseLevel": 2,
+        "user_description": "(Eidetic Memory, Lightning Calculator, Speed Reading)",
         "enhancements": [],
         "limiters": [],
         "options": [
-          "Contacts"
+          "Eidetic Memory",
+          "Lightning Calculator",
+          "Speed Reading"
         ],
         "user_input": null
       },
       {
-        "custom_name": "Heightened Awareness",
-        "key": "heightened_awareness",
-        "level": 1,
-        "points": 1,
-        "baseLevel": 0,
-        "user_description": null,
+        "custom_name": "Gear",
+        "key": "gear",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 6,
+        "user_description": "(Object Collection)",
         "enhancements": [],
         "limiters": [],
         "options": [],
         "user_input": null
       },
       {
-        "custom_name": "Organisational Ties",
-        "key": "organisational_ties",
-        "level": 2,
-        "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Select One)",
+        "custom_name": "Sixth Sense",
+        "key": "sixth_sense",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": "(Hidden Object Features)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Select One"
-        ],
+        "options": [],
         "user_input": null
       },
       {
         "custom_name": "Skill Group",
-        "key": "skill_group_action",
-        "level": 3,
-        "points": 9,
-        "baseLevel": 0,
+        "key": "skill_group_background",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 5,
+        "user_description": "(Academic)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_field",
+        "level": 5,
+        "points": 10,
+        "baseLevel": 5,
         "user_description": "(Business)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Business"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -383,13 +393,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Social)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Social"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -397,13 +405,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Street)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Street"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -411,13 +417,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Technical)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Technical"
-        ],
+        "options": [],
         "user_input": null
       }
     ],
@@ -446,7 +450,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "attack_mastery",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -472,26 +476,60 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       },
       {
-        "custom_name": "Features",
-        "key": "features",
-        "level": 2,
-        "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Contacts: Demon Hunters)",
+        "custom_name": "Connected",
+        "key": "connected",
+        "level": 3,
+        "points": 3,
+        "baseLevel": 3,
+        "user_description": "(Demon Hunting Group)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Contacts: Demon Hunters"
-        ],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Defence Mastery",
+        "key": "defence_mastery",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
         "user_input": null
       },
       {
         "custom_name": "Heightened Awareness",
         "key": "heightened_awareness",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Immutable",
+        "key": "immutable",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Item",
+        "key": "items",
+        "level": 10,
+        "points": 10,
+        "baseLevel": 10,
+        "user_description": "(20 Points; Various Armour, Weapons, Equipment)",
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -502,7 +540,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "massive_damage",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Targetted: Demons +1)",
         "enhancements": [],
         "limiters": [],
@@ -516,7 +554,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "mind_shield",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -524,73 +562,15 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       },
       {
-        "custom_name": "Organisational Ties",
-        "key": "organisational_ties",
-        "level": 1,
-        "points": 3,
-        "baseLevel": 0,
-        "user_description": "(Demon Hunters)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Demon Hunters"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Ranged Attack",
-        "key": "ranged_attack",
-        "level": 1,
-        "points": 1,
-        "baseLevel": 0,
-        "user_description": "(Select One)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Select One"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Ranged Defence",
-        "key": "ranged_defence",
-        "level": 1,
-        "points": 1,
-        "baseLevel": 0,
-        "user_description": "(Personal)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Personal"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Sixth Sense",
-        "key": "sixth_sense",
-        "level": 1,
-        "points": 1,
-        "baseLevel": 0,
-        "user_description": "(Demons)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Demons"
-        ],
-        "user_input": null
-      },
-      {
         "custom_name": "Skill Group",
         "key": "skill_group_action",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Adventuring)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Adventuring"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -598,13 +578,23 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_action",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
+        "user_description": "(Detective)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 1,
+        "points": 3,
+        "baseLevel": 1,
         "user_description": "(Military)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Military"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -612,13 +602,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 1,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Street)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Street"
-        ],
+        "options": [],
         "user_input": null
       }
     ],
@@ -665,53 +653,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
     ],
     "attributes": [
       {
-        "custom_name": "Combat Technique",
-        "key": "combat_technique",
-        "level": 1,
-        "points": 1,
-        "baseLevel": 0,
-        "user_description": "(Judge Opponent)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Judge Opponent"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Cognition",
-        "key": "cognition",
-        "level": 4,
-        "points": 8,
-        "baseLevel": 5,
-        "user_description": "(Postcognition)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Postcognition"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Features",
-        "key": "features",
+        "custom_name": "Attack Mastery",
+        "key": "attack_mastery",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Contacts)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Contacts"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Heightened Awareness",
-        "key": "heightened_awareness",
-        "level": 2,
-        "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -719,17 +665,87 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       },
       {
-        "custom_name": "Organisational Ties",
-        "key": "organisational_ties",
+        "custom_name": "Combat Technique",
+        "key": "combat_technique",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Select One)",
+        "baseLevel": 2,
+        "user_description": "(Select 2)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Select One"
-        ],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Connected",
+        "key": "connected",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Law Enforcement)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Gear",
+        "key": "gear",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Detective Supplies)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Heightened Awareness",
+        "key": "heightened_awareness",
+        "level": 1,
+        "points": 1,
+        "baseLevel": 1,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Item",
+        "key": "items",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 5,
+        "user_description": "(10 Points; Various Armour, Weapons, Equipment)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Select Weapon Type)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Skill Group",
+        "key": "skill_group_action",
+        "level": 3,
+        "points": 9,
+        "baseLevel": 3,
+        "user_description": "(Detective)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
         "user_input": null
       },
       {
@@ -737,13 +753,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_action",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
-        "user_description": "(Adventuring)",
+        "baseLevel": 1,
+        "user_description": "(Military)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Adventuring"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -751,13 +765,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 1,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Social)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Social"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -765,35 +777,20 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_field",
         "level": 2,
         "points": 4,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": "(Street)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Street"
-        ],
+        "options": [],
         "user_input": null
-      },
+      }
+    ],
+    "defects": [
       {
-        "custom_name": "Skill Group",
-        "key": "skill_group_field",
-        "level": 1,
-        "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Technical)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Technical"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Wealth",
-        "key": "wealth",
-        "level": 1,
-        "points": 2,
-        "baseLevel": 0,
+        "custom_name": "Red Tape",
+        "key": "red_tape",
+        "rank": 1,
+        "cp_refund": 1,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -801,8 +798,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       }
     ],
-    "defects": [],
-    "totalPoints": 30
+    "totalPoints": 35
   },
   {
     "name": "EXORCIST",
@@ -825,10 +821,12 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "level": 1,
         "points": 1,
         "baseLevel": 0,
-        "user_description": "(Select 1)",
+        "user_description": "(Judge Opponent)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select 1"],
+        "options": [
+          "Select 1"
+        ],
         "user_input": null
       },
       {
@@ -837,10 +835,12 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "level": 3,
         "points": 3,
         "baseLevel": 0,
-        "user_description": "(Select One)",
+        "user_description": "(Exorcist Organisation)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select One"],
+        "options": [
+          "Select One"
+        ],
         "user_input": null
       },
       {
@@ -888,7 +888,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Academic)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Academic"],
+        "options": [
+          "Academic"
+        ],
         "user_input": null
       },
       {
@@ -900,7 +902,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Detective)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Detective"],
+        "options": [
+          "Detective"
+        ],
         "user_input": null
       },
       {
@@ -912,7 +916,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Street)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Street"],
+        "options": [
+          "Street"
+        ],
         "user_input": null
       },
       {
@@ -921,21 +927,25 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "level": 3,
         "points": 6,
         "baseLevel": 0,
-        "user_description": "(Select 3)",
+        "user_description": "(Source: Demonic Magic; Mind Control)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select 3"],
+        "options": [
+          "Select 3"
+        ],
         "user_input": null
       },
       {
         "custom_name": "Weapon: Soul Blast",
-        "key": "weapon_soul_blast",
+        "key": "weapon",
         "level": 4,
         "points": 8,
         "baseLevel": 0,
-        "user_description": "(-1 Modifier)",
+        "user_description": "(Drain: Soul -3; Psychic -4; Exclusive: Demons +2)",
         "enhancements": [],
-        "limiters": ["-1 Modifier"],
+        "limiters": [
+          "-1 Modifier"
+        ],
         "options": [],
         "user_input": null
       }
@@ -946,7 +956,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "nightmares",
         "rank": 1,
         "cp_refund": 1,
-        "user_description": null,
+        "user_description": "(Demon Attacks)",
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -957,7 +967,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "wanted",
         "rank": 1,
         "cp_refund": 2,
-        "user_description": "(Law Enforcement)",
+        "user_description": "(Demons)",
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -1007,7 +1017,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Select 2)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select 2"],
+        "options": [
+          "Select 2"
+        ],
         "user_input": null
       },
       {
@@ -1019,7 +1031,10 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Guardian Gryphon; 80 Points)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Guardian Gryphon", "80 Points"],
+        "options": [
+          "Guardian Gryphon",
+          "80 Points"
+        ],
         "user_input": null
       },
       {
@@ -1036,14 +1051,17 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 5,
         "points": 5,
         "baseLevel": 0,
         "user_description": "(Various Equipment; 10 Points)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Various Equipment", "10 Points"],
+        "options": [
+          "Various Equipment",
+          "10 Points"
+        ],
         "user_input": null
       },
       {
@@ -1055,7 +1073,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Select One)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select One"],
+        "options": [
+          "Select One"
+        ],
         "user_input": null
       },
       {
@@ -1067,7 +1087,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Adventuring)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Adventuring"],
+        "options": [
+          "Adventuring"
+        ],
         "user_input": null
       },
       {
@@ -1079,7 +1101,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Occupation: Select One)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Occupation: Select One"],
+        "options": [
+          "Occupation: Select One"
+        ],
         "user_input": null
       }
     ],
@@ -1299,22 +1323,27 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "level": 1,
         "points": 1,
         "baseLevel": 0,
-        "user_description": "(Select One)",
+        "user_description": "(Appearance)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Select One"],
+        "options": [
+          "Select One"
+        ],
         "user_input": null
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 15,
         "points": 15,
         "baseLevel": 0,
         "user_description": "(Vehicle; 30 Points)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Vehicle", "30 Points"],
+        "options": [
+          "Vehicle",
+          "30 Points"
+        ],
         "user_input": null
       },
       {
@@ -1326,7 +1355,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Adventuring)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Adventuring"],
+        "options": [
+          "Adventuring"
+        ],
         "user_input": null
       },
       {
@@ -1335,10 +1366,12 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "level": 5,
         "points": 5,
         "baseLevel": 0,
-        "user_description": "(Occupation: Driver)",
+        "user_description": "(Occupation: Driver/Mechanic)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Occupation: Driver"],
+        "options": [
+          "Occupation: Driver"
+        ],
         "user_input": null
       },
       {
@@ -1350,7 +1383,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Social)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Social"],
+        "options": [
+          "Social"
+        ],
         "user_input": null
       },
       {
@@ -1362,7 +1397,9 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_description": "(Street)",
         "enhancements": [],
         "limiters": [],
-        "options": ["Street"],
+        "options": [
+          "Street"
+        ],
         "user_input": null
       }
     ],
@@ -1371,7 +1408,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "custom_name": "Wanted",
         "key": "wanted",
         "rank": 1,
-        "cp_refund": 2,
+        "cp_refund": 1,
         "user_description": "(Law Enforcement)",
         "enhancements": [],
         "limiters": [],
@@ -1379,7 +1416,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": 34
+    "totalPoints": 35
   },
   {
     "name": "IDOL",
@@ -1539,59 +1576,41 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
     "stats": [
       {
         "stat": "Soul",
-        "value": 2,
-        "points": 4
+        "value": 3,
+        "points": 6
       }
     ],
     "attributes": [
       {
-        "custom_name": "Alternate Form",
-        "key": "alternate_form",
-        "level": 2,
-        "points": 4,
-        "baseLevel": 0,
-        "user_description": "(Astral Projection)",
-        "enhancements": [],
-        "limiters": [],
-        "options": [
-          "Astral Projection"
-        ],
-        "user_input": null
-      },
-      {
-        "custom_name": "Combat Technique",
-        "key": "combat_technique",
+        "custom_name": "Alternate Identity",
+        "key": "alternate_identity",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
-        "user_description": "(Select One)",
+        "baseLevel": 1,
+        "user_description": "(Normal Human)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Select One"
-        ],
+        "options": [],
         "user_input": null
       },
       {
-        "custom_name": "Features",
-        "key": "features",
-        "level": 2,
-        "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Contacts: Magical)",
+        "custom_name": "Companion",
+        "key": "companion",
+        "level": 3,
+        "points": 12,
+        "baseLevel": 3,
+        "user_description": "(Animal Companion; 30 Points)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Contacts: Magical"
-        ],
+        "options": [],
         "user_input": null
       },
       {
-        "custom_name": "Heightened Awareness",
-        "key": "heightened_awareness",
+        "custom_name": "Exorcism",
+        "key": "exorcism",
         "level": 2,
         "points": 2,
-        "baseLevel": 0,
+        "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
         "limiters": [],
@@ -1599,31 +1618,103 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "user_input": null
       },
       {
-        "custom_name": "Organisational Ties",
-        "key": "organisational_ties",
-        "level": 1,
+        "custom_name": "Features",
+        "key": "features",
+        "level": 2,
         "points": 2,
-        "baseLevel": 0,
-        "user_description": "(Magical)",
+        "baseLevel": 2,
+        "user_description": "(Animal Empathy, Appearance: Cute, Famous)",
         "enhancements": [],
         "limiters": [],
         "options": [
-          "Magical"
+          "Animal Empathy",
+          "Appearance: Cute",
+          "Famous"
         ],
         "user_input": null
       },
       {
-        "custom_name": "Power Flux",
-        "key": "power_flux",
-        "level": 3,
-        "points": 15,
-        "baseLevel": 0,
-        "user_description": "(Major: Magic)",
+        "custom_name": "Inspire",
+        "key": "inspire",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": null,
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Major: Magic"
-        ],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Item",
+        "key": "items",
+        "level": 5,
+        "points": 5,
+        "baseLevel": 5,
+        "user_description": "(10 Points; Various Weapons)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Massive Damage",
+        "key": "massive_damage",
+        "level": 3,
+        "points": 9,
+        "baseLevel": 3,
+        "user_description": "(Targetted: Select Type +1)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mind Shield",
+        "key": "mind_shield",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Mulligan",
+        "key": "mulligan",
+        "level": 4,
+        "points": 4,
+        "baseLevel": 4,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Magical Attacks)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Ranged Defence",
+        "key": "ranged_defence",
+        "level": 2,
+        "points": 2,
+        "baseLevel": 2,
+        "user_description": "(Personal)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
         "user_input": null
       },
       {
@@ -1631,13 +1722,11 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "sixth_sense",
         "level": 1,
         "points": 1,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Select One Aspect)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Select One Aspect"
-        ],
+        "options": [],
         "user_input": null
       },
       {
@@ -1645,27 +1734,23 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skill_group_action",
         "level": 1,
         "points": 3,
-        "baseLevel": 0,
+        "baseLevel": 1,
         "user_description": "(Action: Select One)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Action: Select One"
-        ],
+        "options": [],
         "user_input": null
       },
       {
         "custom_name": "Weapon: Magical Attack",
-        "key": "weapon_magical_attack",
+        "key": "weapon",
         "level": 6,
         "points": 12,
-        "baseLevel": 4,
-        "user_description": "(Drain: 3 Soul)",
+        "baseLevel": 6,
+        "user_description": "(Area -1; Drain: Soul -3; Range -2; Selective -1; Targets -2; Charges +2; Deplete +2; Maximum +3)",
         "enhancements": [],
         "limiters": [],
-        "options": [
-          "Drain: 3 Soul"
-        ],
+        "options": [],
         "user_input": null
       }
     ],
@@ -1697,7 +1782,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
         "key": "skeleton_in_the_closet",
         "rank": 2,
         "cp_refund": 4,
-        "user_description": "(Magical Identity)",
+        "user_description": null,
         "enhancements": [],
         "limiters": [],
         "options": [],
@@ -1724,7 +1809,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
     "attributes": [
       {
         "custom_name": "Combat Technique",
-        "key": "",
+        "key": "combat_technique",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -1878,7 +1963,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Weapon: Finishing Move",
-        "key": "weapon_finishing_move",
+        "key": "weapon",
         "level": 3,
         "points": 6,
         "baseLevel": 0,
@@ -1890,7 +1975,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Weapon: Ki Blast",
-        "key": "weapon_ki_blast",
+        "key": "weapon",
         "level": 2,
         "points": 4,
         "baseLevel": 0,
@@ -2151,7 +2236,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 30,
         "points": 30,
         "baseLevel": 0,
@@ -2520,7 +2605,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -2726,7 +2811,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
     "defects": [
       {
         "custom_name": "Nemesis",
-        "key": "",
+        "key": "nemesis",
         "rank": 1,
         "cp_refund": 1,
         "user_description": "(One Rival)",
@@ -2820,7 +2905,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 5,
         "points": 5,
         "baseLevel": 0,
@@ -3007,7 +3092,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -3220,7 +3305,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -3348,7 +3433,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
@@ -3617,7 +3702,7 @@ export const CLASS_TEMPLATES_LIBRARY: ClassTemplate[] = [
       },
       {
         "custom_name": "Item",
-        "key": "item",
+        "key": "items",
         "level": 10,
         "points": 10,
         "baseLevel": 0,
