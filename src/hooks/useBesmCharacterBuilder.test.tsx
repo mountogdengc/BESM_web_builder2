@@ -126,11 +126,7 @@ describe('useBesmCharacterBuilder', () => {
       expect(result.current.character.totalPointsSpent).toBe(absorption.cost_per_level! * 4);
     });
 
-    // Known bug: calculateEffectiveLevel clamps to 1 (or -1 for weapons) before updateAttribute
-    // checks it, so the "below 1" guard can never trigger and the enhancement is accepted.
-    // `it.fails` keeps the suite green while the bug exists; it will start failing once the bug
-    // is fixed, and should then become a plain `it`.
-    it.fails('refuses an enhancement that drops effective level below 1 and shows a toast', () => {
+    it('refuses an enhancement that drops effective level below 1 and shows a toast', () => {
       const { result } = setup();
       act(() => result.current.addAttribute(absorption, 1));
       const id = result.current.character.attributes[0].id;
@@ -213,6 +209,36 @@ describe('useBesmCharacterBuilder', () => {
       expect(after.availableCP).toBe(before.availableCP);
     });
 
+    it('gives template attributes their bought level and printed cost', () => {
+      // Dark Elf, corebook p. 39: "5 (2) 10 Unaffected" - 5 levels bought at 2 CP, effective level 2.
+      const { result } = setup();
+      act(() => result.current.applyRaceTemplate(getRaceTemplateByName('DARK ELF')!));
+      const unaffected = result.current.character.attributes.find(a => a.template.key === 'unaffected')!;
+      expect(unaffected.level).toBe(5);
+      expect(unaffected.cpCost).toBe(10);
+    });
+
+    it('keeps a race\'s own levels beyond its size package', () => {
+      // Slime, corebook p. 49: Ranged Defence 2 = 1 from Small size + 1 of its own.
+      const { result } = setup();
+      act(() => result.current.applyRaceTemplate(getRaceTemplateByName('SLIME')!));
+      const rd = result.current.character.attributes.filter(a => a.template.key === 'ranged_defence');
+      expect(rd).toHaveLength(1);
+      expect(rd[0].cpCost).toBe(1);
+      // Its Slime Trail defect isn't part of the size package and must stay.
+      expect(result.current.character.defects.some(d => d.template.description.includes('Slime Trail'))).toBe(true);
+      expect(result.current.character.defects.some(d => d.template.description.includes('Lifting Capacity'))).toBe(false);
+    });
+
+    it('sets up the Werewolf\'s wolf form as its Alternate Form', () => {
+      const { result } = setup();
+      act(() => result.current.applyRaceTemplate(getRaceTemplateByName('WEREWOLF')!));
+      const alt = result.current.character.attributes.find(a => a.template.key === 'alternate_form')!;
+      expect(alt.alternateForm?.name).toBe('Wolf');
+      expect(alt.alternateForm?.formAttributes?.length).toBeGreaterThan(0);
+      expect(alt.limiters.map(l => l.template.key).sort()).toEqual(['concentration', 'delay']);
+    });
+
     it('applies and removes a class template by name and type', () => {
       const { result } = setup();
       act(() => result.current.applyClassTemplate(cls));
@@ -262,31 +288,28 @@ describe('useBesmCharacterBuilder', () => {
       expect(c.availableCP).toBe(100);
     });
 
-    // These templates currently charge a different CP total than the template card shows
-    // (computeTemplateCp). Most differences come from rows whose baseLevel and level disagree,
-    // or from size attributes that the card counts but are applied separately. Remove names
-    // from this list as the data or the logic is fixed.
-    const KNOWN_CP_MISMATCHES = new Set([
-      'ARCHFIEND', 'ASRAI', 'DARK ELF', 'FAIRY', 'GIANT LIVING ROBOT', 'GREY', 'SHAPECHANGER', 'WEREWOLF',
-      'WEREWOLF - WOLF FORM', 'SPIDER DEMON', 'VAMPIRE', 'YUREI', 'HALF-ORC', 'KODAMA', 'SLIME', 'CENTAUR',
-      'SLIME - BASE', 'TROLL-LANDER',
-      'DEMON HUNTER', 'DETECTIVE', 'MAGICAL GIRL', 'MARTIAL ARTIST', 'MECHA PILOT', 'NINJA', 'SAMURAI',
-      'SENTAI MEMBER', 'SHADOW WARRIOR', 'TECH GENIUS', 'WARDER',
-    ]);
+    // Applying a race or class with a non-Medium base size leaves the size rows out; the UI then
+    // offers the matching Size Template, which adds them back. Charge both, like a player would.
+    // Characters start at Stat 4 so negative stat adjustments (e.g. Vampire Soul -3) aren't
+    // clamped at 0.
+    const STAT_BASE_COST = 3 * 4 * 2;
 
-    const races = RACE_TEMPLATES_LIBRARY.filter(r => !KNOWN_CP_MISMATCHES.has(r.race_name));
-    const classes = CLASS_TEMPLATES_LIBRARY.filter(c => !KNOWN_CP_MISMATCHES.has(c.name));
+    // SLIME - BASE isn't in the corebook and its size entries are still marked
+    // "Placeholder - update from book", so its size package can't be separated reliably.
+    const races = RACE_TEMPLATES_LIBRARY.filter(r => r.race_name !== 'SLIME - BASE');
 
     it.each(races.map(r => [r.race_name, r] as const))('race %s charges the CP shown on its card', (_name, tpl) => {
-      const { result } = setup();
+      const { result } = setup({ totalCP: 100, stats: { body: 4, mind: 4, soul: 4 } });
       act(() => result.current.applyRaceTemplate(tpl));
-      expect(result.current.character.totalPointsSpent).toBe(computeTemplateCp(tpl));
+      if (tpl.baseSize.size_rank !== 0) act(() => result.current.applySizeTemplate(getSizeTemplateByRank(tpl.baseSize.size_rank)!));
+      expect(result.current.character.totalPointsSpent - STAT_BASE_COST).toBe(computeTemplateCp(tpl));
     });
 
-    it.each(classes.map(c => [c.name, c] as const))('class %s charges the CP shown on its card', (_name, tpl) => {
-      const { result } = setup();
+    it.each(CLASS_TEMPLATES_LIBRARY.map(c => [c.name, c] as const))('class %s charges the CP shown on its card', (_name, tpl) => {
+      const { result } = setup({ totalCP: 100, stats: { body: 4, mind: 4, soul: 4 } });
       act(() => result.current.applyClassTemplate(tpl));
-      expect(result.current.character.totalPointsSpent).toBe(computeTemplateCp(tpl));
+      if (tpl.baseSize.rank !== 0) act(() => result.current.applySizeTemplate(getSizeTemplateByRank(tpl.baseSize.rank)!));
+      expect(result.current.character.totalPointsSpent - STAT_BASE_COST).toBe(computeTemplateCp(tpl));
     });
 
     it.each(SIZE_TEMPLATES_LIBRARY.map(s => [s.name, s] as const))('size %s charges the CP shown on its card', (_name, tpl) => {

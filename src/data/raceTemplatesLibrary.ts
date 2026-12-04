@@ -765,7 +765,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Immutable",
         "key": "immutable",
         "level": 4,
-        "points": 8,
+        "points": 4,
         "baseLevel": 4,
         "user_description": null,
         "enhancements": [],
@@ -799,7 +799,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       },
       {
         "custom_name": "Supersense",
-        "key": "sixth_sense",
+        "key": "supersense",
         "level": 1,
         "points": 1,
         "baseLevel": 1,
@@ -846,7 +846,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": 19
+    "totalPoints": 15
   },
   {
     "race_name": "FAIRY",
@@ -1401,9 +1401,9 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
     "attributes": [
       {
         "custom_name": "Immunity (Heat)",
-        "key": "unaffected",
+        "key": "immunity",
         "level": 5,
-        "points": 10,
+        "points": 15,
         "baseLevel": 5,
         "user_description": null,
         "enhancements": [],
@@ -1415,7 +1415,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Immutable",
         "key": "immutable",
         "level": 1,
-        "points": 2,
+        "points": 1,
         "baseLevel": 1,
         "user_description": null,
         "enhancements": [],
@@ -1473,7 +1473,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       }
     ],
     "defects": [],
-    "totalPoints": 31
+    "totalPoints": 35
   },
   {
     "race_name": "SHAPECHANGER",
@@ -1501,7 +1501,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Immutable",
         "key": "immutable",
         "level": 5,
-        "points": 10,
+        "points": 5,
         "baseLevel": 5,
         "user_description": "",
         "enhancements": [],
@@ -1511,7 +1511,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
       }
     ],
     "defects": [],
-    "totalPoints": 40
+    "totalPoints": 35
   },
   {
     "race_name": "WEREWOLF",
@@ -2068,7 +2068,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "custom_name": "Immutable",
         "key": "immutable",
         "level": 2,
-        "points": 4,
+        "points": 2,
         "baseLevel": 2,
         "user_description": null,
         "enhancements": [],
@@ -2152,7 +2152,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": 52
+    "totalPoints": 50
   },
   {
     "race_name": "VAMPIRE",
@@ -4495,7 +4495,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "level": 1,
         "points": 1,
         "baseLevel": 0,
-        "user_description": null,
+        "user_description": "(x2 Thrown Weapon Distance)",
         "enhancements": [], "limiters": [], "options": [], "user_input": null
       },
       {
@@ -4530,7 +4530,7 @@ export const RACE_TEMPLATES_LIBRARY: RaceTemplate[] = [
         "key": "unique_defect",
         "rank": 1,
         "cp_refund": 2,
-        "user_description": "(Placeholder - update from book)",
+        "user_description": "(Big, Heavy, and Obvious)",
         "enhancements": [], "limiters": [], "options": [], "user_input": null
       }
     ],

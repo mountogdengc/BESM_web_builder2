@@ -179,25 +179,9 @@ const UNIVERSAL_LIMITERS: LimiterTemplate[] = [
     }
   },
   {
-    name: "Environmental",
-    key: "environmental",
-    description: "Only works within certain environments. Source: BESM4e.",
-    compatible_with: [],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
     name: "Equipment",
     key: "equipment",
     description: "Requires specific gear to operate. Source: BESM4e.",
-    compatible_with: [],
-    source: "BESM4e",
-    picks: 1
-  },
-  {
-    name: "Semi-Permanent",
-    key: "semi_permanent",
-    description: "Lasts a long while but eventually fades. Source: BESM4e.",
     compatible_with: [],
     source: "BESM4e",
     picks: 1
@@ -583,7 +567,8 @@ export const LIMITERS_LIBRARY: LimiterTemplate[] = [
     name: "Environmental",
     key: "environmental",
     description: "Only works within a specified environment or condition. Source: BESM4e.",
-    compatible_with: ["various_attributes", "weapon", "alternate_form", "item"],
+    // Works with any Attribute (it was also listed a second time as a universal Limiter).
+    compatible_with: [],
     source: "BESM4e",
     picks: 1,
     max_selections: 3,
