@@ -6,6 +6,7 @@ import { getAttributeByKey, calculateAttributeCost } from '../../data/attributes
 import { getDefectByKey, calculateDefectBonus } from '../../data/defectsLibrary';
 import { BesmCharacter } from '../../types/besm-character';
 import { normalizeDerived } from '../../utils/derived';
+import { parseJsonImportFile } from '../../utils/userLibrary';
 import { useToast } from '../../contexts/ToastContext';
 
 interface Step7FinalTouchesProps {
@@ -245,8 +246,7 @@ export const Step7FinalTouches: React.FC<Step7FinalTouchesProps> = ({
     try {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed: any = await parseJsonImportFile(file);
       // Validate & sanitize
       const sanitized = (() => {
         const clampLen = (s: any, max = 2000) => String(s ?? '').slice(0, max);

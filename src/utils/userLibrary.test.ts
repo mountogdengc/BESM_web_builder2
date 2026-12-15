@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildExportFilename, exportLibraryFile, parseLibraryFile } from './userLibrary';
+import {
+  buildExportFilename,
+  exportLibraryFile,
+  JSON_IMPORT_LIMITS,
+  parseJsonImportFile,
+  parseLibraryFile,
+} from './userLibrary';
 
 const jsonFile = (value: unknown, name = 'lib.json') =>
   new File([typeof value === 'string' ? value : JSON.stringify(value)], name, { type: 'application/json' });
@@ -17,6 +23,52 @@ describe('buildExportFilename', () => {
 });
 
 describe('parseLibraryFile', () => {
+  it('rejects an oversized file before reading it', async () => {
+    const text = vi.fn(async () => '{}');
+    const file = { size: JSON_IMPORT_LIMITS.maxFileBytes + 1, text } as unknown as File;
+
+    await expect(parseLibraryFile(file)).rejects.toThrow('file size limit');
+    expect(text).not.toHaveBeenCalled();
+  });
+
+  it('accepts valid JSON at the file size limit', async () => {
+    const file = jsonFile(`${' '.repeat(JSON_IMPORT_LIMITS.maxFileBytes - 2)}{}`);
+
+    expect(file.size).toBe(JSON_IMPORT_LIMITS.maxFileBytes);
+    await expect(parseJsonImportFile(file)).resolves.toEqual({});
+  });
+
+  it('rejects JSON deeper than the nesting limit', async () => {
+    let value: unknown = 'leaf';
+    for (let depth = 0; depth <= JSON_IMPORT_LIMITS.maxDepth; depth += 1) {
+      value = { value };
+    }
+
+    await expect(parseJsonImportFile(jsonFile(value))).rejects.toThrow('nesting depth limit');
+  });
+
+  it('rejects strings beyond the string length limit', async () => {
+    const value = { notes: 'a'.repeat(JSON_IMPORT_LIMITS.maxStringLength + 1) };
+
+    await expect(parseJsonImportFile(jsonFile(value))).rejects.toThrow('string length limit');
+  });
+
+  it('rejects oversized nested collections', async () => {
+    const value = { data: { attributes: new Array(JSON_IMPORT_LIMITS.maxCollectionEntries + 1).fill(null) } };
+
+    await expect(parseJsonImportFile(jsonFile(value))).rejects.toThrow('array length limit');
+  });
+
+  it('rejects structures beyond the total value limit', async () => {
+    const collectionCount = Math.ceil(JSON_IMPORT_LIMITS.maxTotalValues / JSON_IMPORT_LIMITS.maxCollectionEntries);
+    const value = Array.from(
+      { length: collectionCount },
+      () => new Array(JSON_IMPORT_LIMITS.maxCollectionEntries).fill(null)
+    );
+
+    await expect(parseJsonImportFile(jsonFile(value))).rejects.toThrow('value count limit');
+  });
+
   it('returns a wrapped file as-is', async () => {
     const wrapped = { type: 'weapon', version: 1, data: { name: 'Sword' } };
     await expect(parseLibraryFile(jsonFile(wrapped), 'weapon')).resolves.toEqual(wrapped);
