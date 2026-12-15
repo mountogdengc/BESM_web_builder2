@@ -114,7 +114,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "custom_name": "Lifting Capacity",
         "key": "unique_defect",
         "rank": 10,
-        "cp_refund": 138,
+        "cp_refund": 60,
         "user_description": "Lifting Capacity ÷5 (Multiple Ranks)",
         "enhancements": [],
         "limiters": [],
@@ -166,7 +166,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -158
+    "totalPoints": -100
   },
   {
     "name": "Mote",
@@ -277,7 +277,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -80
+    "totalPoints": -90
   },
   {
     "name": "Speck",
@@ -388,7 +388,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -64
+    "totalPoints": -80
   },
   {
     "name": "Minute",
@@ -499,7 +499,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -50
+    "totalPoints": -70
   },
   {
     "name": "Wee",
@@ -515,9 +515,102 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
       "rangedModifier": "+12",
       "speedRangeMultiplier": "÷ 60"
     },
-    "attributes": [],
-    "defects": [],
-    "totalPoints": -40
+    "attributes": [
+      {
+        "custom_name": "Ranged Attack",
+        "key": "ranged_attack",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "All",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Ranged Defence",
+        "key": "ranged_defence",
+        "level": 6,
+        "points": 6,
+        "baseLevel": 0,
+        "user_description": "All",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Unique Attribute",
+        "key": "unique_attribute",
+        "level": 6,
+        "points": 12,
+        "baseLevel": 0,
+        "user_description": "Small, Light, and Unobtrusive",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "defects": [
+      {
+        "custom_name": "Lifting Capacity",
+        "key": "unique_defect",
+        "rank": 6,
+        "cp_refund": 36,
+        "user_description": "Lifting Capacity ÷5 (Multiple Ranks)",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Running Speed",
+        "key": "unique_defect",
+        "rank": 6,
+        "cp_refund": 6,
+        "user_description": "Running Speed ÷64",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Strength Damage",
+        "key": "unique_defect",
+        "rank": 6,
+        "cp_refund": 12,
+        "user_description": "-60 Strength Damage",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Vulnerable",
+        "key": "unique_defect",
+        "rank": 6,
+        "cp_refund": 24,
+        "user_description": "Suffers 60 Extra Damage from all Attacks",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Weak Throw",
+        "key": "unique_defect",
+        "rank": 6,
+        "cp_refund": 6,
+        "user_description": "Thrown weapon distance ÷64",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
+    "totalPoints": -60
   },
   {
     "name": "Teeny",
@@ -628,7 +721,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -30
+    "totalPoints": -50
   },
   {
     "name": "Fine",
@@ -739,7 +832,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -24
+    "totalPoints": -40
   },
   {
     "name": "Diminutive",
@@ -850,7 +943,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -18
+    "totalPoints": -30
   },
   {
     "name": "Tiny",
@@ -1072,7 +1165,7 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "totalPoints": -6
+    "totalPoints": -10
   },
   {
     "name": "Medium",
@@ -1560,7 +1653,41 @@ export const SIZE_TEMPLATES_LIBRARY: SizeTemplate[] = [
         "user_input": null
       }
     ],
-    "defects": [],
+    "defects": [
+      {
+        "custom_name": "Big, Heavy, and Obvious",
+        "key": "unique_defect",
+        "rank": 5,
+        "cp_refund": 10,
+        "user_description": null,
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Attack",
+        "key": "inept_attack",
+        "rank": 5,
+        "cp_refund": 5,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      },
+      {
+        "custom_name": "Inept Defence",
+        "key": "inept_defence",
+        "rank": 5,
+        "cp_refund": 5,
+        "user_description": "Ranged",
+        "enhancements": [],
+        "limiters": [],
+        "options": [],
+        "user_input": null
+      }
+    ],
     "totalPoints": 50
   },
   {

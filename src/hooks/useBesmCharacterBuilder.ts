@@ -26,6 +26,72 @@ type StatMods = {
   multipliers?: Record<string, number>;
 };
 
+/**
+ * Level and CP cost for an attribute row taken from a Race/Class/Size template.
+ *
+ * The corebook prints each template entry's Point cost, and that printed cost is what the
+ * template is worth. The row's level fields are not reliable for costing: race rows store the
+ * effective level (after Enhancements/Limiters) in `level`, class rows store the bought level.
+ * So we charge the printed points and, where the library cost per level divides them evenly,
+ * give the attribute the bought level (points / cost per level) so later edits stay consistent.
+ */
+function templateRowLevelAndCost(
+  template: AttributeTemplate,
+  level: number,
+  points: number | undefined,
+  fallbackCost: (level: number) => number,
+): { level: number; cpCost: number } {
+  if (typeof points !== 'number') return { level, cpCost: fallbackCost(level) };
+  const perLevel = (template as { cost_per_level?: number | null }).cost_per_level;
+  if (typeof perLevel === 'number' && perLevel > 0 && points > 0 && points % perLevel === 0) {
+    return { level: points / perLevel, cpCost: points };
+  }
+  return { level, cpCost: points };
+}
+
+// Size Template entries are built into Race and Class Templates. When a template with a
+// non-Medium base size is applied, its size entries are left out because the matching Size
+// Template is applied separately. Unique Attributes/Defects can't be matched by key alone
+// (races also use them for their own abilities), so those are matched by their wording.
+const SIZE_WORDING = /lifting capacity|strength damage|running speed|thrown weapon distance|extra damage|big, heavy|small, light/i;
+type SizeRowLike = { key?: string | null; custom_name?: string | null; user_description?: string | null };
+function makeSizeRowMatcher(size: SizeTemplate | undefined): (row: SizeRowLike) => boolean {
+  if (!size) return () => false;
+  const keys = new Set([...size.attributes, ...size.defects].map(r => (r.key || '').trim().toLowerCase()));
+  return (row) => {
+    const key = (row.key ?? '').trim().toLowerCase();
+    const text = `${row.custom_name ?? ''} ${row.user_description ?? ''}`;
+    if (key.startsWith('unique') || key === 'big_heavy_obvious') return SIZE_WORDING.test(text);
+    return keys.has(key);
+  };
+}
+
+// Removes the size package from a template's attribute rows. A row can hold more than the size
+// package (the Slime's Ranged Defence 2 is 1 from Small plus 1 of its own); the extra is kept.
+type SizeAttrRowLike = SizeRowLike & { level?: number | null; points?: number | null };
+function withoutSizeAttributes<T extends SizeAttrRowLike>(rows: T[], size: SizeTemplate | undefined): T[] {
+  const isSizeRow = makeSizeRowMatcher(size);
+  const out: T[] = [];
+  for (const row of rows) {
+    if (!isSizeRow(row)) { out.push(row); continue; }
+    const key = (row.key ?? '').trim().toLowerCase();
+    const sizeRow = key.startsWith('unique') ? undefined : size?.attributes.find(a => a.key === key);
+    const extra = sizeRow && typeof row.points === 'number' ? row.points - (sizeRow.points ?? 0) : 0;
+    if (sizeRow && extra > 0) out.push({ ...row, points: extra, level: Math.max(1, (row.level ?? 1) - (sizeRow.level ?? 0)) });
+  }
+  return out;
+}
+
+// Level after Enhancements (each lowers it) and Limiters (each raises it), before any floor.
+function rawEffectiveLevelOf(level: number, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = []) {
+  const enhancementPicks = enhancements.reduce((total, enhancement) => total + (enhancement.template?.picks || 0), 0);
+  const limiterPicks = limiters.reduce((total, limiter) => {
+    const pickCount = limiter.assignments ?? limiter.template?.picks ?? 0;
+    return total + pickCount;
+  }, 0);
+  return level - enhancementPicks + limiterPicks;
+}
+
 function getFromCustomInputs<T>(obj: Record<string, unknown> | undefined, key: string): T | undefined {
   if (!obj) return undefined;
   const val = obj[key];
@@ -358,12 +424,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
   }, [statCostTotal]);
 
   const calculateEffectiveLevel = useCallback((level: number, enhancements: AttributeEnhancement[] = [], limiters: AttributeLimiter[] = [], attributeName?: string) => {
-    const enhancementPicks = enhancements.reduce((total, enhancement) => total + (enhancement.template?.picks || 0), 0);
-    const limiterPicks = limiters.reduce((total, limiter) => {
-      const pickCount = limiter.assignments ?? limiter.template?.picks ?? 0;
-      return total + pickCount;
-    }, 0);
-    const rawEffectiveLevel = level - enhancementPicks + limiterPicks;
+    const rawEffectiveLevel = rawEffectiveLevelOf(level, enhancements, limiters);
     const isWeaponAttribute = attributeName?.toLowerCase().includes('weapon') || false;
     
     if (isWeaponAttribute) {
@@ -430,7 +491,9 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const updatedLimiters = updates.limiters || currentAttribute.limiters || [];
       const updatedLevel = updates.level !== undefined ? updates.level : currentAttribute.level;
 
-      const prospectiveEffectiveLevel = calculateEffectiveLevel(updatedLevel, updatedEnhancements, updatedLimiters, currentAttribute.template.name);
+      // Check the unfloored level: calculateEffectiveLevel floors at 1 (or -1), so it can't tell
+      // when an Enhancement pushes the level too low.
+      const prospectiveEffectiveLevel = rawEffectiveLevelOf(updatedLevel, updatedEnhancements, updatedLimiters);
       const isWeapon = currentAttribute.template.name.toLowerCase().includes('weapon');
       
       if (!isWeapon && prospectiveEffectiveLevel < 1) {
@@ -480,7 +543,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       next.derivedValues = calculateDerivedValuesFromState(next);
       return next;
     });
-  }, [calculateAttributeCost, addToast, calculateEffectiveLevel, computeTotalPointsSpent, computeMinionsBudget, calculateDerivedValuesFromState]);
+  }, [calculateAttributeCost, addToast, computeTotalPointsSpent, computeMinionsBudget, calculateDerivedValuesFromState]);
 
 
   const removeAttribute = useCallback((id: string) => {
@@ -650,26 +713,20 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       } as unknown as AttributeTemplate);
       const templateKeyName = `${(template.key || template.name || '')}`.toLowerCase();
       const isUniqueAttr = templateKeyName.includes('unique');
-      let cpCost: number;
-      if (isUniqueAttr) {
+      const fallbackCost = (lvl: number): number => {
+        if (!isUniqueAttr) return calculateAttributeCost(template, lvl);
         const ui = (e.user_input && typeof e.user_input === 'object') ? (e.user_input as Record<string, unknown>) : {};
         const customCp = typeof ui['custom_cp_cost'] === 'number' ? (ui['custom_cp_cost'] as number) : undefined;
         const tplIndex = template as unknown as Record<string, unknown>;
         const costPerLevel: number = typeof tplIndex['cost_per_level'] === 'number' ? (tplIndex['cost_per_level'] as number) : 0;
         const perLevel = customCp ?? costPerLevel;
-        if ((perLevel || 0) > 0) {
-          cpCost = perLevel * (e.level ?? 1);
-        } else {
-          // No library cost_per_level and no custom_cp_cost — fall back to stored points total
-          cpCost = typeof e.points === 'number' ? e.points : 0;
-        }
-      } else {
-        cpCost = calculateAttributeCost(template, e.level ?? 1);
-      }
+        return (perLevel || 0) > 0 ? perLevel * lvl : 0;
+      };
+      const { level, cpCost } = templateRowLevelAndCost(template, e.level ?? 1, e.points, fallbackCost);
       created.push({
         id: uuidv4(),
         template,
-        level: e.level ?? 1,
+        level,
         cpCost,
         notes: typeof e.user_input === 'string' ? (e.user_input as string) : '',
         source,
@@ -692,11 +749,10 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       if (!defectTpl && nameLower) {
         defectTpl = DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
       }
-      // When library lookup succeeds: cp_refund is per-rank, multiply by rank.
-      // When library lookup fails: stored cp_refund is already the total, use as-is.
-      const perRankRefund = defectTpl?.cp_refund ?? null;
+      // Charge the refund printed in the template (see templateRowLevelAndCost); fall back to
+      // the library's refund per rank when the row has none.
       const rank = d.rank ?? 1;
-      const cpRefund = perRankRefund != null ? perRankRefund * rank : (d.cp_refund ?? 0);
+      const cpRefund = typeof d.cp_refund === 'number' ? d.cp_refund : (defectTpl?.cp_refund ?? 0) * rank;
       const template: DefectTemplate = defectTpl || ({
         id: d.key || (d.custom_name || '').toLowerCase().replace(/\s+/g, '-'),
         name: d.custom_name || d.key,
@@ -734,13 +790,11 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       // Strip attributes/defects that belong to the size template — they'll be applied separately
       const classSizeRank = template.baseSize.rank;
       const classSizeTpl = classSizeRank !== 0 ? getAllSizeTemplates().find(s => s.rank === classSizeRank) : undefined;
-      const classSizeAttrKeys = new Set((classSizeTpl?.attributes || []).map(a => a.key.trim().toLowerCase()));
-      const classSizeDefectKeys = new Set((classSizeTpl?.defects || []).map(d => d.key.trim().toLowerCase()));
+      const isClassSizeRow = makeSizeRowMatcher(classSizeTpl);
 
       // Apply attributes and defects (with CP)
       type TemplateAttrRow = { key?: string | null; custom_name?: string | null; level?: number | null; options?: string[] | null; user_input?: string | Record<string, unknown> | null | undefined; points?: number | null };
-      const addedAttrs = (template.attributes || [])
-        .filter((a: TemplateAttrRow) => !classSizeAttrKeys.has((a.key ?? '').trim().toLowerCase()))
+      const addedAttrs = withoutSizeAttributes((template.attributes || []) as TemplateAttrRow[], classSizeTpl)
         .map((a: TemplateAttrRow) => ({
           key: (a.key ?? '') as string,
           custom_name: a.custom_name ?? undefined,
@@ -749,7 +803,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
           user_input: a.user_input,
           points: a.points ?? undefined,
         }));
-      const classDefects = (template.defects || []).filter(d => !classSizeDefectKeys.has((d.key ?? '').trim().toLowerCase()));
+      const classDefects = (template.defects || []).filter(d => !isClassSizeRow(d));
       const attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'class');
       const defects = addTemplateDefectsWithRefund(prev, classDefects, 'class');
 
@@ -805,12 +859,10 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       // Strip attributes/defects that belong to the size template — they'll be applied separately
       const raceSizeRank = template.baseSize.size_rank;
       const raceSizeTpl = raceSizeRank !== 0 ? getAllSizeTemplates().find(s => s.rank === raceSizeRank) : undefined;
-      const sizeAttrKeys = new Set((raceSizeTpl?.attributes || []).map(a => a.key.trim().toLowerCase()));
-      const sizeDefectKeys = new Set((raceSizeTpl?.defects || []).map(d => d.key.trim().toLowerCase()));
+      const isRaceSizeRow = makeSizeRowMatcher(raceSizeTpl);
 
       type RaceAttrRow = { key?: string | null; custom_name?: string | null; level?: number | null; options?: string[] | null; user_input?: string | Record<string, unknown> | null | undefined; points?: number | null; user_description?: string | null };
-      const addedAttrs = (template.attributes || [])
-        .filter((a: RaceAttrRow) => !sizeAttrKeys.has((a.key ?? '').trim().toLowerCase()))
+      const addedAttrs = withoutSizeAttributes((template.attributes || []) as RaceAttrRow[], raceSizeTpl)
         .map((a: RaceAttrRow) => ({
           key: (a.key ?? '') as string,
           custom_name: a.custom_name ?? undefined,
@@ -819,7 +871,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
           user_input: a.user_input,
           points: a.points ?? undefined,
         }));
-      const raceDefects = (template.defects || []).filter(d => !sizeDefectKeys.has((d.key ?? '').trim().toLowerCase()));
+      const raceDefects = (template.defects || []).filter(d => !isRaceSizeRow(d));
       let attributes = addTemplateAttributesWithCost(prev, addedAttrs, 'race');
       const defects = addTemplateDefectsWithRefund(prev, raceDefects, 'race');
 
@@ -829,8 +881,8 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
       const statsDelta = (template.stats as RaceStatAdj[] | undefined)?.reduce((acc, s) => ({ body: acc.body + ((s.body_adj ?? 0) as number), mind: acc.mind + ((s.mind_adj ?? 0) as number), soul: acc.soul + ((s.soul_adj ?? 0) as number) }), { body:0, mind:0, soul:0 }) || { body:0, mind:0, soul:0 };
       const appliedTemplates = [...(prev.appliedTemplates || []), { id: appliedId, type: 'race', key: template.race_name, name: template.race_name, addedAttributeIds, addedDefectIds, statsDelta }];
 
-      // If this is WEREWOLF - BASE FORM, auto-wire the "WEREWOLF - WOLF FORM" as Alternate Form config
-      if (template.race_name === 'WEREWOLF - BASE FORM') {
+      // If this is the WEREWOLF, auto-wire the "WEREWOLF - WOLF FORM" as Alternate Form config
+      if (template.race_name === 'WEREWOLF') {
         const wolf = (getAllRaceTemplates() || []).find(r => r.race_name === 'WEREWOLF - WOLF FORM');
         if (wolf) {
           // Find the newly-added Alternate Form attribute among the attributes we just added
@@ -889,12 +941,11 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
                   hasLevels: true,
                   levels: {},
                 } as unknown as AttributeTemplate);
-                // Always compute cost from the Attributes library template; ignore template-provided points
-                const cpCostA = calculateAttributeCost(template, a.level ?? 1);
+                const { level: levelA, cpCost: cpCostA } = templateRowLevelAndCost(template, a.level ?? 1, a.points ?? undefined, (lvl) => calculateAttributeCost(template, lvl));
                 return {
                   id: uuidv4(),
                   template,
-                  level: a.level ?? 1,
+                  level: levelA,
                   cpCost: cpCostA,
                   notes: a.user_description || '',
                   source: 'race',
@@ -913,8 +964,7 @@ export const useBesmCharacterBuilder = (initialCharacter: Partial<BesmCharacter>
               const defectTpl = rawKey ? DEFECTS_LIBRARY.find(t => (t.key || '').toLowerCase() === rawKey.toLowerCase())
                 : DEFECTS_LIBRARY.find(t => (t.name || '').toLowerCase() === nameLower);
               const rank = (d.rank ?? 1) as number;
-              const perRankRefund = defectTpl?.cp_refund ?? null;
-              const cpRefund = perRankRefund != null ? perRankRefund * rank : (d.cp_refund ?? 0);
+              const cpRefund = typeof d.cp_refund === 'number' ? d.cp_refund : (defectTpl?.cp_refund ?? 0) * rank;
               return {
                 id: uuidv4(),
                 template: defectTpl || ({

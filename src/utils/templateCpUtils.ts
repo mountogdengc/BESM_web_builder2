@@ -36,6 +36,11 @@ export const computeAttributeCpCost = (attr: unknown): number | null => {
     points?: number;
     user_input?: { custom_cp_cost?: number };
   };
+  // Template rows carry the Point cost printed in the corebook ("Templates indicate both the
+  // Ranks/Levels and Point cost of all entries"). That printed cost is authoritative: the level
+  // fields are not stored consistently (some rows hold the effective level after Enhancements
+  // and Limiters), so recomputing from them can disagree with the book.
+  if (typeof a.points === 'number') return a.points;
   const key = ((a.key ?? a.attribute?.key ?? '') as string).trim().toLowerCase();
   const name = getAttributeName(attr).trim().toLowerCase();
   let tpl = key
@@ -56,16 +61,12 @@ export const computeAttributeCpCost = (attr: unknown): number | null => {
       ? (ui as Record<string, unknown>).custom_cp_cost as number
       : null;
     if (per != null && baseLevel > 0) return per * baseLevel;
-    // No custom cost — use stored points directly (library cost_per_level is 0 for unique attrs)
-    if (typeof a.points === 'number') return a.points;
     return null;
   }
 
   if (tpl && perLevel != null && baseLevel > 0) {
     return perLevel * baseLevel;
   }
-  // Fallback to raw points if provided
-  if (typeof a.points === 'number') return a.points;
   return null;
 };
 
@@ -78,6 +79,9 @@ export const computeDefectCpRefund = (defect: unknown): number | null => {
     rank?: number;
     cp_refund?: number;
   };
+  // Template rows carry the refund printed in the corebook, which is authoritative (the same
+  // Defect can be worth different amounts per rank in different templates).
+  if (typeof d.cp_refund === 'number') return d.cp_refund;
   const key = ((d.key ?? d.defect?.key ?? '') as string).trim().toLowerCase();
   const name = getDefectName(d).trim().toLowerCase();
   let tpl = key
@@ -87,14 +91,10 @@ export const computeDefectCpRefund = (defect: unknown): number | null => {
     tpl = DEFECTS_LIBRARY.find(d => (d.name || '').toLowerCase() === name);
   }
   const rank = (d.rank ?? d.defect?.rank ?? 0) as number;
-  // When library lookup succeeds: cp_refund is per-rank, multiply by rank.
-  // When library lookup fails: stored cp_refund is already the total, use as-is.
   const perRank = tpl?.cp_refund ?? null;
   if (perRank != null && rank > 0) {
     return perRank * rank;
   }
-  // Fallback: stored cp_refund is the total value when library lookup fails
-  if (typeof d.cp_refund === 'number') return d.cp_refund;
   return null;
 };
 
@@ -105,8 +105,8 @@ type TemplateLike = {
   defects?: unknown[];
 };
 
-// Compute template CP cost entirely from library lookups — never uses stored totalPoints.
-// Falls back to stored attr.points / defect.cp_refund only when library lookup fails.
+// Compute template CP cost from its rows — never uses the stored totalPoints.
+// Attribute rows use their printed points; otherwise costs come from library lookups.
 export const computeTemplateCp = (template: unknown): number | null => {
   if (!template) return null;
   const t = template as TemplateLike;
